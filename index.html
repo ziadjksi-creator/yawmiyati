@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="22">
+<meta name="build" content="23">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v22</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v23</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة" aria-label="إظهار أو إخفاء القطة">🐱</button></div>
 </header>
@@ -217,7 +217,8 @@ async function openHealth(){
     const rows=[];
     const row=(name,state,msg,actions)=>rows.push(h('div',{class:'mist',style:'margin:8px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('b',{text:name}),h('span',{class:'pill',text:state===true?'✅ تمام':state===false?'❌ مشكلة':state||'—'})),msg?h('div',{class:'mute',style:'font-size:13px;margin:4px 0',text:msg}):'',actions?h('div',{class:'row'},...actions):''));
     row('الإنترنت',navigator.onLine,navigator.onLine?'':'مفيش اتصال. التصحيح والذكاء الاصطناعي محتاجين نت.');
-    row('نوع التطبيق',nat?'تطبيق أندرويد':'متصفح',nat?'':'الإشعارات والصوت الأصلي بيشتغلوا في تطبيق الأندرويد (APK).');
+    const stale=nat&&(!P.LocalNotifications||!P.TextToSpeech);
+    row('نوع التطبيق',nat?(stale?false:'تطبيق أندرويد'):'متصفح',stale?'نسخة التطبيق على موبايلك قديمة وناقصها إضافات الإشعارات والصوت. امسح التطبيق من الموبايل وثبّت آخر APK (الرابط في المحادثة). من بعدها التحديثات هتنزل فوقه من غير مسح.':nat?'':'الإشعارات والصوت الأصلي بيشتغلوا في تطبيق الأندرويد (APK).');
     // notifications
     let ns='غير متاح';if(Notif.native()){ns=await Notif.status()}
     row('الإشعارات',ns==='granted'?true:Notif.native()?false:'غير متاح',ns==='granted'?'مسموح. هيوصلك تنبيهات أسئلة واختبارات.':Notif.native()?'مش مسموح. دوس "اسمح" أو فعّلها من إعدادات الموبايل ← التطبيقات ← يومياتي ← الإشعارات.':'',
@@ -309,6 +310,8 @@ function viewToday(m){
     if(_nx>=0&&myLevel())steps.splice(2,0,{i:'🎯',t:'تدريب: '+WORK[_nx].t,d:'10 أسئلة تفاعلية، وحدة '+(_nx+1)+' من '+WORK.length,done:has(results.filter(r=>r.date===today&&0))||(_pd[_nx]&&_pd[_nx].last===today),go:'work'});
     const nDone=steps.filter(x=>x.done).length;
     const hr=new Date().getHours(),greet=hr<5?'لسه صاحي؟':hr<12?'صباح الخير':hr<17?'نهارك سعيد':'مساء الخير';
+    const _C=window.Capacitor,_nat=!!(_C&&_C.isNativePlatform&&_C.isNativePlatform()),_stale=_nat&&(!(_C.Plugins||{}).LocalNotifications||!(_C.Plugins||{}).TextToSpeech);
+    if(_stale)root.append(h('div',{class:'card warn',style:'cursor:pointer',on:{click:()=>openHealth()}},h('b',{text:'⚠️ نسخة التطبيق قديمة'}),h('div',{text:'الإشعارات والصوت مش هيشتغلوا قبل ما تمسح التطبيق وتثبّت آخر APK. دوس هنا للتفاصيل.'})));
     const nextStep=steps.find(x=>!x.done);
     const cta=nextStep?h('button',{class:'cta',on:{click:()=>{nextStep.pl?openPlacement():show(nextStep.go)}}},h('span',{class:'cta-i',text:nextStep.i}),h('span',{style:'flex:1;text-align:start'},h('b',{text:'▶ كمّل جلسة النهارده'}),h('div',{style:'font-size:13px;opacity:.9',text:nextStep.t+(nextStep.d?' — '+nextStep.d:'')}))):h('div',{class:'cta done'},h('b',{text:'🎉 خلّصت جلسة النهارده! ارجع بكرة'}));
     root.append(h('div',{class:'card hero2'},

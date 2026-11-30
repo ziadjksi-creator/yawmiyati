@@ -2,7 +2,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/apk.yml', 'capacitor.config.json', 'package.json']
+    paths: ['.github/workflows/apk.yml', 'capacitor.config.json', 'package.json', 'debug.keystore']
 permissions:
   contents: write
 jobs:
@@ -24,6 +24,9 @@ jobs:
           s=open(p,encoding='utf-8').read()
           if 'android.speech.RecognitionService' not in s:
               s=s.replace('</manifest>','    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>\n</manifest>')
+          for perm in ['POST_NOTIFICATIONS','VIBRATE','RECEIVE_BOOT_COMPLETED','SCHEDULE_EXACT_ALARM']:
+              if perm not in s:
+                  s=s.replace('<application','<uses-permission android:name="android.permission.%s" />\n    <application'%perm,1)
           if 'RECORD_AUDIO' not in s:
               s=s.replace('<application','<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <application',1)
           open(p,'w',encoding='utf-8').write(s)
@@ -38,6 +41,8 @@ jobs:
                   im.resize((sz,sz),Image.LANCZOS).save(f'android/app/src/main/res/mipmap-{n}/{f}.png')
           PY
           rm -f android/app/src/main/res/mipmap-*/*.webp
+      - name: Use the fixed signing key (so every APK updates over the previous one)
+        run: mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
