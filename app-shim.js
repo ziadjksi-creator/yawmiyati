@@ -155,15 +155,26 @@
 
   /* ================= Gemini ================= */
   function aiError(code, msg) { var e = new Error(msg); e.code = code; return e; }
-  var FALLBACK = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
+  var FALLBACK = ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-3.6-flash"];
   async function geminiCall(prompt, tried) {
     if (!S.gemini) throw aiError("not_granted", "حط مفتاح Gemini الأول من ⚙️ الإعدادات.");
     var model = tried && tried.length ? FALLBACK.filter(function (m) { return tried.indexOf(m) < 0; })[0] : S.model;
     if (!model) throw aiError("failed", "الموديل مش متاح. غيّره من ⚙️ الإعدادات.");
-    var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": S.gemini },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } })
-    });
+    var gc = { responseMimeType: "application/json", temperature: 0.4 };
+    if (/2\.5-flash/.test(model)) gc.thinkingConfig = { thinkingBudget: 0 };
+    var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 30000), r;
+    try {
+      r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": S.gemini }, signal: ac.signal,
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: gc })
+      });
+    } catch (e) {
+      clearTimeout(to);
+      var tt2 = (tried || []).concat([model]);
+      if (tt2.length < 3) return geminiCall(prompt, tt2);
+      throw aiError("failed", e && e.name === "AbortError" ? "Gemini مردّش في 30 ثانية (النت بطيء أو الموديل واقف). جرّب تاني." : "مقدرتش أوصل لـGemini: " + (e.message || e));
+    }
+    clearTimeout(to);
     if (r.status === 429) throw aiError("rate_limited", "الحد المسموح من Gemini خلص مؤقتًا. استنى شوية وجرّب.");
     if (r.status === 400 || r.status === 403) { var t0 = await r.text(); if (/API key|API_KEY|permission/i.test(t0)) throw aiError("not_granted", "مفتاح Gemini مش صحيح أو مالوش صلاحية."); throw aiError("failed", "طلب غير صالح (" + r.status + "): " + t0.slice(0, 120)); }
     if (r.status === 404) { var tt = (tried || []).concat([model]); if (tt.length < 4) return geminiCall(prompt, tt); throw aiError("failed", "الموديل " + model + " مش موجود. غيّره من ⚙️."); }
