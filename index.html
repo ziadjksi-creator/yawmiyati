@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="13">
+<meta name="build" content="14">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -20,7 +20,7 @@
 <body>
 <header class="hero">
   <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي</h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
-  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="pill" id="verChip" style="cursor:pointer;font-size:12px;border:0" title="رقم الإصدار وجديد التحديث">v13</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
+  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="pill" id="verChip" style="cursor:pointer;font-size:12px;border:0" title="رقم الإصدار وجديد التحديث">v14</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
 </header>
 <div class="today" id="today"></div>
 <nav id="nav">
@@ -1357,5 +1357,6 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{Notif.init()}catch(e){}},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
+<script src="ux.js"></script>
 </body>
 </html>

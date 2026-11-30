@@ -438,3 +438,36 @@ nav button.on b .ic{stroke-width:2.4}
 .hero2 .lvl{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:none}
 .hero2 .lvl small{color:#fff;opacity:.85}
 .hero2 .bar{background:rgba(255,255,255,.25)}.hero2 .bar i{background:#fff}
+
+/* ===== v14 motion + interaction ===== */
+nav .nav-ind{position:absolute;top:0;left:0;border-radius:14px;background:var(--brand-soft);transition:transform .38s cubic-bezier(.34,1.4,.64,1),width .3s;pointer-events:none;z-index:0}
+nav button{position:relative;z-index:1;transition:color .25s}
+nav button.on{background:transparent!important}
+nav button i{font-style:normal;transition:transform .3s var(--ease),font-weight .2s}
+nav button.on i{transform:scale(1.06);font-weight:800}
+nav button b.pop .ic{animation:icpop .5s cubic-bezier(.34,1.8,.64,1)}
+@keyframes icpop{0%{transform:scale(.6) rotate(-12deg)}60%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
+#main.pg-l{animation:pgl .38s var(--ease) both}#main.pg-r{animation:pgr .38s var(--ease) both}
+@keyframes pgl{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+@keyframes pgr{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+.btn,.step,.tchip,.iconbtn,nav button{-webkit-tap-highlight-color:transparent;transition:transform .15s var(--ease),box-shadow .2s,background .2s}
+.btn:active,.step:active,.tchip:active,.iconbtn:active{transform:scale(.96)}
+.step{transition:transform .2s var(--ease),box-shadow .2s,border-color .2s}
+.step:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px var(--brand)}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.step:nth-child(n){animation:rise .45s var(--ease) both}
+.step:nth-child(2){animation-delay:.04s}.step:nth-child(3){animation-delay:.08s}.step:nth-child(4){animation-delay:.12s}.step:nth-child(5){animation-delay:.16s}.step:nth-child(6){animation-delay:.2s}
+.card.fx-ok{animation:okp .5s var(--ease)}.card.fx-bad{animation:shk .45s}
+@keyframes okp{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.bar i{transition:width .8s var(--ease)}
+.ok{background:var(--ok2);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:700px){
+  .hero{flex-wrap:wrap;padding-top:14px;gap:8px}
+  .hd-right{flex-wrap:nowrap;gap:6px;width:100%;justify-content:flex-end;overflow-x:auto}
+  .hd-right>*{flex:none}
+  .rst{font-size:0!important;width:34px;height:34px;padding:0}.rst .ic{font-size:16px}
+  .iconbtn{width:34px;height:34px}
+}
