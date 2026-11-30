@@ -191,7 +191,7 @@
       throw aiError("failed", e && (e.name === "TimeoutError" || e.name === "AbortError") ? "Gemini مردّش في 45 ثانية (النت بطيء أو الموديل واقف). جرّب تاني." : "مقدرتش أوصل لـGemini: " + (e.message || e));
     }
     clearTimeout(timer);
-    if (status === 429) throw aiError("rate_limited", "الحد المسموح من Gemini خلص مؤقتًا. استنى شوية وجرّب.");
+    if (status === 429) { var t4 = (tried || []).concat([model]); if (t4.length < 3) return geminiCall(prompt, t4); throw aiError("rate_limited", "الحد المسموح من Gemini خلص مؤقتًا (المجاني). استنى دقيقة وجرّب."); }
     if (status === 400 || status === 403) {
       if (status === 400 && /thinking/i.test(raw) && !noThink) return geminiCall(prompt, tried, true);
       if (/API key|API_KEY|permission/i.test(raw)) throw aiError("not_granted", "مفتاح Gemini مش صحيح أو مالوش صلاحية.");
