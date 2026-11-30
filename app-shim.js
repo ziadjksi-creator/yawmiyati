@@ -1,0 +1,254 @@
+/* يومياتي — standalone runtime.
+   Replaces the three claude.ai capabilities the page used (db, sample, dictation) so the same page runs as a normal website / installed PWA:
+   - db        → local store (IndexedDB) that syncs to a private GitHub repo (one JSON file per collection, last-write-wins per document)
+   - sample    → Google Gemini API, using the key the user types in Settings (kept on this device only)
+   - dictation → the browser's SpeechRecognition
+   Nothing secret is in this file. */
+(function () {
+  "use strict";
+  var SET_KEY = "yw.settings.v1", DB_NAME = "yw-store", SHARDS_NOTE = "data";
+  var S = {};
+  try { S = JSON.parse(localStorage.getItem(SET_KEY) || "{}") || {}; } catch (e) {}
+  function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(S)); } catch (e) {} }
+  if (!S.model) S.model = "gemini-3.6-flash";
+  if (!S.repo) S.repo = "ziadjksi-creator/yawmiyati-data";
+  var $ = function (s) { return document.querySelector(s); };
+  var toast = function (t) { var e = $("#toast"); if (!e) return; e.textContent = t; e.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.remove("show"); }, 3200); };
+
+  /* ================= local store ================= */
+  var docs = {};            // path -> {d: data, u: updatedAt, x: true if deleted}
+  var dirty = {};           // shard -> true
+  var ready = null, saveT = null;
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("kv"); };
+      r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+    });
+  }
+  function idbGet(k) { return idb().then(function (db) { return new Promise(function (res, rej) { var q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; }); }); }
+  function idbSet(k, v) { return idb().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = function () { rej(t.error); }; }); }); }
+  function load() {
+    if (ready) return ready;
+    ready = idbGet("store").then(function (v) {
+      if (v && v.docs) { docs = v.docs; dirty = v.dirty || {}; }
+    }).catch(function () {
+      try { var v = JSON.parse(localStorage.getItem("yw.store.fallback") || "null"); if (v) { docs = v.docs; dirty = v.dirty || {}; } } catch (e) {}
+    });
+    return ready;
+  }
+  function persist() {
+    clearTimeout(saveT);
+    saveT = setTimeout(function () {
+      var blob = { docs: docs, dirty: dirty };
+      idbSet("store", blob).catch(function () { try { localStorage.setItem("yw.store.fallback", JSON.stringify(blob)); } catch (e) {} });
+    }, 250);
+  }
+  var clone = function (o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); };
+  var shardOf = function (p) { return p.split("/")[0]; };
+  function touch(path, data, del) {
+    docs[path] = del ? { x: true, u: Date.now() } : { d: clone(data), u: Date.now() };
+    dirty[shardOf(path)] = true; persist(); scheduleSync(4000);
+  }
+  function snap(path) {
+    var e = docs[path], ok = !!(e && !e.x), id = path.split("/").slice(1).join("/");
+    return { id: id, exists: ok, data: function () { return ok ? clone(e.d) : undefined; } };
+  }
+  function docRef(path) {
+    return {
+      get: function () { return load().then(function () { return snap(path); }); },
+      set: function (d) { return load().then(function () { touch(path, d); }); },
+      delete: function () { return load().then(function () { touch(path, null, true); }); }
+    };
+  }
+  function colRef(name) {
+    var ord = null, lim = 1e9;
+    var q = {
+      orderBy: function (f, dir) { ord = [f, dir || "asc"]; return q; },
+      limit: function (n) { lim = n; return q; },
+      doc: function (id) { return docRef(name + "/" + id); },
+      get: function () {
+        return load().then(function () {
+          var out = [], pre = name + "/";
+          Object.keys(docs).forEach(function (p) { var e = docs[p]; if (!e.x && p.indexOf(pre) === 0 && p.indexOf("/", pre.length) < 0) out.push({ id: p.slice(pre.length), data: function () { return clone(e.d); }, _d: e.d }); });
+          if (ord) {
+            var f = ord[0], m = ord[1] === "desc" ? -1 : 1;
+            out.sort(function (a, b) {
+              var x = a._d[f], y = b._d[f];
+              if (x === y) { var cx = a._d.createdAt || 0, cy = b._d.createdAt || 0; return (cy - cx) * m; }
+              return (x > y ? 1 : -1) * m;
+            });
+          }
+          return { docs: out.slice(0, lim).map(function (o) { return { id: o.id, data: o.data }; }), empty: !out.length };
+        });
+      }
+    };
+    return q;
+  }
+  var dbShim = { collection: colRef, doc: function (p) { return docRef(p); } };
+
+  /* ================= GitHub sync ================= */
+  var syncT = null, syncing = false, lastOk = 0, lastErr = "";
+  var b64 = function (s) { return btoa(unescape(encodeURIComponent(s))); };
+  var unb64 = function (s) { return decodeURIComponent(escape(atob(s.replace(/\n/g, "")))); };
+  function gh(path, opt) {
+    opt = opt || {};
+    var h = { Authorization: "Bearer " + S.ghToken, Accept: opt.accept || "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+    if (opt.body) h["Content-Type"] = "application/json";
+    return fetch("https://api.github.com/repos/" + S.repo + "/contents/" + path, { method: opt.method || "GET", headers: h, body: opt.body, cache: "no-store" });
+  }
+  function chip(state, title) {
+    var c = $("#syncChip"); if (!c) return;
+    c.textContent = { off: "☁️ بدون مزامنة", busy: "⏳ بزامن…", ok: "☁️ متزامن", err: "⚠️ مشكلة مزامنة" }[state] || "";
+    c.title = title || ""; c.dataset.s = state;
+  }
+  function syncOn() { return !!(S.ghToken && S.repo && /^[^/\s]+\/[^/\s]+$/.test(S.repo)); }
+  function scheduleSync(ms) { if (!syncOn()) return; clearTimeout(syncT); syncT = setTimeout(sync, ms); }
+  function mergeInto(local, remote) {
+    var changedLocal = false, changedRemote = false, all = {};
+    Object.keys(local).forEach(function (k) { all[k] = 1; }); Object.keys(remote).forEach(function (k) { all[k] = 1; });
+    var out = {};
+    Object.keys(all).forEach(function (k) {
+      var a = local[k], b = remote[k];
+      if (a && b) { if (a.u > b.u) { out[k] = a; changedRemote = true; } else if (b.u > a.u) { out[k] = b; changedLocal = true; } else out[k] = a; }
+      else if (a) { out[k] = a; changedRemote = true; } else { out[k] = b; changedLocal = true; }
+    });
+    return { out: out, changedLocal: changedLocal, changedRemote: changedRemote };
+  }
+  function shardDocs(shard) { var o = {}; Object.keys(docs).forEach(function (p) { if (shardOf(p) === shard) o[p] = docs[p]; }); return o; }
+  async function syncShard(shard, retry) {
+    var file = SHARDS_NOTE + "/" + shard + ".json", remote = {}, sha = null;
+    var r = await gh(file);
+    if (r.status === 404) { remote = {}; }
+    else if (r.ok) {
+      var j = await r.json(); sha = j.sha;
+      var txt = j.content ? unb64(j.content) : await (await gh(file, { accept: "application/vnd.github.raw+json" })).text();
+      try { remote = (JSON.parse(txt) || {}).docs || {}; } catch (e) { remote = {}; }
+    } else if (r.status === 401 || r.status === 403) throw new Error("التوكن مش مقبول أو مالوش صلاحية على المستودع (" + r.status + ")");
+    else throw new Error("GitHub رجّع " + r.status + " (تأكد من اسم المستودع)");
+    var m = mergeInto(shardDocs(shard), remote);
+    if (m.changedLocal) { Object.keys(m.out).forEach(function (k) { docs[k] = m.out[k]; }); persist(); }
+    if (m.changedRemote || !sha && Object.keys(m.out).length) {
+      var body = JSON.stringify({ message: "sync " + shard + " " + new Date().toISOString(), content: b64(JSON.stringify({ docs: m.out })), sha: sha || undefined });
+      var w = await gh(file, { method: "PUT", body: body });
+      if (w.status === 409 || w.status === 422) { if (retry) throw new Error("تعارض في الحفظ، هجرّب تاني"); return syncShard(shard, true); }
+      if (!w.ok) throw new Error("فشل الرفع إلى GitHub (" + w.status + ")");
+    }
+    return m.changedLocal;
+  }
+  var SHARDS = ["entries", "results", "speaking", "tests", "cdays", "srs", "chats", "meta", "challenge"];
+  async function sync(force) {
+    if (!syncOn() || syncing) return; if (!navigator.onLine) { chip("err", "مفيش إنترنت"); return; }
+    syncing = true; chip("busy"); var pulled = false;
+    try {
+      await load();
+      for (var i = 0; i < SHARDS.length; i++) { if (await syncShard(SHARDS[i])) pulled = true; delete dirty[SHARDS[i]]; }
+      persist(); lastOk = Date.now(); lastErr = ""; chip("ok", "آخر مزامنة: " + new Date(lastOk).toLocaleTimeString("ar-EG"));
+      if (pulled && typeof window.__ywRefresh === "function") window.__ywRefresh();
+    } catch (e) { lastErr = e.message || String(e); chip("err", lastErr); if (force) toast("المزامنة: " + lastErr); }
+    syncing = false;
+  }
+  window.__ywSync = sync;
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { scheduleSync(500); checkVersion(); } });
+  setInterval(function () { if (!document.hidden) scheduleSync(100); }, 120000);
+  window.addEventListener("online", function () { scheduleSync(500); });
+
+  /* ================= Gemini ================= */
+  function aiError(code, msg) { var e = new Error(msg); e.code = code; return e; }
+  var FALLBACK = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
+  async function gemini(prompt, tried) {
+    if (!S.gemini) throw aiError("not_granted", "حط مفتاح Gemini الأول من ⚙️ الإعدادات.");
+    var model = tried && tried.length ? FALLBACK.filter(function (m) { return tried.indexOf(m) < 0; })[0] : S.model;
+    if (!model) throw aiError("failed", "الموديل مش متاح. غيّره من ⚙️ الإعدادات.");
+    var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": S.gemini },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.4 } })
+    });
+    if (r.status === 429) throw aiError("rate_limited", "الحد المسموح من Gemini خلص مؤقتًا. استنى شوية وجرّب.");
+    if (r.status === 400 || r.status === 403) { var t0 = await r.text(); if (/API key|API_KEY|permission/i.test(t0)) throw aiError("not_granted", "مفتاح Gemini مش صحيح أو مالوش صلاحية."); throw aiError("failed", "طلب غير صالح (" + r.status + "): " + t0.slice(0, 120)); }
+    if (r.status === 404) { var tt = (tried || []).concat([model]); if (tt.length < 4) return gemini(prompt, tt); throw aiError("failed", "الموديل " + model + " مش موجود. غيّره من ⚙️."); }
+    if (!r.ok) throw aiError("failed", "Gemini رجّع " + r.status);
+    var j = await r.json(), parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+    var text = parts.filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
+    text = text.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
+    try { return JSON.parse(text); } catch (e) { throw aiError("failed", "الرد جه بصيغة غلط، جرّب تاني"); }
+  }
+  var sampleShim = { json: function (prompt) { return gemini(prompt); } };
+
+  /* ================= speech recognition ================= */
+  function makeDictation() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
+    var rec = null, cbP = function () {}, cbF = function () {}, cbS = function () {}, on = false;
+    return {
+      onPartial: function (f) { cbP = f; }, onFinal: function (f) { cbF = f; }, onState: function (f) { cbS = f; },
+      start: function () {
+        return new Promise(function (res, rej) {
+          try {
+            rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.continuous = true; var started = false;
+            rec.onstart = function () { started = true; on = true; cbS({ state: "listening" }); res(); };
+            rec.onresult = function (ev) {
+              var interim = "";
+              for (var i = ev.resultIndex; i < ev.results.length; i++) { var r = ev.results[i]; if (r.isFinal) cbF({ text: r[0].transcript.trim() }); else interim += r[0].transcript; }
+              cbP({ text: interim.trim() });
+            };
+            rec.onerror = function (e) { if (!started) rej(Object.assign(new Error(e.error), { code: e.error === "not-allowed" || e.error === "service-not-allowed" ? "not_granted" : "failed" })); };
+            rec.onend = function () { on = false; cbS({ state: "idle" }); };
+            rec.start();
+          } catch (e) { rej(e); }
+        });
+      },
+      stop: function () { return new Promise(function (res) { try { if (rec && on) { var f = rec.onend; rec.onend = function () { f && f(); res(); }; rec.stop(); } else res(); } catch (e) { res(); } }); }
+    };
+  }
+
+  /* what the page calls instead of claude.use(...) */
+  window.claude = { use: function (n) { return Promise.resolve().then(function () { if (n === "db") return load().then(function () { return dbShim; }); if (n === "sample") return sampleShim; if (n === "dictation") { var d = makeDictation(); if (!d) throw new Error("no speech"); return d; } throw new Error("unknown capability " + n); }); } };
+
+  /* ================= auto-update ================= */
+  var myVer = null;
+  function checkVersion() {
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+      if (!v || !v.v) return; if (myVer === null) { myVer = v.v; return; }
+      if (v.v !== myVer) {
+        var typing = Array.prototype.some.call(document.querySelectorAll("textarea,input"), function (x) { return x.value && x.value.trim(); });
+        if (typing) { toast("فيه تحديث جديد. هيتطبق أول ما تخلّص كتابة وتفتح الصفحة تاني"); return; }
+        toast("تحديث جديد… بحمّله"); setTimeout(function () { location.reload(); }, 900);
+      }
+    }).catch(function () {});
+  }
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").then(function (reg) { reg.update().catch(function () {}); }).catch(function () {}); });
+  }
+  checkVersion(); setInterval(function () { if (!document.hidden) checkVersion(); }, 5 * 60000);
+
+  /* ================= settings dialog ================= */
+  function mk(tag, attrs, kids) { var e = document.createElement(tag); for (var k in (attrs || {})) { if (k === "text") e.textContent = attrs[k]; else if (k === "class") e.className = attrs[k]; else if (k === "on") for (var ev in attrs.on) e.addEventListener(ev, attrs.on[ev]); else e.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c) e.append(c.nodeType ? c : document.createTextNode(c)); }); return e; }
+  function openSettings() {
+    var m = mk("div", { class: "modal", role: "dialog" }), card = mk("div", { class: "card", style: "max-height:90vh;overflow:auto" });
+    var inp = function (id, label, val, type, ph, note) { return mk("label", { style: "display:block;margin-top:12px" }, [mk("b", { text: label }), note ? mk("div", { class: "mute", style: "font-size:12px", text: note }) : null, mk("input", { id: id, type: type || "text", value: val || "", placeholder: ph || "", autocomplete: "off", dir: "ltr", style: "margin-top:4px" })]); };
+    var out = mk("div", { class: "mute", style: "margin-top:10px;white-space:pre-line" });
+    card.append(mk("h2", { text: "⚙️ الإعدادات" }),
+      mk("p", { class: "mute", text: "المفاتيح بتتخزن على الجهاز ده بس، مش بتتحط في الكود ولا بتترفع لأي مكان غير Google (للـAI) وGitHub (للمزامنة)." }),
+      mk("h3", { text: "🤖 الذكاء الاصطناعي (Gemini)", style: "margin-top:14px" }),
+      inp("set-g", "Gemini API key", S.gemini, "password", "AIza…", "من aistudio.google.com ← Get API key"),
+      inp("set-m", "اسم الموديل", S.model, "text", "gemini-3.6-flash", "لو وقف الموديل غيّره (مثلًا gemini-3.5-flash أو gemini-4-argon)"),
+      mk("h3", { text: "☁️ المزامنة بين الأجهزة (GitHub)", style: "margin-top:18px" }),
+      inp("set-r", "المستودع الخاص بالبيانات", S.repo, "text", "owner/yawmiyati-data", "لازم يكون Private"),
+      inp("set-t", "GitHub token", S.ghToken, "password", "github_pat_…", "Fine-grained token على المستودع ده بس، صلاحية Contents: Read and write"),
+      out,
+      mk("div", { class: "row", style: "margin-top:14px" }, [
+        mk("button", { class: "btn", on: { click: function () { apply(); out.textContent = "اتحفظت ✅"; } } }, ["حفظ"]),
+        mk("button", { class: "btn ghost", on: { click: async function () { apply(); out.textContent = "بجرّب Gemini…"; try { var r = await gemini('Return JSON {"ok":true,"say":"hello"}'); out.textContent = "Gemini شغال ✅ (" + S.model + ")"; } catch (e) { out.textContent = "❌ " + e.message; } } } }, ["جرّب الـAI"]),
+        mk("button", { class: "btn ghost", on: { click: async function () { apply(); out.textContent = "بزامن…"; await sync(true); out.textContent = lastErr ? "❌ " + lastErr : "المزامنة تمام ✅"; } } }, ["زامن دلوقتي"]),
+        mk("button", { class: "btn ghost", on: { click: function () { m.remove(); } } }, ["إغلاق"])]));
+    function apply() { S.gemini = $("#set-g").value.trim(); S.model = $("#set-m").value.trim() || "gemini-3.6-flash"; S.repo = $("#set-r").value.trim(); S.ghToken = $("#set-t").value.trim(); saveSettings(); chip(syncOn() ? "ok" : "off"); }
+    m.append(card); m.addEventListener("click", function (e) { if (e.target === m) m.remove(); }); document.body.append(m);
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var b = $("#setBtn"); if (b) b.addEventListener("click", openSettings);
+    chip(syncOn() ? "busy" : "off");
+    var c = $("#syncChip"); if (c) c.addEventListener("click", function () { if (syncOn()) sync(true); else openSettings(); });
+    load().then(function () { if (syncOn()) sync(); else if (!S.gemini) setTimeout(function () { toast("أهلًا! افتح ⚙️ وحط مفتاح Gemini عشان التصحيح يشتغل"); }, 2500); });
+  });
+})();
