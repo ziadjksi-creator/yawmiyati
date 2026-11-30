@@ -1,0 +1,11 @@
+{
+  "appId": "com.ziad.yawmiyati",
+  "appName": "يومياتي",
+  "webDir": "www",
+  "server": {
+    "url": "https://ziadjksi-creator.github.io/yawmiyati/",
+    "allowNavigation": ["ziadjksi-creator.github.io", "api.github.com", "generativelanguage.googleapis.com"],
+    "errorPath": "index.html"
+  },
+  "android": { "allowMixedContent": false }
+}

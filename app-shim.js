@@ -177,7 +177,33 @@
   var sampleShim = { json: function (prompt) { return gemini(prompt); } };
 
   /* ================= speech recognition ================= */
+  function makeNativeDictation(P) {
+    var cbP = function () {}, cbF = function () {}, cbS = function () {}, active = false, last = "", wired = false;
+    function wire() {
+      if (wired) return; wired = true;
+      P.addListener("partialResults", function (d) { last = ((d && d.matches && d.matches[0]) || "").trim(); cbP({ text: last }); });
+      P.addListener("listeningState", function (d) {
+        if (d && d.status === "stopped") {
+          if (last) { cbF({ text: last }); last = ""; cbP({ text: "" }); }
+          if (active) { setTimeout(function () { if (active) P.start({ language: "en-US", partialResults: true, popup: false }).catch(function () { active = false; cbS({ state: "idle" }); }); }, 150); }
+          else cbS({ state: "idle" });
+        }
+      });
+    }
+    return {
+      onPartial: function (f) { cbP = f; }, onFinal: function (f) { cbF = f; }, onState: function (f) { cbS = f; },
+      start: async function () {
+        var a = await P.available(); if (!a || !a.available) throw Object.assign(new Error("no speech"), { code: "failed" });
+        var perm = await P.requestPermissions(); if (!perm || perm.speechRecognition !== "granted") throw Object.assign(new Error("denied"), { code: "not_granted" });
+        wire(); active = true; last = "";
+        await P.start({ language: "en-US", partialResults: true, popup: false }); cbS({ state: "listening" });
+      },
+      stop: async function () { active = false; try { await P.stop(); } catch (e) {} cbS({ state: "idle" }); }
+    };
+  }
   function makeDictation() {
+    var NP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
+    if (NP && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return makeNativeDictation(NP);
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return null;
     var rec = null, cbP = function () {}, cbF = function () {}, cbS = function () {}, on = false;
     return {
