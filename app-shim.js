@@ -291,6 +291,19 @@
         mk("button", { class: "btn", on: { click: function () { apply(); out.textContent = "اتحفظت ✅"; } } }, ["حفظ"]),
         mk("button", { class: "btn ghost", on: { click: async function () { apply(); out.textContent = "بجرّب الـAI…"; try { var r = await gemini('Return JSON {"ok":true,"say":"hello"}'); out.textContent = (S.claude ? "Claude شغال ✅ (" + S.claudeModel + ")" : "Gemini شغال ✅ (" + S.model + ")"); } catch (e) { out.textContent = "❌ " + e.message; } } } }, ["جرّب الـAI"]),
         mk("button", { class: "btn ghost", on: { click: async function () { apply(); out.textContent = "بزامن…"; await sync(true); out.textContent = lastErr ? "❌ " + lastErr : "المزامنة تمام ✅"; } } }, ["زامن دلوقتي"]),
+        mk("button", { class: "btn ghost", on: { click: async function () {
+          apply(); var L = []; var t0 = Date.now();
+          try { var v = await fetch("version.json?_=" + Date.now()).then(function (r) { return r.json(); }); L.push("إصدار: " + v.v); } catch (e) { L.push("إصدار: مش عارف أقرأه (" + e.message + ")"); }
+          L.push("منصة: " + ((window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? "APK" : "متصفح") + " | نت: " + (navigator.onLine ? "تمام" : "مقطوع"));
+          L.push("مفتاح: " + (S.claude ? "Claude" : S.gemini ? "Gemini (" + S.gemini.length + " حرف، موديل " + S.model + ")" : "مفيش"));
+          L.push("قاعدة البيانات: " + (typeof db !== "undefined" && db ? "شغالة" : "مش شغالة") + " | يوميات محفوظة: " + (typeof entries !== "undefined" ? entries.length : "؟"));
+          out.textContent = L.join("\n") + "\nبجرّب تصحيح حقيقي…";
+          try {
+            var r = await askJSON('Correct this learner text and return JSON {"score":number 0-10,"corrected_text":"...","mistakes":[{"wrong":"","correct":"","type":""}]}\nText: "Today I go to work early and I have many meeting with my manager."');
+            L.push("التصحيح ✅ درجة " + r.score + " في " + Math.round((Date.now() - t0) / 100) / 10 + " ثانية | " + (r.mistakes || []).length + " أخطاء");
+          } catch (e) { L.push("التصحيح ❌ " + (e.code || "") + " " + (e.message || e)); }
+          out.textContent = L.join("\n");
+        } } }, ["تشخيص"]),
         mk("button", { class: "btn ghost", on: { click: function () { m.remove(); } } }, ["إغلاق"])]));
     function apply() { S.claude = $("#set-c").value.trim(); S.claudeModel = $("#set-cm").value.trim() || "claude-sonnet-5-5"; S.gemini = $("#set-g").value.trim(); S.model = $("#set-m").value.trim() || "gemini-3.6-flash"; S.repo = $("#set-r").value.trim(); S.ghToken = $("#set-t").value.trim(); saveSettings(); chip(syncOn() ? "ok" : "off"); }
     m.append(card); m.addEventListener("click", function (e) { if (e.target === m) m.remove(); }); document.body.append(m);
