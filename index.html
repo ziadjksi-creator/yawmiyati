@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="14">
+<meta name="build" content="15">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -20,7 +20,7 @@
 <body>
 <header class="hero">
   <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي</h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
-  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="pill" id="verChip" style="cursor:pointer;font-size:12px;border:0" title="رقم الإصدار وجديد التحديث">v14</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
+  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="pill" id="verChip" style="cursor:pointer;font-size:12px;border:0" title="رقم الإصدار وجديد التحديث">v15</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
 </header>
 <div class="today" id="today"></div>
 <nav id="nav">
@@ -169,24 +169,43 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 
 
 /* ---------- text-to-speech helper (browser voices) ---------- */
+let _aud=null;
+function webTts(t,rate){ /* last-resort fallback: streamed voice (needs internet) */
+  try{if(_aud){_aud.pause();_aud=null}
+    const q=encodeURIComponent(t.slice(0,190));
+    const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&ttsspeed='+(rate<0.75?0.3:1)+'&q='+q);
+    a.onerror=()=>toast('مفيش صوت: تأكد من النت وصوت الموبايل ومحرك Google Text-to-speech');_aud=a;
+    const pr=a.play();if(pr&&pr.catch)pr.catch(()=>toast('الصوت اتمنع. اضغط تاني، وتأكد إن الموبايل مش صامت'));return true}catch(e){return false}}
 function ttsSay(t,rate){
   t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;rate=rate||0.9;
-  try{
-    const C=window.Capacitor,NT=C&&C.Plugins&&C.Plugins.TextToSpeech;
-    if(NT&&C.isNativePlatform&&C.isNativePlatform()){
-      NT.stop().catch(()=>{});
-      NT.speak({text:t,lang:'en-US',rate:Math.min(1.2,Math.max(0.4,rate)),pitch:1,volume:1,category:'playback'}).catch(()=>toast('مقدرتش أشغّل الصوت. تأكد إن محرك الكلام (Google Text-to-speech) متثبّت ومفعّل في إعدادات الموبايل'));
-      return}
-    const s=window.speechSynthesis;
-    if(!s||typeof SpeechSynthesisUtterance==='undefined')return toast('الصوت مش متاح في المتصفح ده. جرّب Chrome');
-    const go=()=>{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;
+  const C=window.Capacitor,NT=C&&C.Plugins&&C.Plugins.TextToSpeech,nat=!!(NT&&C.isNativePlatform&&C.isNativePlatform());
+  const viaWeb=()=>{if(!webTts(t,rate))toast('الصوت مش متاح على الجهاز ده')};
+  const viaBrowser=()=>{
+    const s=window.speechSynthesis;if(!s||typeof SpeechSynthesisUtterance==='undefined')return viaWeb();
+    let spoke=false;
+    const go=()=>{try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;
       const vs=s.getVoices(),v=vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
-      u.onerror=ev=>{if(ev&&ev.error&&ev.error!=='interrupted'&&ev.error!=='canceled')toast('الصوت مش شغّال على الجهاز ده ('+ev.error+')')};
-      s.speak(u)};
-    if(s.getVoices().length)go();
-    else{let done=false;const once=()=>{if(done)return;done=true;go()};s.addEventListener('voiceschanged',once,{once:true});setTimeout(once,700)}
-  }catch(e){toast('الصوت مش متاح دلوقتي')}
-}
+      u.onstart=()=>{spoke=true};u.onerror=ev=>{if(!spoke&&ev&&ev.error!=='interrupted'&&ev.error!=='canceled'){spoke=true;viaWeb()}};
+      s.speak(u);setTimeout(()=>{if(!spoke&&!s.speaking){spoke=true;viaWeb()}},1500)}catch(e){viaWeb()}};
+    if(s.getVoices().length)go();else{let d=false;const once=()=>{if(d)return;d=true;go()};s.addEventListener('voiceschanged',once,{once:true});setTimeout(once,700)}};
+  if(nat){
+    try{NT.stop().catch(()=>{})}catch(e){}
+    let ok=false;const tm=setTimeout(()=>{if(!ok){ok=true;viaBrowser()}},4000);
+    NT.speak({text:t,lang:'en-US',rate:Math.min(1.2,Math.max(0.4,rate)),pitch:1,volume:1,category:'playback'}).then(()=>{ok=true;clearTimeout(tm)}).catch(()=>{if(!ok){ok=true;clearTimeout(tm);viaBrowser()}});
+    return}
+  viaBrowser()}
+async function audioDiag(){
+  const C=window.Capacitor,P=C&&C.Plugins||{},L=[];
+  L.push(['تطبيق أندرويد (APK)',!!(C&&C.isNativePlatform&&C.isNativePlatform())]);
+  L.push(['إضافة الصوت الأصلية',!!P.TextToSpeech]);L.push(['إضافة التعرّف على الكلام',!!P.SpeechRecognition]);
+  const s=window.speechSynthesis;L.push(['صوت المتصفح',!!s&&typeof SpeechSynthesisUtterance!=='undefined']);
+  try{L.push(['عدد الأصوات',s?s.getVoices().length:0])}catch(e){}
+  if(P.TextToSpeech){try{const v=await P.TextToSpeech.getSupportedLanguages();L.push(['لغات المحرك',(v.languages||[]).filter(x=>/^en/i.test(x)).slice(0,4).join(' ')||'مفيش إنجليزي!'])}catch(e){L.push(['لغات المحرك','خطأ: '+(e.message||e)])}}
+  if(P.SpeechRecognition){try{const a=await P.SpeechRecognition.available();L.push(['التعرّف متاح',!!(a&&a.available)]);const pm=await P.SpeechRecognition.checkPermissions();L.push(['إذن المايك',pm&&pm.speechRecognition])}catch(e){L.push(['التعرّف','خطأ: '+(e.message||e)])}}
+  const ov=h('div',{class:'modal'},h('div',{class:'card'},h('h2',{text:'فحص الصوت'}),
+    ...L.map(([k,v])=>h('div',{class:'mist wrow'},h('span',{style:'flex:1',text:k}),h('b',{text:v===true?'✅ تمام':v===false?'❌ لأ':String(v)}))),
+    h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>ttsSay('Hello. This is a sound test.',0.9)}},'🔊 جرّب الصوت'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إغلاق'))));
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});document.body.append(ov)}
 
 /* ---------- me: history + progress under one tab ---------- */
 function viewMe(m,sub){
@@ -643,9 +662,9 @@ function viewSpeak(m){
   root.append(h('div',{class:'card'},h('h2',{text:'اختبر نطقك وكلامك'}),
     h('div',{class:'mute',text:dict?'اضغط ابدأ، اتكلم بإنجليزي بصوت واضح، وبعدين اضغط وقّف. الموقع بيسمع كلامك ويحوّله لنص، والنص ده هو أساس التقييم.':'الميكروفون مش متاح في المتصفح ده (جرّب Chrome أو Safari). تقدر تكتب اللي قلته بإيدك في الصندوق تحت وتقيّمه.'}),
     modeBtns,tgt,
-    h('div',{class:'row'},dict?micBtn:'',evalBtn),
+    h('div',{class:'row'},dict?micBtn:'',evalBtn,h('button',{class:'btn ghost',title:'فحص الصوت والمايك',on:{click:audioDiag}},'🩺 فحص الصوت')),
     h('div',{class:'mute',style:'margin-top:10px',text:'اللي اتسمع منك:'}),heardBox));
-  if(!dict){heardBox.setAttribute('contenteditable','true');heardBox.addEventListener('input',()=>{finals=heardBox.textContent})}
+  heardBox.setAttribute('contenteditable','true');heardBox.addEventListener('input',()=>{finals=heardBox.textContent;partial=''});
   root.append(err,out);drawHead();
   if(dict){
     try{dict.onPartial(({text})=>{partial=text||'';paint()});dict.onFinal(({text})=>{finals=(finals+' '+(text||'')).trim();partial='';paint()});
