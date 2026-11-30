@@ -370,7 +370,7 @@ function viewPractice(m){
 function viewWork(m){
   const tabs=h('div',{class:'row',style:'margin:0 0 10px'}),body=h('div');m.append(tabs,body);
   const modes=[['🎯 تدريب',viewPractice],['📖 كلمات',viewWords]];let cur=+(sessionStorage.getItem('wm')||0);
-  const dr=()=>{tabs.replaceChildren(...modes.map((x,i)=>h('button',{class:'btn'+(i===cur?'':' ghost'),on:{click:()=>{cur=i;sessionStorage.setItem('wm',i);dr()}}},x[0])));body.replaceChildren();modes[cur][1](body)};dr();
+  const dr=()=>{tabs.replaceChildren(h('button',{class:'iconbtn sm',title:'التنبيهات',on:{click:openNotifSettings}},'🔔'),...modes.map((x,i)=>h('button',{class:'btn'+(i===cur?'':' ghost'),on:{click:()=>{cur=i;sessionStorage.setItem('wm',i);dr()}}},x[0])));body.replaceChildren();modes[cur][1](body)};dr();
 }
 function viewWords(m){
   let ci=0;
@@ -1220,11 +1220,73 @@ window.__ywRefresh=async()=>{try{await reload();const typing=[...document.queryS
     const w=rnd(rnd(WORK).w);o.push({text:'💼 كلمة شغل: '+w[0]+' = '+w[1],go:'work'});
     return rnd(o)};
   Cat.menuItems=[
+    {t:'🔔 التنبيهات',fn:()=>openNotifSettings()},
     {t:'💼 كلمة من شغلك',fn:()=>{const w=rnd(rnd(WORK).w);Cat.say(w[0]+' = '+w[1]+'\n'+w[2],9000);Cat.act('dance',2000);ttsSay(w[0].replace(/…/g,''),0.85)}},
     {t:'📅 إيه الناقص النهارده؟',fn:()=>{const n=Cat.nudger();Cat.say(n.text,7000);}}];
 })();
 
+/* ---------- smart notifications (native local notifications in the APK) ---------- */
+const Notif=(()=>{
+  const KEY='yw.notif.v1';
+  const cfg=()=>{try{return Object.assign({on:true,times:['09:30','13:30','18:30','21:15']},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return {on:true,times:['09:30','13:30','18:30','21:15']}}};
+  const save=c=>{try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+  const LN=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications};
+  const rnd=a=>a[Math.floor(Math.random()*a.length)];
+  const clean=t=>String(t).replace(/…/g,'').replace(/\s*\/\s*.*/,'').trim();
+  function content(kind){
+    const mist=allMistakes().filter(x=>x.wrong&&x.correct);
+    const due=srs.filter(c=>c.kind==='vocab');
+    const w=rnd(rnd(WORK).w);
+    const opts=[];
+    if(mist.length){const m=rnd(mist);
+      opts.push({t:'🧠 صحّح الغلطة دي',b:'"'+m.wrong+'" — إيه الصح؟ افتح وجاوب',route:'mistakes'});
+      opts.push({t:'💡 فاكر الغلطة دي؟',b:'قلت "'+m.wrong+'" والصح "'+m.correct+'". كررها بصوت عالي مرة!',route:'mistakes'})}
+    if(due.length){const c=rnd(due);opts.push({t:'❓ يعني إيه '+clean(c.front)+'؟',b:'فكّر 5 ثواني… وافتح اتأكد من إجابتك',route:'mistakes'})}
+    opts.push({t:'💼 كلمة شغل: '+clean(w[0]),b:w[1]+' — مثال: '+w[2],route:'work'});
+    opts.push({t:'⚡ اختبار مفاجئ!',b:'3 دقايق: 10 أسئلة من مجال شغلك. شوف هتجيب كام؟',route:'work'});
+    opts.push({t:'🎤 تحدي نطق',b:'قول جملة واحدة بصوتك دلوقتي واخد تقييم',route:'speak'});
+    opts.push({t:'📓 يوميتك النهارده',b:'اكتب 3 جمل بس وأنا أصحّحلك 🐱',route:'write'});
+    opts.push({t:'🔥 حافظ على الستريك',b:'دقيقتين تدريب قبل نص الليل وما تقطعش السلسلة',route:'work'});
+    if(kind==='night')return opts.filter(o=>/ستريك|يوميتك/.test(o.t)).concat(opts.slice(-1))[0]||rnd(opts);
+    return rnd(opts)}
+  async function plan(){
+    const c=cfg(),ln=LN();if(!ln)return;
+    try{
+      const pend=await ln.getPending();if(pend&&pend.notifications&&pend.notifications.length)await ln.cancel({notifications:pend.notifications});
+      if(!c.on)return;
+      const pr=await ln.checkPermissions();if(pr.display!=='granted'){const r=await ln.requestPermissions();if(r.display!=='granted')return}
+      const list=[];let id=100;const now=Date.now();
+      for(let d=0;d<10;d++)for(const tm of c.times){
+        const [H,M]=tm.split(':').map(Number),at=new Date();at.setDate(at.getDate()+d);at.setHours(H,M+Math.floor(Math.random()*20),0,0);
+        if(at.getTime()<=now+60000)continue;
+        const n=content(H>=21?'night':'day');
+        list.push({id:id++,title:n.t,body:n.b,schedule:{at,allowWhileIdle:true},extra:{route:n.route}})}
+      if(list.length)await ln.schedule({notifications:list});
+    }catch(e){}
+  }
+  function init(){
+    const ln=LN();if(!ln)return;
+    try{ln.addListener('localNotificationActionPerformed',a=>{const r=a&&a.notification&&a.notification.extra&&a.notification.extra.route;if(r)show(r)})}catch(e){}
+    plan()}
+  return {cfg,save,plan,init,native:()=>!!LN(),content}})();
+function openNotifSettings(){
+  const c=Notif.cfg();
+  const chk=h('input',{type:'checkbox'});chk.checked=c.on;
+  const tin=h('input',{type:'text',dir:'ltr',value:c.times.join(', '),style:'width:100%'});
+  const ov=h('div',{class:'modal'},h('div',{class:'card'},h('h2',{text:'🔔 التنبيهات الذكية'}),
+    h('p',{class:'mute',text:Notif.native()?'التطبيق هيبعتلك أسئلة من أخطائك، كلمات شغل، اختبارات مفاجئة وتحديات نطق على مدار اليوم.':'التنبيهات بتشتغل في تطبيق الأندرويد (APK) بس.'}),
+    h('label',{style:'display:flex;gap:8px;align-items:center;margin:8px 0'},chk,h('b',{text:'فعّل التنبيهات'})),
+    h('div',{class:'mute',text:'المواعيد (24 ساعة، مفصولة بفاصلة):'}),tin,
+    h('div',{class:'row',style:'margin-top:10px'},
+      h('button',{class:'btn',on:{click:async()=>{const t=tin.value.split(',').map(x=>x.trim()).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).slice(0,8);
+        Notif.save({on:chk.checked,times:t.length?t:c.times});await Notif.plan();toast('اتحفظت ✅');ov.remove()}}},'حفظ'),
+      h('button',{class:'btn ghost',on:{click:async()=>{const ln=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;if(!ln||!Notif.native())return toast('متاح في الـAPK بس');
+        const n=Notif.content('day');try{const r=await ln.requestPermissions();if(r.display!=='granted')return toast('اسمح بالإشعارات من إعدادات الموبايل');await ln.schedule({notifications:[{id:99,title:n.t,body:n.b,schedule:{at:new Date(Date.now()+4000)},extra:{route:n.route}}]});toast('هيوصلك إشعار تجريبي بعد ثواني')}catch(e){toast('فشل: '+(e.message||e))}}}},'جرّب إشعار'),
+      h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إغلاق'))));
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});document.body.append(ov)}
+
 init();
+setTimeout(()=>{try{Notif.init()}catch(e){}},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
 </body>
 </html>
