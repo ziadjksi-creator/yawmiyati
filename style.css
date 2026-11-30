@@ -491,3 +491,6 @@ nav button{flex:1 1 0;min-width:0}
 .cta .cta-i{font-size:28px;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center}
 .cta .cta-i .ic{width:26px;height:26px}.cta b{font-size:17px}
 .cta.done{background:var(--ok);justify-content:center;cursor:default}
+/* the cat must never swallow taps meant for the app while it walks around */
+.cat[data-act=walk] .in,.cat[data-act=run] .in{pointer-events:none}
+.cat .in{width:64px;height:64px;margin:auto auto 0;margin-inline:28px}
