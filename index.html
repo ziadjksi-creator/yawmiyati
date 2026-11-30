@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="12">
+<meta name="build" content="13">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#4f46e5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="يومياتي">
@@ -20,7 +20,7 @@
 <body>
 <header class="hero">
   <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي</h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
-  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="pill" id="verChip" style="cursor:pointer;font-size:12px;border:0" title="رقم الإصدار وجديد التحديث">v12</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
+  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="pill" id="verChip" style="cursor:pointer;font-size:12px;border:0" title="رقم الإصدار وجديد التحديث">v13</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
 </header>
 <div class="today" id="today"></div>
 <nav id="nav">
@@ -35,6 +35,7 @@
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
+<script src="icons.js"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
 <script src="cat.js"></script>
