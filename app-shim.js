@@ -225,9 +225,35 @@
     var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
     try { return JSON.parse(text); } catch (e) { throw aiError("failed", "الرد جه بصيغة غلط، جرّب تاني"); }
   }
+  var lastEngine = "";
+  async function freeCall(prompt, retried) {
+    var ac = new AbortController(), timer, status = 0, raw = "";
+    var timeout = new Promise(function (_, rej) { timer = setTimeout(function () { try { ac.abort(); } catch (e) {} rej(Object.assign(new Error("timeout"), { name: "TimeoutError" })); }, 45000); });
+    var work = (async function () {
+      var r = await fetch("https://text.pollinations.ai/openai/chat/completions", {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: ac.signal,
+        body: JSON.stringify({ model: "openai-fast", temperature: 0.4, response_format: { type: "json_object" }, messages: [{ role: "system", content: "You are a careful English teacher for an Egyptian-Arabic speaker. Reply with a single valid JSON object only, no markdown." }, { role: "user", content: prompt }] })
+      });
+      status = r.status; raw = await r.text();
+    })();
+    try { await Promise.race([work, timeout]); }
+    catch (e) { clearTimeout(timer); work.catch(function () {}); throw aiError("failed", e && (e.name === "TimeoutError" || e.name === "AbortError") ? "الخدمة المجانية مردّتش في 45 ثانية. جرّب تاني." : "مقدرتش أوصل للخدمة المجانية: " + (e.message || e)); }
+    clearTimeout(timer);
+    if (status === 429 && !retried) { await new Promise(function (r) { setTimeout(r, 9000); }); return freeCall(prompt, true); }
+    if (status === 429) throw aiError("rate_limited", "الخدمة المجانية مشغولة (حد الطلبات). استنى دقيقة وجرّب.");
+    if (status < 200 || status >= 300) throw aiError("failed", "الخدمة المجانية رجّعت " + status);
+    var text = "";
+    try { text = (((JSON.parse(raw).choices || [])[0] || {}).message || {}).content || ""; } catch (e) {}
+    text = String(text).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
+    try { return JSON.parse(text); } catch (e) { throw aiError("failed", "الرد جه بصيغة غلط، جرّب تاني"); }
+  }
   async function gemini(prompt, tried) {
-    if (S.claude) return claudeCall(prompt);
-    return geminiCall(prompt, tried);
+    var useFree = S.free !== false, firstErr = null;
+    if (S.claude) { try { var rc = await claudeCall(prompt); lastEngine = "Claude"; return rc; } catch (e) { firstErr = e; if (!useFree) throw e; } }
+    else if (S.gemini) { try { var rg = await geminiCall(prompt, tried); lastEngine = "Gemini"; return rg; } catch (e) { firstErr = e; if (!useFree) throw e; } }
+    else if (!useFree) throw aiError("not_granted", "حط مفتاح Claude أو Gemini من ⚙️، أو فعّل الخدمة المجانية.");
+    try { var rf = await freeCall(prompt); lastEngine = "مجاني"; return rf; } catch (e2) { throw firstErr || e2; }
   }
   var sampleShim = { json: function (prompt) { return gemini(prompt); } };
 
@@ -304,7 +330,7 @@
   checkVersion(); setInterval(function () { if (!document.hidden) checkVersion(); }, 5 * 60000);
 
   /* ================= settings dialog ================= */
-  function mk(tag, attrs, kids) { var e = document.createElement(tag); for (var k in (attrs || {})) { if (k === "text") e.textContent = attrs[k]; else if (k === "class") e.className = attrs[k]; else if (k === "on") for (var ev in attrs.on) e.addEventListener(ev, attrs.on[ev]); else e.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c) e.append(c.nodeType ? c : document.createTextNode(c)); }); return e; }
+  function mk(tag, attrs, kids) { var e = document.createElement(tag); for (var k in (attrs || {})) { if (k === "text") e.textContent = attrs[k]; else if (k === "class") e.className = attrs[k]; else if (k === "on") for (var ev in attrs.on) e.addEventListener(ev, attrs.on[ev]); else if (attrs[k] !== null) e.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c) e.append(c.nodeType ? c : document.createTextNode(c)); }); return e; }
   function openSettings() {
     var m = mk("div", { class: "modal", role: "dialog" }), card = mk("div", { class: "card", style: "max-height:90vh;overflow:auto" });
     var inp = function (id, label, val, type, ph, note) { return mk("label", { style: "display:block;margin-top:12px" }, [mk("b", { text: label }), note ? mk("div", { class: "mute", style: "font-size:12px", text: note }) : null, mk("input", { id: id, type: type || "text", value: val || "", placeholder: ph || "", autocomplete: "off", dir: "ltr", style: "margin-top:4px" })]); };
@@ -312,6 +338,7 @@
     card.append(mk("h2", { text: "⚙️ الإعدادات" }),
       mk("p", { class: "mute", text: "المفاتيح بتتخزن على الجهاز ده بس، مش بتتحط في الكود ولا بتترفع لأي مكان غير Google (للـAI) وGitHub (للمزامنة)." }),
       mk("h3", { text: "🤖 الذكاء الاصطناعي", style: "margin-top:14px" }),
+      mk("label", { style: "display:flex;gap:8px;align-items:flex-start;margin-top:12px" }, [mk("input", { id: "set-f", type: "checkbox", style: "margin-top:4px", checked: S.free !== false ? "checked" : null }), mk("span", {}, [mk("b", { text: "الخدمة المجانية (بدون مفتاح)" }), mk("div", { class: "mute", style: "font-size:12px", text: "بتشتغل لوحدها لو مفيش مفتاح أو لو Gemini/Claude وقفوا. نص يوميتك بيتبعت لخدمة Pollinations المفتوحة. ماتكتبش بيانات شغل أو أسرار." })])]),
       inp("set-c", "Claude API key (لو اتحط، هو اللي بيصحّح)", S.claude, "password", "sk-ant-…", "من console.anthropic.com ← API Keys (محتاج رصيد). اشتراك Claude العادي مش بيفتح API"),
       inp("set-cm", "موديل Claude", S.claudeModel || "claude-sonnet-5-5", "text", "claude-sonnet-5-5", "الأرخص: claude-haiku-5-5"),
       inp("set-g", "Gemini API key", S.gemini, "password", "AIza…", "من aistudio.google.com ← Get API key"),
@@ -322,7 +349,7 @@
       out,
       mk("div", { class: "row", style: "margin-top:14px" }, [
         mk("button", { class: "btn", on: { click: function () { apply(); out.textContent = "اتحفظت ✅"; } } }, ["حفظ"]),
-        mk("button", { class: "btn ghost", on: { click: async function () { apply(); out.textContent = "بجرّب الـAI…"; try { var r = await gemini('Return JSON {"ok":true,"say":"hello"}'); out.textContent = (S.claude ? "Claude شغال ✅ (" + S.claudeModel + ")" : "Gemini شغال ✅ (" + S.model + ")"); } catch (e) { out.textContent = "❌ " + e.message; } } } }, ["جرّب الـAI"]),
+        mk("button", { class: "btn ghost", on: { click: async function () { apply(); out.textContent = "بجرّب الـAI…"; try { var r = await gemini('Return JSON {"ok":true,"say":"hello"}'); out.textContent = "شغال ✅ عن طريق: " + lastEngine; } catch (e) { out.textContent = "❌ " + e.message; } } } }, ["جرّب الـAI"]),
         mk("button", { class: "btn ghost", on: { click: async function () { apply(); out.textContent = "بزامن…"; await sync(true); out.textContent = lastErr ? "❌ " + lastErr : "المزامنة تمام ✅"; } } }, ["زامن دلوقتي"]),
         mk("button", { class: "btn ghost", on: { click: async function () {
           apply(); var L = []; var t0 = Date.now();
@@ -333,18 +360,18 @@
           out.textContent = L.join("\n") + "\nبجرّب تصحيح حقيقي…";
           try {
             var r = await askJSON('Correct this learner text and return JSON {"score":number 0-10,"corrected_text":"...","mistakes":[{"wrong":"","correct":"","type":""}]}\nText: "Today I go to work early and I have many meeting with my manager."');
-            L.push("التصحيح ✅ درجة " + r.score + " في " + Math.round((Date.now() - t0) / 100) / 10 + " ثانية | " + (r.mistakes || []).length + " أخطاء");
+            L.push("التصحيح ✅ (" + lastEngine + ") درجة " + r.score + " في " + Math.round((Date.now() - t0) / 100) / 10 + " ثانية | " + (r.mistakes || []).length + " أخطاء");
           } catch (e) { L.push("التصحيح ❌ " + (e.code || "") + " " + (e.message || e)); }
           out.textContent = L.join("\n");
         } } }, ["تشخيص"]),
         mk("button", { class: "btn ghost", on: { click: function () { m.remove(); } } }, ["إغلاق"])]));
-    function apply() { S.claude = $("#set-c").value.trim(); S.claudeModel = $("#set-cm").value.trim() || "claude-sonnet-5-5"; S.gemini = $("#set-g").value.trim(); S.model = $("#set-m").value.trim() || "gemini-3.6-flash"; S.repo = $("#set-r").value.trim(); S.ghToken = $("#set-t").value.trim(); saveSettings(); chip(syncOn() ? "ok" : "off"); }
+    function apply() { S.free = !!($("#set-f") && $("#set-f").checked); S.claude = $("#set-c").value.trim(); S.claudeModel = $("#set-cm").value.trim() || "claude-sonnet-5-5"; S.gemini = $("#set-g").value.trim(); S.model = $("#set-m").value.trim() || "gemini-3.6-flash"; S.repo = $("#set-r").value.trim(); S.ghToken = $("#set-t").value.trim(); saveSettings(); chip(syncOn() ? "ok" : "off"); }
     m.append(card); m.addEventListener("click", function (e) { if (e.target === m) m.remove(); }); document.body.append(m);
   }
   document.addEventListener("DOMContentLoaded", function () {
     var b = $("#setBtn"); if (b) b.addEventListener("click", openSettings);
     chip(syncOn() ? "busy" : "off");
     var c = $("#syncChip"); if (c) c.addEventListener("click", function () { if (syncOn()) sync(true); else openSettings(); });
-    load().then(function () { if (syncOn()) sync(); else if (!S.gemini && !S.claude) setTimeout(function () { toast("أهلًا! افتح ⚙️ وحط مفتاح Claude أو Gemini عشان التصحيح يشتغل"); }, 2500); });
+    load().then(function () { if (syncOn()) sync(); else if (!S.gemini && !S.claude && S.free === false) setTimeout(function () { toast("أهلًا! افتح ⚙️ وحط مفتاح عشان التصحيح يشتغل"); }, 2500); });
   });
 })();
