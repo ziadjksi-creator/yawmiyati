@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="15">
+<meta name="build" content="16">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -20,7 +20,7 @@
 <body>
 <header class="hero">
   <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي</h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
-  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="pill" id="verChip" style="cursor:pointer;font-size:12px;border:0" title="رقم الإصدار وجديد التحديث">v15</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
+  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="pill" id="verChip" style="cursor:pointer;font-size:12px;border:0" title="رقم الإصدار وجديد التحديث">v16</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
 </header>
 <div class="today" id="today"></div>
 <nav id="nav">
@@ -174,8 +174,9 @@ function webTts(t,rate){ /* last-resort fallback: streamed voice (needs internet
   try{if(_aud){_aud.pause();_aud=null}
     const q=encodeURIComponent(t.slice(0,190));
     const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&ttsspeed='+(rate<0.75?0.3:1)+'&q='+q);
-    a.onerror=()=>toast('مفيش صوت: تأكد من النت وصوت الموبايل ومحرك Google Text-to-speech');_aud=a;
-    const pr=a.play();if(pr&&pr.catch)pr.catch(()=>toast('الصوت اتمنع. اضغط تاني، وتأكد إن الموبايل مش صامت'));return true}catch(e){return false}}
+    a.onerror=()=>{if(a.__alt){toast('مفيش صوت: '+(window.__ttsErr||'تعذّر تشغيل الصوت من النت')+'. اضغط 🩺 فحص الصوت في تبويب الكلام');return}
+      const b2=new Audio('https://text.pollinations.ai/'+encodeURIComponent(t.slice(0,300))+'?model=openai-audio&voice=nova');b2.__alt=1;b2.onerror=a.onerror;_aud=b2;const p2=b2.play();if(p2&&p2.catch)p2.catch(()=>{})};_aud=a;
+    const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});return true}catch(e){return false}}
 function ttsSay(t,rate){
   t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;rate=rate||0.9;
   const C=window.Capacitor,NT=C&&C.Plugins&&C.Plugins.TextToSpeech,nat=!!(NT&&C.isNativePlatform&&C.isNativePlatform());
@@ -191,7 +192,10 @@ function ttsSay(t,rate){
   if(nat){
     try{NT.stop().catch(()=>{})}catch(e){}
     let ok=false;const tm=setTimeout(()=>{if(!ok){ok=true;viaBrowser()}},4000);
-    NT.speak({text:t,lang:'en-US',rate:Math.min(1.2,Math.max(0.4,rate)),pitch:1,volume:1,category:'playback'}).then(()=>{ok=true;clearTimeout(tm)}).catch(()=>{if(!ok){ok=true;clearTimeout(tm);viaBrowser()}});
+    const fin=()=>{ok=true;clearTimeout(tm)};
+    NT.speak({text:t,lang:'en-US',rate:Math.min(1.2,Math.max(0.4,rate)),pitch:1,volume:1}).then(fin).catch(e1=>{
+      window.__ttsErr=String(e1&&(e1.message||e1.errorMessage||e1)||'').slice(0,80);
+      NT.speak({text:t}).then(fin).catch(e2=>{window.__ttsErr=String(e2&&(e2.message||e2)||window.__ttsErr).slice(0,80);if(!ok){fin();toast('محرك الصوت: '+window.__ttsErr);viaBrowser()}})});
     return}
   viaBrowser()}
 async function audioDiag(){
@@ -200,6 +204,7 @@ async function audioDiag(){
   L.push(['إضافة الصوت الأصلية',!!P.TextToSpeech]);L.push(['إضافة التعرّف على الكلام',!!P.SpeechRecognition]);
   const s=window.speechSynthesis;L.push(['صوت المتصفح',!!s&&typeof SpeechSynthesisUtterance!=='undefined']);
   try{L.push(['عدد الأصوات',s?s.getVoices().length:0])}catch(e){}
+  if(window.__ttsErr)L.push(['آخر خطأ صوت',window.__ttsErr]);
   if(P.TextToSpeech){try{const v=await P.TextToSpeech.getSupportedLanguages();L.push(['لغات المحرك',(v.languages||[]).filter(x=>/^en/i.test(x)).slice(0,4).join(' ')||'مفيش إنجليزي!'])}catch(e){L.push(['لغات المحرك','خطأ: '+(e.message||e)])}}
   if(P.SpeechRecognition){try{const a=await P.SpeechRecognition.available();L.push(['التعرّف متاح',!!(a&&a.available)]);const pm=await P.SpeechRecognition.checkPermissions();L.push(['إذن المايك',pm&&pm.speechRecognition])}catch(e){L.push(['التعرّف','خطأ: '+(e.message||e)])}}
   const ov=h('div',{class:'modal'},h('div',{class:'card'},h('h2',{text:'فحص الصوت'}),
@@ -1312,7 +1317,7 @@ async function showWhatsNew(){
     h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:async()=>{try{for(const k of await caches.keys())await caches.delete(k);const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(e){}location.reload()}}},'🔄 تحديث دلوقتي'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إغلاق'))));
   document.body.append(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})}
 $('#verChip').textContent='v'+BUILD;$('#verChip').addEventListener('click',showWhatsNew);
-if(BUILD&&LS.get('yw.seen',0)!==BUILD)setTimeout(showWhatsNew,2500);
+if(BUILD&&LS.get('yw.seen',0)!==BUILD)setTimeout(showWhatsNew,9000);
 /* ---------- smart notifications (native local notifications in the APK) ---------- */
 const Notif=(()=>{
   const KEY='yw.notif.v1';
@@ -1356,14 +1361,28 @@ const Notif=(()=>{
     const ln=LN();if(!ln)return;
     try{ln.addListener('localNotificationActionPerformed',a=>{const r=a&&a.notification&&a.notification.extra&&a.notification.extra.route;if(r)show(r)})}catch(e){}
     plan()}
-  return {cfg,save,plan,init,native:()=>!!LN(),content}})();
+  async function status(){const ln=LN();if(!ln)return 'web';try{return (await ln.checkPermissions()).display}catch(e){return 'unknown'}}
+  async function ask(){const ln=LN();if(!ln)return 'web';try{const r=await ln.requestPermissions();return r.display}catch(e){return 'error:'+(e.message||e)}}
+  return {cfg,save,plan,init,status,ask,native:()=>!!LN(),content}})();
+async function notifOnboard(force){
+  if(!Notif.native())return;const st=await Notif.status();
+  if(st==='granted'){if(!force)return}
+  if(!force&&LS.get('yw.notifAsked',0)>=3)return;LS.set('yw.notifAsked',(LS.get('yw.notifAsked',0)||0)+1);
+  const ov=h('div',{class:'modal'}),box=h('div',{class:'card'});ov.append(box);
+  const draw=(msg)=>box.replaceChildren(h('h2',{text:'🔔 اسمح بالإشعارات'}),
+    h('p',{text:'عشان أبعتلك سؤال من أخطائك، كلمة شغل، أو اختبار مفاجئ على مدار اليوم، التطبيق محتاج إذن الإشعارات.'}),
+    msg?h('div',{class:'err',text:msg}):'',
+    h('div',{class:'row',style:'margin-top:10px'},
+      h('button',{class:'btn',on:{click:async()=>{const r=await Notif.ask();if(r==='granted'){await Notif.plan();ov.remove();toast('تمام ✅ الإشعارات شغّالة')}else draw('الإذن مارجعش ('+r+'). افتح إعدادات الموبايل ← التطبيقات ← يومياتي ← الإشعارات، وفعّلها.')}}},'✅ اسمح'),
+      h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'مش دلوقتي')));
+  draw('');document.body.append(ov)}
 function openNotifSettings(){
   const c=Notif.cfg();
   const chk=h('input',{type:'checkbox'});chk.checked=c.on;
   const tin=h('input',{type:'text',dir:'ltr',value:c.times.join(', '),style:'width:100%'});
   const ov=h('div',{class:'modal'},h('div',{class:'card'},h('h2',{text:'🔔 التنبيهات الذكية'}),
     h('p',{class:'mute',text:Notif.native()?'التطبيق هيبعتلك أسئلة من أخطائك، كلمات شغل، اختبارات مفاجئة وتحديات نطق على مدار اليوم.':'التنبيهات بتشتغل في تطبيق الأندرويد (APK) بس.'}),
-    h('label',{style:'display:flex;gap:8px;align-items:center;margin:8px 0'},chk,h('b',{text:'فعّل التنبيهات'})),
+    h('label',{style:'display:flex;gap:8px;align-items:center;margin:8px 0'},chk,h('b',{text:'فعّل التنبيهات'})),h('button',{class:'btn ghost',on:{click:()=>{ov.remove();notifOnboard(true)}}},'إذن الإشعارات'),
     h('div',{class:'mute',text:'المواعيد (24 ساعة، مفصولة بفاصلة):'}),tin,
     h('div',{class:'row',style:'margin-top:10px'},
       h('button',{class:'btn',on:{click:async()=>{const t=tin.value.split(',').map(x=>x.trim()).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).slice(0,8);
@@ -1374,7 +1393,7 @@ function openNotifSettings(){
   ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});document.body.append(ov)}
 
 init();
-setTimeout(()=>{try{Notif.init()}catch(e){}},5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
+setTimeout(()=>{try{Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
 <script src="ux.js"></script>
 </body>
