@@ -316,7 +316,12 @@
   var myVer = null;
   function checkVersion() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
-      if (!v || !v.v) return; if (myVer === null) { myVer = v.v; return; }
+      if (!v || !v.v) return;
+      var bm = document.querySelector('meta[name=build]'), mb = bm ? Number(bm.content) : 0;
+      if (v.n && mb && Number(v.n) !== mb && !sessionStorage.getItem("yw.rl" + v.n)) {
+        sessionStorage.setItem("yw.rl" + v.n, "1");
+        (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve()).then(function () { toast("إصدار جديد " + v.n + "… بحمّله"); setTimeout(function () { location.reload(); }, 800); }); return; }
+      if (myVer === null) { myVer = v.v; return; }
       if (v.v !== myVer) {
         var typing = Array.prototype.some.call(document.querySelectorAll("textarea,input"), function (x) { return x.value && x.value.trim(); });
         if (typing) { toast("فيه تحديث جديد. هيتطبق أول ما تخلّص كتابة وتفتح الصفحة تاني"); return; }

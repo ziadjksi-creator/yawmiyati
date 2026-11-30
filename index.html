@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<meta name="build" content="12">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +20,7 @@
 <body>
 <header class="hero">
   <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي</h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
-  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
+  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="pill" id="verChip" style="cursor:pointer;font-size:12px;border:0" title="رقم الإصدار وجديد التحديث">v12</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
 </header>
 <div class="today" id="today"></div>
 <nav id="nav">
@@ -1280,6 +1281,18 @@ window.__ywRefresh=async()=>{try{await reload();const typing=[...document.queryS
     {t:'📅 إيه الناقص النهارده؟',fn:()=>{const n=Cat.nudger();Cat.say(n.text,7000);}}];
 })();
 
+/* ---------- version + what's new ---------- */
+const BUILD=Number(document.querySelector('meta[name=build]').content)||0;
+async function showWhatsNew(){
+  let v={};try{v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){}
+  const latest=Number(v.n)||BUILD,seen=LS.get('yw.seen',0);LS.set('yw.seen',BUILD);
+  const ov=h('div',{class:'modal'},h('div',{class:'card',style:'max-height:85vh;overflow:auto'},h('h2',{text:'🆕 الإصدار '+BUILD}),
+    latest>BUILD?h('div',{class:'err',text:'فيه إصدار أحدث ('+latest+'). اقفل التطبيق وافتحه تاني، أو اضغط تحديث.'}):h('div',{class:'ok',style:'padding:8px;border-radius:8px',text:'✅ إنت على آخر إصدار'}),
+    ...(Array.isArray(v.notes)?v.notes:[]).map(n=>h('div',{class:'mist',text:'• '+n})),
+    h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:async()=>{try{for(const k of await caches.keys())await caches.delete(k);const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(e){}location.reload()}}},'🔄 تحديث دلوقتي'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إغلاق'))));
+  document.body.append(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})}
+$('#verChip').textContent='v'+BUILD;$('#verChip').addEventListener('click',showWhatsNew);
+if(BUILD&&LS.get('yw.seen',0)!==BUILD)setTimeout(showWhatsNew,2500);
 /* ---------- smart notifications (native local notifications in the APK) ---------- */
 const Notif=(()=>{
   const KEY='yw.notif.v1';
