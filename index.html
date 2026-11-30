@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="19">
+<meta name="build" content="20">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v19</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v20</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة" aria-label="إظهار أو إخفاء القطة">🐱</button></div>
 </header>
@@ -256,10 +256,23 @@ async function audioDiag(){
   ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()});document.body.append(ov)}
 
 /* ---------- me: history + progress under one tab ---------- */
+function weeklyReport(){
+  const d0=n=>dstr(new Date(Date.now()-n*864e5)),w1=d0(6),w0=d0(13),w0e=d0(7);
+  const inR=(x,a,b)=>x.date>=a&&x.date<=b;
+  const thisW=[...entries,...results,...speaks,...chats].filter(x=>inR(x,w1,today)),lastW=[...entries,...results,...speaks,...chats].filter(x=>inR(x,w0,w0e));
+  const err=a=>a.reduce((s,x)=>s+((x.mistakes||[]).length),0),wc=a=>a.reduce((s,x)=>s+((String(x.text||'').match(/\S+/g)||[]).length),0);
+  const e1=err(entries.filter(x=>inR(x,w1,today))),e0=err(entries.filter(x=>inR(x,w0,w0e)));
+  const avg=a=>{const v=a.map(x=>Number(x.score)).filter(x=>x>0);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+  const a1=avg(thisW),a0=avg(lastW),days=new Set(thisW.map(x=>x.date)).size;
+  const pr=Number(LS.get('yw.pxp',0))||0;
+  const trend=(cur,prev,lowerBetter)=>{if(cur==null||prev==null||prev===0)return '';const ch=Math.round((cur-prev)/prev*100);if(!ch)return ' (ثابت)';const good=lowerBetter?ch<0:ch>0;return ' ('+(ch>0?'+':'')+ch+'% '+(good?'👍':'⚠️')+')'};
+  const rows=[['أيام نشاطك الأسبوع ده',days+' من 7'],['متوسط درجاتك',a1==null?'—':a1.toFixed(1)+' / 10'+trend(a1,a0,false)],['أخطاء كتابتك',e1+trend(e1,e0,true)],['كلمات كتبتها',String(wc(entries.filter(x=>inR(x,w1,today))))],['بطاقات في مراجعتك',String(srs.length)]];
+  const msg=!thisW.length?'ابدأ جلسة النهارده وهيبان تقدمك هنا بالأرقام.':(a1!=null&&a0!=null&&a1>a0)?'درجاتك بتتحسن عن الأسبوع اللي فات، كمّل!':(e1<e0&&e0>0)?'أخطاءك قلّت عن الأسبوع اللي فات 👏':'الثبات هو السر: جلسة صغيرة كل يوم.';
+  return h('div',{class:'card'},h('h2',{text:'📊 تقرير أسبوعك'}),...rows.map(([k,v])=>h('div',{class:'mist wrow'},h('span',{style:'flex:1',text:k}),h('b',{text:v}))),h('div',{class:'mute',style:'margin-top:8px',text:msg}))}
 function viewMe(m,sub){
   const seg=h('div',{class:'seg'}),body=h('div');
   [['history','🗂️ السجل'],['progress','📈 التقدّم']].forEach(([k,l])=>seg.append(h('button',{class:'seg-b'+(k===sub?' on':''),on:{click:()=>{killCharts();m.replaceChildren();viewMe(m,k)}}},l)));
-  m.append(seg,body);(sub==='progress'?viewProgress:viewHistory)(body);
+  m.append(seg,weeklyReport(),body);(sub==='progress'?viewProgress:viewHistory)(body);
 }
 
 /* ---------- home: level, today's 15-minute plan, quick stats, rule of the day ---------- */
@@ -406,6 +419,22 @@ const pathData=()=>LS.get(PATH_KEY,{});
 function pathSave(catIdx,pct){const d=pathData();const o=d[catIdx]||{best:0,runs:0};o.best=Math.max(o.best,pct);o.runs++;o.last=today;d[catIdx]=o;LS.set(PATH_KEY,d)}
 function unitUnlocked(i){if(i===0)return true;const d=pathData();return (d[i-1]&&d[i-1].best>=60)||(d[i]&&d[i].runs>0)}
 
+/* ---------- timed urgent-situation drill ---------- */
+async function urgentDrill(root,back){
+  root.replaceChildren(h('div',{class:'card'},skel()));
+  let sit;try{sit=await askJSON('The learner is an Egyptian professional in product data, supply and distribution for a retail catalog (cosmetics, personal care, household). Invent ONE short urgent workplace situation (1-2 sentences) that needs an immediate written reply in English. Return JSON {"situation_en":"...","situation_ar":"Egyptian Arabic version","hint_en":"a useful opening phrase"}. Seed '+Math.random().toString(36).slice(2,7))}catch(e){root.replaceChildren(h('div',{class:'card'},h('div',{class:'err',text:'حصلت مشكلة: '+(navigator.onLine===false?'مفيش اتصال بالنت':(e.message||e))}),h('button',{class:'btn ghost',on:{click:back}},'رجوع')));return}
+  let left=45,done=false;const ta=h('textarea',{dir:'ltr',placeholder:'Reply now…',style:'min-height:110px'}),tm=h('span',{class:'pill',text:'⏱ 45'}),out=h('div');
+  const submit=async()=>{if(done)return;done=true;clearInterval(iv);ta.disabled=true;const t=ta.value.trim();
+    if((t.match(/\S+/g)||[]).length<2){out.replaceChildren(h('div',{class:'err',text:'الوقت خلص من غير رد. جرّب تاني وابدأ بأي جملة بسيطة.'}),h('button',{class:'btn',on:{click:()=>urgentDrill(root,back)}},'موقف جديد'));return}
+    out.replaceChildren(skel());
+    try{const r=await askJSON('Grade this learner reply to an urgent workplace situation written in under 45 seconds. Situation: '+sit.situation_en+'\nReply: "'+t.replace(/"/g,"'")+'"\nReturn JSON {"score":0-10,"fixed":"corrected natural reply","tip_ar":"one short Egyptian-Arabic tip","mistakes":[{"wrong":"verbatim from reply","correct":"fix","explain_ar":"short"}]}. Be calibrated.');
+      const n=await autoQueue(r.mistakes);LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+10);
+      out.replaceChildren(h('div',{class:'card'},h('h2',{text:'درجتك: '+clamp(r.score,0,10)+' / 10'}),h('div',{class:'mute',text:'النسخة الأحسن:'}),h('div',{class:'box en',text:r.fixed||''}),r.tip_ar?h('div',{class:'mute',style:'margin-top:8px',text:'💡 '+r.tip_ar}):'',n?h('div',{class:'mute',text:'اتضاف '+n+' غلطة لمراجعتك 🧠'}):'',h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>urgentDrill(root,back)}},'موقف جديد'),h('button',{class:'btn ghost',on:{click:back}},'رجوع'))))}
+    catch(e){out.replaceChildren(h('div',{class:'err',text:'حصلت مشكلة: '+(e.message||e)}))}};
+  const iv=setInterval(()=>{left--;tm.textContent='⏱ '+left;if(left<=0)submit()},1000);
+  root.replaceChildren(h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:'⚡ موقف طارئ'}),tm),
+    h('h3',{class:'en',style:'margin:10px 0',text:sit.situation_en||''}),h('div',{class:'mute',text:sit.situation_ar||''}),sit.hint_en?h('div',{class:'mute en',text:'Hint: '+sit.hint_en}):'',ta,h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn',on:{click:submit}},'إرسال'),h('button',{class:'btn ghost',on:{click:()=>{clearInterval(iv);done=true;back()}}},'إلغاء'))),out);
+  setTimeout(()=>ta.focus(),100)}
 /* ---------- work practice engine ---------- */
 function viewPractice(m){
   const root=h('div');m.append(root);
@@ -432,6 +461,7 @@ function viewPractice(m){
   function shuffQ(){return shuf(build())}
   function menu(){
     root.replaceChildren(h('div',{class:'card hero2'},h('h2',{text:'🎯 تدريب تفاعلي على مجال شغلك'}),h('p',{class:'mute',text:'10 أسئلة متنوعة: اختيار، ملء فراغ، سمع وكتابة، ترتيب جملة، ترجمة. الغلط بيتضاف تلقائي لمراجعتك.'})),
+      h('div',{class:'card'},h('b',{text:'⚡ موقف طارئ (45 ثانية)'}),h('div',{class:'mute',style:'font-size:13px;margin:4px 0 8px',text:'موقف شغل مفاجئ ولازم ترد بالإنجليزي تحت ضغط وقت، عشان تكسر التهتهة.'}),h('button',{class:'btn',on:{click:()=>urgentDrill(root,menu)}},'ابدأ الموقف')),
       (()=>{const L=myLevel();return h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between;align-items:center'},h('div',{},h('b',{text:L?'مستواك: '+L.lvl:'لسه ماعرفناش مستواك'}),h('div',{class:'mute',style:'font-size:12px',text:'اختبار قصير (18 سؤال) بيحدد مستواك ويظبط الخطة'})),h('button',{class:'btn'+(L?' ghost':''),on:{click:openPlacement}},L?'أعد الاختبار':'🎯 حدّد مستواي')))})(),
       h('div',{class:'card'},h('b',{text:'🗺️ مسار التعلّم: افتح الوحدة اللي بعدها بنتيجة 60%+'}),h('div',{style:'margin:8px 0'},
         ...WORK.map((c,i)=>{const d=pathData()[i],lock=!unitUnlocked(i),stars=d?(d.best>=90?'⭐⭐⭐':d.best>=75?'⭐⭐':d.best>=60?'⭐':'☆'):'';
