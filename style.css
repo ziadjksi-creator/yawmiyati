@@ -486,3 +486,8 @@ nav button{flex:1 1 0;min-width:0}
 .verchip{font:700 11px/1 'Inter',sans-serif;background:var(--brand-soft);color:var(--brand);border:0;border-radius:99px;padding:3px 7px;margin-inline-start:4px;vertical-align:middle;cursor:pointer;-webkit-text-fill-color:currentColor}
 .hd-more{width:100%;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.hd-more[hidden]{display:none}
 @media(max-width:700px){.hd-right{overflow:visible;flex-wrap:wrap;width:auto;gap:6px}.rst{font-size:13px!important;width:auto;padding:0 12px}.hd-more .rst{height:34px}}
+
+.cta{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:18px;padding:16px 18px;margin:0 0 14px;background:linear-gradient(135deg,var(--accent),#fb7185);color:#fff;font:inherit;cursor:pointer;box-shadow:0 14px 28px -14px var(--accent);position:relative;overflow:hidden}
+.cta .cta-i{font-size:28px;width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.cta .cta-i .ic{width:26px;height:26px}.cta b{font-size:17px}
+.cta.done{background:var(--ok);justify-content:center;cursor:default}
