@@ -198,8 +198,10 @@
       throw aiError("failed", "طلب غير صالح (" + status + "): " + raw.slice(0, 120));
     }
     if (status === 404) { var tt = (tried || []).concat([model]); if (tt.length < 4) return geminiCall(prompt, tt); throw aiError("failed", "الموديل " + model + " مش موجود. غيّره من ⚙️."); }
+    if (status >= 500) { var t5 = (tried || []).concat([model]); if (t5.length < 3) return geminiCall(prompt, t5); throw aiError("failed", "سيرفر Gemini مزدحم دلوقتي (" + status + "). جرّب بعد دقيقة."); }
     if (status < 200 || status >= 300) throw aiError("failed", "Gemini رجّع " + status);
     var text = sseText(raw).trim();
+    if (!text && (tried || []).length < 2) return geminiCall(prompt, (tried || []).concat([model]));
     if (!text) throw aiError("failed", "Gemini رجّع رد فاضي، جرّب تاني");
     text = text.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
     var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
