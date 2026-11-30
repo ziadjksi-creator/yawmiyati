@@ -156,7 +156,7 @@
   /* ================= Gemini ================= */
   function aiError(code, msg) { var e = new Error(msg); e.code = code; return e; }
   var FALLBACK = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
-  async function gemini(prompt, tried) {
+  async function geminiCall(prompt, tried) {
     if (!S.gemini) throw aiError("not_granted", "حط مفتاح Gemini الأول من ⚙️ الإعدادات.");
     var model = tried && tried.length ? FALLBACK.filter(function (m) { return tried.indexOf(m) < 0; })[0] : S.model;
     if (!model) throw aiError("failed", "الموديل مش متاح. غيّره من ⚙️ الإعدادات.");
@@ -166,13 +166,35 @@
     });
     if (r.status === 429) throw aiError("rate_limited", "الحد المسموح من Gemini خلص مؤقتًا. استنى شوية وجرّب.");
     if (r.status === 400 || r.status === 403) { var t0 = await r.text(); if (/API key|API_KEY|permission/i.test(t0)) throw aiError("not_granted", "مفتاح Gemini مش صحيح أو مالوش صلاحية."); throw aiError("failed", "طلب غير صالح (" + r.status + "): " + t0.slice(0, 120)); }
-    if (r.status === 404) { var tt = (tried || []).concat([model]); if (tt.length < 4) return gemini(prompt, tt); throw aiError("failed", "الموديل " + model + " مش موجود. غيّره من ⚙️."); }
+    if (r.status === 404) { var tt = (tried || []).concat([model]); if (tt.length < 4) return geminiCall(prompt, tt); throw aiError("failed", "الموديل " + model + " مش موجود. غيّره من ⚙️."); }
     if (!r.ok) throw aiError("failed", "Gemini رجّع " + r.status);
     var j = await r.json(), parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
     var text = parts.filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
     text = text.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
     var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
     try { return JSON.parse(text); } catch (e) { throw aiError("failed", "الرد جه بصيغة غلط، جرّب تاني"); }
+  }
+
+  async function claudeCall(prompt) {
+    var model = S.claudeModel || "claude-sonnet-5-5";
+    var r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": S.claude, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: model, max_tokens: 4096, temperature: 0.4, messages: [{ role: "user", content: prompt + "\n\nReply with a single valid JSON object only, no markdown fences, no text outside the JSON." }] })
+    });
+    if (r.status === 401 || r.status === 403) throw aiError("not_granted", "مفتاح Claude مش صحيح أو مالوش صلاحية.");
+    if (r.status === 429) throw aiError("rate_limited", "الحد المسموح من Claude خلص مؤقتًا. استنى شوية وجرّب.");
+    if (r.status === 404) throw aiError("failed", "الموديل " + model + " مش موجود. غيّره من ⚙️.");
+    if (r.status === 400) { var t0 = await r.text(); throw aiError("failed", /credit|balance/i.test(t0) ? "رصيد Claude API خلص. اشحن من console.anthropic.com" : "طلب غير صالح: " + t0.slice(0, 120)); }
+    if (!r.ok) throw aiError("failed", "Claude رجّع " + r.status);
+    var j = await r.json(), text = ((j.content || []).filter(function (c) { return c.type === "text"; }).map(function (c) { return c.text; }).join("") || "").trim();
+    text = text.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
+    try { return JSON.parse(text); } catch (e) { throw aiError("failed", "الرد جه بصيغة غلط، جرّب تاني"); }
+  }
+  async function gemini(prompt, tried) {
+    if (S.claude) return claudeCall(prompt);
+    return geminiCall(prompt, tried);
   }
   var sampleShim = { json: function (prompt) { return gemini(prompt); } };
 
@@ -256,7 +278,9 @@
     var out = mk("div", { class: "mute", style: "margin-top:10px;white-space:pre-line" });
     card.append(mk("h2", { text: "⚙️ الإعدادات" }),
       mk("p", { class: "mute", text: "المفاتيح بتتخزن على الجهاز ده بس، مش بتتحط في الكود ولا بتترفع لأي مكان غير Google (للـAI) وGitHub (للمزامنة)." }),
-      mk("h3", { text: "🤖 الذكاء الاصطناعي (Gemini)", style: "margin-top:14px" }),
+      mk("h3", { text: "🤖 الذكاء الاصطناعي", style: "margin-top:14px" }),
+      inp("set-c", "Claude API key (لو اتحط، هو اللي بيصحّح)", S.claude, "password", "sk-ant-…", "من console.anthropic.com ← API Keys (محتاج رصيد). اشتراك Claude العادي مش بيفتح API"),
+      inp("set-cm", "موديل Claude", S.claudeModel || "claude-sonnet-5-5", "text", "claude-sonnet-5-5", "الأرخص: claude-haiku-5-5"),
       inp("set-g", "Gemini API key", S.gemini, "password", "AIza…", "من aistudio.google.com ← Get API key"),
       inp("set-m", "اسم الموديل", S.model, "text", "gemini-3.6-flash", "لو وقف الموديل غيّره (مثلًا gemini-3.5-flash أو gemini-4-argon)"),
       mk("h3", { text: "☁️ المزامنة بين الأجهزة (GitHub)", style: "margin-top:18px" }),
@@ -265,16 +289,16 @@
       out,
       mk("div", { class: "row", style: "margin-top:14px" }, [
         mk("button", { class: "btn", on: { click: function () { apply(); out.textContent = "اتحفظت ✅"; } } }, ["حفظ"]),
-        mk("button", { class: "btn ghost", on: { click: async function () { apply(); out.textContent = "بجرّب Gemini…"; try { var r = await gemini('Return JSON {"ok":true,"say":"hello"}'); out.textContent = "Gemini شغال ✅ (" + S.model + ")"; } catch (e) { out.textContent = "❌ " + e.message; } } } }, ["جرّب الـAI"]),
+        mk("button", { class: "btn ghost", on: { click: async function () { apply(); out.textContent = "بجرّب الـAI…"; try { var r = await gemini('Return JSON {"ok":true,"say":"hello"}'); out.textContent = (S.claude ? "Claude شغال ✅ (" + S.claudeModel + ")" : "Gemini شغال ✅ (" + S.model + ")"); } catch (e) { out.textContent = "❌ " + e.message; } } } }, ["جرّب الـAI"]),
         mk("button", { class: "btn ghost", on: { click: async function () { apply(); out.textContent = "بزامن…"; await sync(true); out.textContent = lastErr ? "❌ " + lastErr : "المزامنة تمام ✅"; } } }, ["زامن دلوقتي"]),
         mk("button", { class: "btn ghost", on: { click: function () { m.remove(); } } }, ["إغلاق"])]));
-    function apply() { S.gemini = $("#set-g").value.trim(); S.model = $("#set-m").value.trim() || "gemini-3.6-flash"; S.repo = $("#set-r").value.trim(); S.ghToken = $("#set-t").value.trim(); saveSettings(); chip(syncOn() ? "ok" : "off"); }
+    function apply() { S.claude = $("#set-c").value.trim(); S.claudeModel = $("#set-cm").value.trim() || "claude-sonnet-5-5"; S.gemini = $("#set-g").value.trim(); S.model = $("#set-m").value.trim() || "gemini-3.6-flash"; S.repo = $("#set-r").value.trim(); S.ghToken = $("#set-t").value.trim(); saveSettings(); chip(syncOn() ? "ok" : "off"); }
     m.append(card); m.addEventListener("click", function (e) { if (e.target === m) m.remove(); }); document.body.append(m);
   }
   document.addEventListener("DOMContentLoaded", function () {
     var b = $("#setBtn"); if (b) b.addEventListener("click", openSettings);
     chip(syncOn() ? "busy" : "off");
     var c = $("#syncChip"); if (c) c.addEventListener("click", function () { if (syncOn()) sync(true); else openSettings(); });
-    load().then(function () { if (syncOn()) sync(); else if (!S.gemini) setTimeout(function () { toast("أهلًا! افتح ⚙️ وحط مفتاح Gemini عشان التصحيح يشتغل"); }, 2500); });
+    load().then(function () { if (syncOn()) sync(); else if (!S.gemini && !S.claude) setTimeout(function () { toast("أهلًا! افتح ⚙️ وحط مفتاح Claude أو Gemini عشان التصحيح يشتغل"); }, 2500); });
   });
 })();
