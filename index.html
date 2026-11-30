@@ -167,7 +167,24 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 
 
 /* ---------- text-to-speech helper (browser voices) ---------- */
-function ttsSay(t,rate){try{const s=window.speechSynthesis;if(!s)return toast('الصوت مش متاح في المتصفح ده');s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate||0.9;const v=s.getVoices().find(x=>/^en[-_]US/i.test(x.lang))||s.getVoices().find(x=>/^en/i.test(x.lang));if(v)u.voice=v;s.speak(u)}catch(e){}}
+function ttsSay(t,rate){
+  t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;rate=rate||0.9;
+  try{
+    const C=window.Capacitor,NT=C&&C.Plugins&&C.Plugins.TextToSpeech;
+    if(NT&&C.isNativePlatform&&C.isNativePlatform()){
+      NT.stop().catch(()=>{});
+      NT.speak({text:t,lang:'en-US',rate:Math.min(1.2,Math.max(0.4,rate)),pitch:1,volume:1,category:'playback'}).catch(()=>toast('مقدرتش أشغّل الصوت. تأكد إن محرك الكلام (Google Text-to-speech) متثبّت ومفعّل في إعدادات الموبايل'));
+      return}
+    const s=window.speechSynthesis;
+    if(!s||typeof SpeechSynthesisUtterance==='undefined')return toast('الصوت مش متاح في المتصفح ده. جرّب Chrome');
+    const go=()=>{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;
+      const vs=s.getVoices(),v=vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
+      u.onerror=ev=>{if(ev&&ev.error&&ev.error!=='interrupted'&&ev.error!=='canceled')toast('الصوت مش شغّال على الجهاز ده ('+ev.error+')')};
+      s.speak(u)};
+    if(s.getVoices().length)go();
+    else{let done=false;const once=()=>{if(done)return;done=true;go()};s.addEventListener('voiceschanged',once,{once:true});setTimeout(once,700)}
+  }catch(e){toast('الصوت مش متاح دلوقتي')}
+}
 
 /* ---------- me: history + progress under one tab ---------- */
 function viewMe(m,sub){
@@ -272,7 +289,90 @@ const WORK=[
   ['detergent','منظّف','The detergent is sold in a large bottle.'],['tissue / wipes','مناديل','Wet wipes are on promotion.'],['size / volume','الحجم / السعة','Write the size in ml.'],
   ['pack of 3','عبوة من 3','This is a pack of three.'],['promotion / offer','عرض ترويجي','The promotion ends on Friday.'],['best before','يُفضّل استخدامه قبل','Best before the end of 2027.']]}
 ];
+
+/* ---------- work practice engine ---------- */
+function viewPractice(m){
+  const root=h('div');m.append(root);
+  let cat=-1,Q=[],qi=0,ok=0,wrong=[],busy=false;
+  const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const clean=t=>t.replace(/…/g,'').replace(/\s*\/\s*.*/,'').trim();
+  const all=()=>WORK.flatMap(c=>c.w.map(([e,a,x])=>({e,a,x,c:c.k})));
+  function pool(){return cat<0?all():WORK[cat].w.map(([e,a,x])=>({e,a,x,c:WORK[cat].k}))}
+  function distract(it,key,n){const o=shuf(all().filter(z=>z.e!==it.e&&z[key]!==it[key])).slice(0,n);return o}
+  function build(){
+    const P=shuf(pool()).slice(0,10);
+    return P.map((it,i)=>{
+      const types=['en2ar','ar2en','cloze','listen','order','type'];
+      let t=types[i%types.length];
+      const term=clean(it.e);
+      if(t==='cloze'&&!new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(it.x))t='en2ar';
+      if(t==='order'&&it.x.split(/\s+/).length<4)t='ar2en';
+      if(t==='type'&&term.split(/\s+/).length>3)t='ar2en';
+      return {t,it,term}});
+  }
+  function start(){Q=shuffQ();qi=0;ok=0;wrong=[];draw()}
+  function shuffQ(){return shuf(build())}
+  function menu(){
+    root.replaceChildren(h('div',{class:'card hero2'},h('h2',{text:'🎯 تدريب تفاعلي على مجال شغلك'}),h('p',{class:'mute',text:'10 أسئلة متنوعة: اختيار، ملء فراغ، سمع وكتابة، ترتيب جملة، ترجمة. الغلط بيتضاف تلقائي لمراجعتك.'})),
+      h('div',{class:'card'},h('b',{text:'اختار المجال'}),h('div',{class:'row',style:'margin:8px 0'},
+        h('button',{class:'btn'+(cat<0?'':' ghost'),on:{click:()=>{cat=-1;menu()}}},'🎲 كل المجالات'),
+        ...WORK.map((c,i)=>h('button',{class:'btn'+(cat===i?'':' ghost'),on:{click:()=>{cat=i;menu()}}},c.k+' '+c.t))),
+        h('button',{class:'btn',style:'margin-top:8px',on:{click:start}},'▶ ابدأ التدريب')));
+  }
+  function finish(){
+    const pct=Math.round(ok/Q.length*100);Cat.react(pct>=70?'ok':'idle');
+    const box=h('div',{class:'card'},h('h2',{text:(pct>=80?'🎉 ممتاز! ':pct>=50?'👍 كويس! ':'💪 كمّل وهتتحسن! ')+ok+' / '+Q.length}),
+      h('p',{class:'mute',text:'النتيجة '+pct+'%'}));
+    if(wrong.length){
+      box.append(h('b',{text:'اللي غلطت فيه:'}),...wrong.map(w=>h('div',{class:'mist wrow'},h('div',{style:'flex:1'},en(w.e,'right'),h('span',{class:'mute',text:'  —  '}),h('span',{text:w.a}),h('div',{class:'en mute',style:'font-size:13px',text:w.x})),h('button',{class:'iconbtn sm',on:{click:()=>ttsSay(w.x,0.85)}},'🔊'))));
+      addCards(wrong.map(w=>({kind:'vocab',front:w.e,back:w.a,note_ar:'',note_en:w.x}))).then(n=>{if(n)box.append(h('p',{class:'mute',text:'✓ اتضاف '+n+' للمراجعة'}))})}
+    box.append(h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:start}},'🔁 جولة جديدة'),h('button',{class:'btn ghost',on:{click:menu}},'⚙️ غيّر المجال')));
+    root.replaceChildren(box)}
+  function answer(good,q,boxEl,detail){
+    if(busy)return;busy=true;if(good)ok++;else wrong.push(q.it);
+    Cat.react(good?'ok':'idle');
+    boxEl.append(h('div',{class:good?'ok':'err',style:'margin-top:10px;padding:10px;border-radius:10px'},h('b',{text:good?'✅ صح!':'❌ غلط'}),h('div',{class:'en',style:'margin-top:4px',text:detail||''}),
+      h('div',{class:'mute',style:'margin-top:4px',text:q.it.e+' — '+q.it.a}),
+      h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'iconbtn sm',on:{click:()=>ttsSay(q.it.x,0.85)}},'🔊'),h('button',{class:'btn',on:{click:()=>{busy=false;qi++;qi>=Q.length?finish():draw()}}},qi+1>=Q.length?'شوف النتيجة':'التالي ←'))))}
+  function mcq(q,boxEl,prompt,correct,wrongs,speakText){
+    const opts=shuf([correct,...wrongs]);
+    boxEl.append(h('div',{class:'row',style:'margin:8px 0'},...(speakText?[h('button',{class:'btn',on:{click:()=>ttsSay(speakText,0.8)}},'🔊 اسمع')]:[])),
+      ...opts.map(o=>h('button',{class:'btn ghost',style:'display:block;width:100%;margin:6px 0;text-align:start',on:{click:function(){
+        if(busy)return;for(const b of boxEl.querySelectorAll('button.btn.ghost'))b.disabled=true;
+        this.style.outline='2px solid '+(o===correct?'#2ecc71':'#e74c3c');answer(o===correct,q,boxEl,'')}}},o)))}
+  function draw(){
+    const q=Q[qi],it=q.it,box=h('div',{class:'card'});
+    box.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:(qi+1)+' / '+Q.length}),h('span',{class:'pill',text:it.c})));
+    if(q.t==='en2ar'){box.append(h('h3',{class:'en',style:'margin:10px 0',text:'يعني إيه: '+it.e+' ؟'}));mcq(q,box,'',it.a,distract(it,'a',3).map(z=>z.a),clean(it.e))}
+    else if(q.t==='ar2en'){box.append(h('h3',{style:'margin:10px 0',text:'إيه الكلمة الإنجليزي لـ: '+it.a+' ؟'}));mcq(q,box,'',it.e,distract(it,'e',3).map(z=>z.e))}
+    else if(q.t==='cloze'){
+      const re=new RegExp(q.term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');
+      box.append(h('h3',{style:'margin:10px 0',text:'كمّل الفراغ:'}),h('div',{class:'en',style:'font-size:18px',text:it.x.replace(re,'_____')}));
+      mcq(q,box,'',q.term,distract(it,'e',3).map(z=>clean(z.e)).filter(v=>v!==q.term))}
+    else if(q.t==='listen'){box.append(h('h3',{style:'margin:10px 0',text:'🎧 اسمع واختار المعنى:'}));mcq(q,box,'',it.a,distract(it,'a',3).map(z=>z.a),clean(it.e));setTimeout(()=>ttsSay(clean(it.e),0.8),250)}
+    else if(q.t==='order'){
+      const words=it.x.replace(/[.!?]$/,'').split(/\s+/),target=words.join(' '),picked=[];
+      const out=h('div',{class:'en',style:'min-height:44px;border:2px dashed var(--line,#888);border-radius:10px;padding:8px;margin:8px 0'}),bank=h('div',{class:'row'});
+      const bankW=shuf(words.map((w,i)=>({w,i})));
+      function rd(){out.replaceChildren(...picked.map(p=>h('button',{class:'btn',style:'margin:2px',on:{click:()=>{if(busy)return;picked.splice(picked.indexOf(p),1);rd()}}},p.w)));
+        bank.replaceChildren(...bankW.filter(b=>!picked.includes(b)).map(b=>h('button',{class:'btn ghost',style:'margin:2px',on:{click:()=>{if(busy)return;picked.push(b);rd()}}},b.w)))}
+      box.append(h('h3',{style:'margin:10px 0',text:'رتّب الجملة (المعنى: '+it.a+')'}),out,bank,h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn',on:{click:function(){if(busy||picked.length!==words.length){toast('رتّب كل الكلمات الأول');return}
+        const got=picked.map(p=>p.w).join(' ');this.disabled=true;answer(got.toLowerCase()===target.toLowerCase(),q,box,'✔ '+target+'.')}}},'تأكيد'),h('button',{class:'iconbtn sm',on:{click:()=>ttsSay(it.x,0.85)}},'🔊')));rd()}
+    else if(q.t==='type'){
+      const inp=h('input',{type:'text',class:'en',dir:'ltr',placeholder:'اكتب بالإنجليزي',style:'width:100%;margin:8px 0',autocomplete:'off',autocapitalize:'off',spellcheck:'false'});
+      const norm=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+      box.append(h('h3',{style:'margin:10px 0',text:'اكتب بالإنجليزي: '+it.a}),inp,h('button',{class:'btn',on:{click:function(){if(busy)return;const v=norm(inp.value);if(!v){toast('اكتب الإجابة');return}
+        const alts=it.e.split('/').map(norm).concat([norm(q.term)]);this.disabled=true;answer(alts.includes(v),q,box,'✔ '+it.e)}}},'تأكيد'));setTimeout(()=>inp.focus(),50)}
+    root.replaceChildren(box)}
+  menu();
+}
+
 function viewWork(m){
+  const tabs=h('div',{class:'row',style:'margin:0 0 10px'}),body=h('div');m.append(tabs,body);
+  const modes=[['🎯 تدريب',viewPractice],['📖 كلمات',viewWords]];let cur=+(sessionStorage.getItem('wm')||0);
+  const dr=()=>{tabs.replaceChildren(...modes.map((x,i)=>h('button',{class:'btn'+(i===cur?'':' ghost'),on:{click:()=>{cur=i;sessionStorage.setItem('wm',i);dr()}}},x[0])));body.replaceChildren();modes[cur][1](body)};dr();
+}
+function viewWords(m){
   let ci=0;
   const root=h('div');m.append(root);
   const chips=h('div',{class:'row'}),list=h('div'),gen=h('div');
