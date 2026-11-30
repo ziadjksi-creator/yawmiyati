@@ -202,6 +202,7 @@ function xpInfo(){
   for(const s of speaks)xp+=10+Math.round(Number(s.score)||0);
   for(const c of chats)xp+=10+Math.round(Number(c.score)||0);
   for(const c of srs)xp+=Math.min(30,(c.reps||0)*3);
+  xp+=Number(LS.get('yw.pxp',0))||0;
   let i=0;while(i+1<XPL.length&&xp>=XPL[i+1][0])i++;
   const lo=XPL[i][0],hi=XPL[i+1]?XPL[i+1][0]:null;
   return{xp,name:XPL[i][1],lvl:i+1,lo,hi,pct:hi?(xp-lo)/(hi-lo):1};
@@ -221,16 +222,19 @@ function viewToday(m){
       {i:'🧠',t:'راجع بطاقاتك',d:srs.length?(due?due+' بطاقة مستحقة النهارده':'مفيش بطاقات مستحقة دلوقتي 👌'):'غلطاتك ومفرداتك هتتجمع هنا',done:revDone&&srs.length>0,go:'mistakes'},
       {i:'🎤',t:'اتكلم دقيقتين',d:'اقرا جملة بصوتك أو اتكلم عن موضوع',done:has(speaks),go:'speak'}];
     const bonus=[{i:'⏱️',t:'اختبار 10 دقايق',done:has(results.filter(r=>!String(r.testId||'').startsWith('ch-'))),go:'test'},{i:'💬',t:'محادثة مع القطة',done:has(chats),go:'chat'},{i:'💼',t:'كلمات الشغل',d:'مخزون وتوريد وإيميلات موردين وإكسل',done:false,go:'work'}];
+    if(!myLevel())steps.unshift({i:'🎯',t:'حدّد مستواك',d:'18 سؤال، 4 دقايق، وبعدها الخطة تتظبط عليك',done:false,go:'work',pl:1});
+    const _pd=pathData(),_nx=WORK.findIndex((c,i)=>unitUnlocked(i)&&!(_pd[i]&&_pd[i].best>=75));
+    if(_nx>=0&&myLevel())steps.splice(2,0,{i:'🎯',t:'تدريب: '+WORK[_nx].t,d:'10 أسئلة تفاعلية، وحدة '+(_nx+1)+' من '+WORK.length,done:has(results.filter(r=>r.date===today&&0))||(_pd[_nx]&&_pd[_nx].last===today),go:'work'});
     const nDone=steps.filter(x=>x.done).length;
     const hr=new Date().getHours(),greet=hr<5?'لسه صاحي؟':hr<12?'صباح الخير':hr<17?'نهارك سعيد':'مساء الخير';
     root.append(h('div',{class:'card hero2'},
       h('div',{class:'row',style:'justify-content:space-between;align-items:center'},
-        h('div',{},h('h2',{style:'margin:0',text:greet+' يا باشا 👋'}),h('div',{class:'mute',text:nDone===4?'خلّصت خطة النهارده كلها! 🎉':'خطة النهارده: '+nDone+' من 4 — حوالي 15 دقيقة'})),
+        h('div',{},h('h2',{style:'margin:0',text:greet+' يا باشا 👋'}),h('div',{class:'mute',text:nDone===steps.length?'خلّصت خطة النهارده كلها! 🎉':'خطة النهارده: '+nDone+' من '+steps.length+' — حوالي 15 دقيقة'})),
         h('div',{class:'lvl'},h('b',{text:X.name}),h('small',{text:X.xp+' XP'}))),
       h('div',{class:'bar',title:X.hi?'باقي '+(X.hi-X.xp)+' XP للمستوى اللي بعده':'أعلى مستوى!'},h('i',{style:'width:'+Math.round(X.pct*100)+'%'})),
       h('div',{class:'mute',style:'font-size:12px',text:X.hi?'المستوى '+X.lvl+' ← باقي '+(X.hi-X.xp)+' XP للي بعده':'وصلت لأعلى مستوى 👑'})));
-    const plan=h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('h2',{text:'📅 خطة النهارده'}),h('span',{class:'pill',text:nDone+' / 4'})));
-    const mk=(x,big)=>h('div',{class:'step'+(x.done?' done':''),role:'button',tabindex:'0',on:{click:()=>{show(x.go)},keydown:e=>{if(e.key==='Enter')show(x.go)}}},
+    const plan=h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('h2',{text:'📅 خطة النهارده'}),h('span',{class:'pill',text:nDone+' / '+steps.length})));
+    const mk=(x,big)=>h('div',{class:'step'+(x.done?' done':''),role:'button',tabindex:'0',on:{click:()=>{x.pl?openPlacement():show(x.go)},keydown:e=>{if(e.key==='Enter')x.pl?openPlacement():show(x.go)}}},
       h('span',{class:'ck',text:x.done?'✓':x.i}),h('div',{style:'flex:1'},h('b',{text:x.t}),x.d?h('div',{class:'mute',style:'font-size:13px',text:x.d}):''),h('span',{class:'mute',text:'◀'}));
     steps.forEach(x=>plan.append(mk(x)));
     plan.append(h('div',{class:'mute',style:'margin-top:12px;font-size:13px',text:'إضافي لو عندك وقت:'}));bonus.forEach(x=>plan.append(mk(x)));
@@ -290,10 +294,50 @@ const WORK=[
   ['pack of 3','عبوة من 3','This is a pack of three.'],['promotion / offer','عرض ترويجي','The promotion ends on Friday.'],['best before','يُفضّل استخدامه قبل','Best before the end of 2027.']]}
 ];
 
+/* ---------- placement test + learning path ---------- */
+const PLACE=[
+ ['A1','She ___ a teacher.',['is','are','am','be'],0],['A1','I have two ___.',['brother','brothers','brotherss','a brother'],1],
+ ['A1','What time ___ you get up?',['do','does','are','is'],0],['A2','Yesterday I ___ to the supplier.',['go','went','gone','going'],1],
+ ['A2','There ___ any sugar left.',["isn't","aren't","don't","hasn't"],0],['A2','I am ___ than my brother.',['tall','taller','tallest','more tall'],1],
+ ['B1','If the stock ___ low, we order more.',['is','will be','would be','was being'],0],['B1','I have worked here ___ 2019.',['for','since','from','during'],1],
+ ['B1','The report ___ by the team yesterday.',['sent','was sent','is sending','has send'],1],['B1','She asked me ___ the file.',['to send','send','sending','that send'],0],
+ ['B2','If I ___ the data earlier, I would have fixed it.',['had seen','saw','have seen','would see'],0],['B2','Despite ___ late, he finished the report.',['he was','being','to be','been'],1],
+ ['B2','I look forward to ___ from you.',['hear','hearing','heard','be hearing'],1],['B2','The shipment, ___ was delayed, arrived today.',['that','which','what','who'],1],
+ ['C1','Had we known about the shortage, we ___ ordered earlier.',['would have','will have','had','would'],0],['C1','Not only ___ late, but he also forgot the files.',['he was','was he','he is','is he was'],1],
+ ['C1','The figures are ___ to revision.',['subject','liable','prone','apt'],0],['C1','We need to ___ the discrepancy before the audit.',['reconcile','recount','reflect','retain'],0]];
+const LVLS=['A1','A2','B1','B2','C1'];
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const myLevel=()=>LS.get('yw.level',null);
+function openPlacement(){
+  let i=0,score={},asked=0,wrongRow=0,lv=0,done=false;
+  const ov=h('div',{class:'modal'}),card=h('div',{class:'card'});ov.append(card);document.body.append(ov);
+  const byL=l=>PLACE.filter(q=>q[0]===l);
+  const queue=[];LVLS.forEach(l=>byL(l).forEach(q=>queue.push(q)));
+  let idx=0,right=0,miss=0;
+  function end(){const lvl=LVLS[Math.max(0,Math.min(4,lv))];LS.set('yw.level',{lvl,date:today});
+    card.replaceChildren(h('h2',{text:'🎯 مستواك: '+lvl}),h('p',{class:'mute',text:{A1:'مبتدئ. هنبدأ بالأساسيات وكلمات الشغل البسيطة.',A2:'أساسي. تقدر تكوّن جمل بسيطة، هنقوّي القواعد والمفردات.',B1:'متوسط. هنشتغل على الطلاقة وإيميلات الشغل.',B2:'فوق المتوسط. هنصقل الدقة والأسلوب المهني.',C1:'متقدم. هنركز على الدقة العالية والتعبيرات المتقدمة.'}[lvl]}),
+      h('button',{class:'btn',on:{click:()=>{ov.remove();show('today')}}},'تمام'))}
+  function ask(){
+    if(idx>=queue.length)return end();
+    const q=queue[idx],L=LVLS.indexOf(q[0]);
+    if(L>lv+1){return end()}
+    card.replaceChildren(h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:'اختبار تحديد المستوى'}),h('span',{class:'pill',text:(idx+1)+' / '+queue.length})),
+      h('h3',{class:'en',style:'margin:12px 0',text:q[1]}),
+      ...q[2].map((o,k)=>h('button',{class:'btn ghost en',style:'display:block;width:100%;margin:6px 0',on:{click:()=>{
+        if(k===q[3]){lv=Math.max(lv,L);miss=0}else{miss++;if(miss>=3){lv=Math.max(0,L-1);return end()}}
+        idx++;ask()}}},o)),
+      h('button',{class:'btn ghost',style:'margin-top:8px',on:{click:()=>{idx++;miss++;if(miss>=3){lv=Math.max(0,L-1);return end()}ask()}}},'مش عارف'));
+  }
+  ask()}
+const PATH_KEY='yw.path.v1';
+const pathData=()=>LS.get(PATH_KEY,{});
+function pathSave(catIdx,pct){const d=pathData();const o=d[catIdx]||{best:0,runs:0};o.best=Math.max(o.best,pct);o.runs++;o.last=today;d[catIdx]=o;LS.set(PATH_KEY,d)}
+function unitUnlocked(i){if(i===0)return true;const d=pathData();return (d[i-1]&&d[i-1].best>=60)||(d[i]&&d[i].runs>0)}
+
 /* ---------- work practice engine ---------- */
 function viewPractice(m){
   const root=h('div');m.append(root);
-  let cat=-1,Q=[],qi=0,ok=0,wrong=[],busy=false;
+  let cat=-1,Q=[],qi=0,ok=0,wrong=[],busy=false,combo=0,timed=false,tmr=null,tleft=0;
   const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const clean=t=>t.replace(/…/g,'').replace(/\s*\/\s*.*/,'').trim();
   const all=()=>WORK.flatMap(c=>c.w.map(([e,a,x])=>({e,a,x,c:c.k})));
@@ -310,30 +354,35 @@ function viewPractice(m){
       if(t==='type'&&term.split(/\s+/).length>3)t='ar2en';
       return {t,it,term}});
   }
-  function start(){Q=shuffQ();qi=0;ok=0;wrong=[];draw()}
+  function start(t){clearInterval(tmr);timed=t===true;Q=shuffQ();if(timed)Q=Q.concat(shuffQ(),shuffQ());qi=0;ok=0;wrong=[];combo=0;busy=false;
+    if(timed){tleft=60;tmr=setInterval(()=>{tleft--;const e=document.getElementById('pt');if(e)e.textContent='⏱ '+tleft;if(tleft<=0){clearInterval(tmr);if(document.getElementById('pt'))finish()}},1000)}
+    draw()}
   function shuffQ(){return shuf(build())}
   function menu(){
     root.replaceChildren(h('div',{class:'card hero2'},h('h2',{text:'🎯 تدريب تفاعلي على مجال شغلك'}),h('p',{class:'mute',text:'10 أسئلة متنوعة: اختيار، ملء فراغ، سمع وكتابة، ترتيب جملة، ترجمة. الغلط بيتضاف تلقائي لمراجعتك.'})),
-      h('div',{class:'card'},h('b',{text:'اختار المجال'}),h('div',{class:'row',style:'margin:8px 0'},
-        h('button',{class:'btn'+(cat<0?'':' ghost'),on:{click:()=>{cat=-1;menu()}}},'🎲 كل المجالات'),
-        ...WORK.map((c,i)=>h('button',{class:'btn'+(cat===i?'':' ghost'),on:{click:()=>{cat=i;menu()}}},c.k+' '+c.t))),
-        h('button',{class:'btn',style:'margin-top:8px',on:{click:start}},'▶ ابدأ التدريب')));
+      (()=>{const L=myLevel();return h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between;align-items:center'},h('div',{},h('b',{text:L?'مستواك: '+L.lvl:'لسه ماعرفناش مستواك'}),h('div',{class:'mute',style:'font-size:12px',text:'اختبار قصير (18 سؤال) بيحدد مستواك ويظبط الخطة'})),h('button',{class:'btn'+(L?' ghost':''),on:{click:openPlacement}},L?'أعد الاختبار':'🎯 حدّد مستواي')))})(),
+      h('div',{class:'card'},h('b',{text:'🗺️ مسار التعلّم: افتح الوحدة اللي بعدها بنتيجة 60%+'}),h('div',{style:'margin:8px 0'},
+        ...WORK.map((c,i)=>{const d=pathData()[i],lock=!unitUnlocked(i),stars=d?(d.best>=90?'⭐⭐⭐':d.best>=75?'⭐⭐':d.best>=60?'⭐':'☆'):'';
+          return h('button',{class:'btn'+(cat===i?'':' ghost'),style:'display:flex;width:100%;margin:5px 0;justify-content:space-between;opacity:'+(lock?.5:1),on:{click:()=>{if(lock){toast('خلّص الوحدة اللي قبلها بـ60%+ الأول');return}cat=i;menu()}}},h('span',{text:(lock?'🔒 ':'')+c.k+' '+c.t}),h('span',{text:d?stars+' '+d.best+'%':''}))})),
+        h('button',{class:'btn'+(cat<0?'':' ghost'),style:'margin-top:6px',on:{click:()=>{cat=-1;menu()}}},'🎲 كل المجالات (مراجعة شاملة)'),
+        h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn',on:{click:()=>start()}},'▶ ابدأ التدريب (10 أسئلة)'),h('button',{class:'btn ghost',on:{click:()=>start(true)}},'⚡ جولة 60 ثانية'))));
   }
   function finish(){
-    const pct=Math.round(ok/Q.length*100);Cat.react(pct>=70?'ok':'idle');
-    const box=h('div',{class:'card'},h('h2',{text:(pct>=80?'🎉 ممتاز! ':pct>=50?'👍 كويس! ':'💪 كمّل وهتتحسن! ')+ok+' / '+Q.length}),
-      h('p',{class:'mute',text:'النتيجة '+pct+'%'}));
+    clearInterval(tmr);const gain=ok*5+(timed?10:0);LS.set('yw.pxp',(LS.get('yw.pxp',0)||0)+gain);
+    const asked=timed?Math.max(1,qi+(busy?1:0)):Q.length;const pct=Math.round(ok/asked*100);if(cat>=0&&!timed)pathSave(cat,pct);Cat.react(pct>=70?'ok':'idle');
+    const box=h('div',{class:'card'},h('h2',{text:(pct>=80?'🎉 ممتاز! ':pct>=50?'👍 كويس! ':'💪 كمّل وهتتحسن! ')+ok+' / '+asked}),
+      h('p',{class:'mute',text:'النتيجة '+pct+'%  •  +'+gain+' XP'}));
     if(wrong.length){
       box.append(h('b',{text:'اللي غلطت فيه:'}),...wrong.map(w=>h('div',{class:'mist wrow'},h('div',{style:'flex:1'},en(w.e,'right'),h('span',{class:'mute',text:'  —  '}),h('span',{text:w.a}),h('div',{class:'en mute',style:'font-size:13px',text:w.x})),h('button',{class:'iconbtn sm',on:{click:()=>ttsSay(w.x,0.85)}},'🔊'))));
       addCards(wrong.map(w=>({kind:'vocab',front:w.e,back:w.a,note_ar:'',note_en:w.x}))).then(n=>{if(n)box.append(h('p',{class:'mute',text:'✓ اتضاف '+n+' للمراجعة'}))})}
-    box.append(h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:start}},'🔁 جولة جديدة'),h('button',{class:'btn ghost',on:{click:menu}},'⚙️ غيّر المجال')));
+    box.append(h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>start(timed)}},'🔁 جولة جديدة'),h('button',{class:'btn ghost',on:{click:menu}},'⚙️ غيّر المجال')));
     root.replaceChildren(box)}
   function answer(good,q,boxEl,detail){
-    if(busy)return;busy=true;if(good)ok++;else wrong.push(q.it);
+    if(busy)return;busy=true;if(good){ok++;combo++}else{wrong.push(q.it);combo=0}
     Cat.react(good?'ok':'idle');
-    boxEl.append(h('div',{class:good?'ok':'err',style:'margin-top:10px;padding:10px;border-radius:10px'},h('b',{text:good?'✅ صح!':'❌ غلط'}),h('div',{class:'en',style:'margin-top:4px',text:detail||''}),
+    boxEl.append(h('div',{class:good?'ok':'err',style:'margin-top:10px;padding:10px;border-radius:10px'},h('b',{text:good?(combo>=3?'🔥 صح! كومبو ×'+combo:'✅ صح!'):'❌ غلط'}),h('div',{class:'en',style:'margin-top:4px',text:detail||''}),
       h('div',{class:'mute',style:'margin-top:4px',text:q.it.e+' — '+q.it.a}),
-      h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'iconbtn sm',on:{click:()=>ttsSay(q.it.x,0.85)}},'🔊'),h('button',{class:'btn',on:{click:()=>{busy=false;qi++;qi>=Q.length?finish():draw()}}},qi+1>=Q.length?'شوف النتيجة':'التالي ←'))))}
+      h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'iconbtn sm',on:{click:()=>ttsSay(q.it.x,0.85)}},'🔊'),h('button',{class:'btn',on:{click:()=>{busy=false;qi++;qi>=Q.length||(timed&&tleft<=0)?finish():draw()}}},qi+1>=Q.length?'شوف النتيجة':'التالي ←'))))}
   function mcq(q,boxEl,prompt,correct,wrongs,speakText){
     const opts=shuf([correct,...wrongs]);
     boxEl.append(h('div',{class:'row',style:'margin:8px 0'},...(speakText?[h('button',{class:'btn',on:{click:()=>ttsSay(speakText,0.8)}},'🔊 اسمع')]:[])),
@@ -342,7 +391,7 @@ function viewPractice(m){
         this.style.outline='2px solid '+(o===correct?'#2ecc71':'#e74c3c');answer(o===correct,q,boxEl,'')}}},o)))}
   function draw(){
     const q=Q[qi],it=q.it,box=h('div',{class:'card'});
-    box.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:(qi+1)+' / '+Q.length}),h('span',{class:'pill',text:it.c})));
+    box.append(h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:timed?('✔ '+ok):((qi+1)+' / '+Q.length)}),timed?h('span',{class:'pill',id:'pt',text:'⏱ '+tleft}):'',combo>=2?h('span',{class:'pill',text:'🔥 ×'+combo}):'',h('span',{class:'pill',text:it.c})));
     if(q.t==='en2ar'){box.append(h('h3',{class:'en',style:'margin:10px 0',text:'يعني إيه: '+it.e+' ؟'}));mcq(q,box,'',it.a,distract(it,'a',3).map(z=>z.a),clean(it.e))}
     else if(q.t==='ar2en'){box.append(h('h3',{style:'margin:10px 0',text:'إيه الكلمة الإنجليزي لـ: '+it.a+' ؟'}));mcq(q,box,'',it.e,distract(it,'e',3).map(z=>z.e))}
     else if(q.t==='cloze'){
@@ -404,7 +453,7 @@ Give 10 useful English words or short phrases for this situation, practical and 
         h('div',{class:'row',style:'margin:8px 0'},h('button',{class:'btn ghost',on:{click:async function(){this.disabled=true;const n=await addCards(ws.map(x=>({kind:'vocab',front:String(x.en).slice(0,80),back:String(x.ar).slice(0,80),note_ar:'',note_en:String(x.example_en||'').slice(0,160)})));toast(n?'اتضافت '+n+' للمراجعة 🧠':'متضافة قبل كده')}}},'🧠 ضيف الكل للمراجعة')),
         ...ws.map(x=>h('div',{class:'mist wrow'},h('div',{style:'flex:1'},en(x.en,'right'),h('span',{class:'mute',text:'  —  '}),h('span',{text:x.ar}),x.example_en?h('div',{class:'en mute',style:'font-size:13px',text:x.example_en}):''),
           h('button',{class:'iconbtn sm',on:{click:()=>ttsSay(x.en,0.85)}},'🔊')))));
-      Cat.react('ok')}catch(e){Cat.react('idle');out.replaceChildren(h('div',{class:'err',text:'حصلت مشكلة: '+(e.message||e.code||e)}))}
+      Cat.react('ok')}catch(e){Cat.react('idle');out.replaceChildren(h('div',{class:'err',text:'حصلت مشكلة: '+(navigator.onLine===false?'مفيش اتصال بالنت. اتصل وجرّب تاني (التدريب والمراجعة شغالين أوفلاين)':(e.message||e.code||e))}))}
     go.disabled=false;go.textContent='✨ هات كلمات للموقف ده'}}},'✨ هات كلمات للموقف ده');
   gen.append(h('div',{class:'card'},h('h3',{text:'✨ كلمات لموقف معيّن في شغلك'}),h('p',{class:'mute',text:'اكتب الموقف (إيميل، اجتماع، تقرير…) وهجيبلك 10 كلمات وجمل مفيدة له.'}),inp,go),out);
   draw();
@@ -474,7 +523,7 @@ Learner text:
       const doc={date:today,kind:'journal',text,score:r.score,cefr:r.cefr||'',verdict_ar:r.verdict_ar||'',why_score_ar:r.why_score_ar||'',why_score_en:r.why_score_en||'',corrected_text:r.corrected_text||'',natural_version:r.natural_version||'',mistakes:(r.mistakes||[]).slice(0,15),priorities_ar:r.priorities_ar||[],new_phrases:r.new_phrases||[],encouragement_ar:r.encouragement_ar||'',createdAt:Date.now()};
       out.replaceChildren();const b=h('div');out.append(b);renderFeedback(b,doc,text);Cat.onScore(doc.score);
       if(db){try{await db.collection('entries').doc(id).set(doc);entries.unshift({id,...doc});streak();await saveProfile();toast('اتحفظت في السجل ✅')}catch(e){err.append(h('div',{class:'err',text:'التصحيح اتعمل بس مااتحفظش: '+(e.message||e.code)}))}}
-    }catch(e){const mm='حصلت مشكلة: '+(e.message||e.code||e);err.append(h('div',{class:'err',text:mm}));toast(mm)}
+    }catch(e){const mm='حصلت مشكلة: '+(navigator.onLine===false?'مفيش اتصال بالنت. جرّب لما يرجع':(e.message||e.code||e));err.append(h('div',{class:'err',text:mm}));toast(mm)}
     btn.disabled=false;btn.textContent='صحّحلي ✨';btn.classList.remove('busy');
     if(!out.querySelector('.card:not(.skel)')){out.replaceChildren();Cat.react('idle')}
   }
@@ -543,7 +592,7 @@ ${JSON.stringify(qs.map(q=>({id:q.id,type:q.type,prompt:q.prompt,reference:q.ref
         const rid=t.id+'-'+Date.now().toString(36);
         if(db){await db.collection('results').doc(rid).set(doc);results.unshift({id:rid,...doc});streak();await saveProfile();toast('اتحفظت نتيجة الاختبار ✅')}
         box.replaceChildren(h('h2',{text:t.title||'اختبار اليوم'}));renderTestResult(box,doc,t);Cat.onScore(doc.score);
-      }catch(e){Cat.react('idle');err.append(h('div',{class:'err',text:'حصلت مشكلة: '+(e.message||e.code||e)}));sub.disabled=false;sub.textContent='ابعت الإجابات ✅'}
+      }catch(e){Cat.react('idle');err.append(h('div',{class:'err',text:'حصلت مشكلة: '+(navigator.onLine===false?'مفيش اتصال بالنت':(e.message||e.code||e))}));sub.disabled=false;sub.textContent='ابعت الإجابات ✅'}
     }
   })();
 }
@@ -631,7 +680,7 @@ Return JSON: {"score":number 0-10 (overall spoken English: clarity of recognitio
       const doc={date:today,kind:'speaking',mode,prompt:target(),heard,score:r.score,verdict_ar:r.verdict_ar||'',why_ar:r.why_ar||'',fluency_ar:r.fluency_ar||'',corrected_text:r.corrected_text||'',words:(r.words||[]).slice(0,10),practice_ar:r.practice_ar||'',match:diff?diff.match:null,mistakes:(r.mistakes||[]).slice(0,10),createdAt:Date.now()};
       out.replaceChildren();const b=h('div');out.append(b);renderSpeak(b,doc);Cat.onScore(doc.score);
       if(db){try{const id=today+'-'+Date.now().toString(36);await db.collection('speaking').doc(id).set(doc);speaks.unshift({id,...doc});streak();await saveProfile();toast('اتحفظ تقييم كلامك ✅')}catch(e){err.append(h('div',{class:'err',text:'التقييم اتعمل بس مااتحفظش: '+(e.message||e.code)}))}}
-    }catch(e){err.append(h('div',{class:'err',text:'حصلت مشكلة: '+(e.message||e.code||e)}))}
+    }catch(e){err.append(h('div',{class:'err',text:'حصلت مشكلة: '+(navigator.onLine===false?'مفيش اتصال بالنت':(e.message||e.code||e))}))}
     evalBtn.disabled=false;evalBtn.textContent='قيّم نطقي';
     if(!out.querySelector('.card'))Cat.react('idle');
   }
@@ -949,7 +998,7 @@ ${JSON.stringify(qs.map(x=>({id:x.id,type:x.type,prompt:x.prompt,reference:x.ref
           h('div',{class:'row'},passed?h('button',{class:'btn',on:{click:()=>{n<90?(()=>{const mm=$('#main');mm.replaceChildren();viewDay(mm,n+1)})():show('challenge')}}},n<90?'اليوم اللي بعده ▶':'خلصت! 🏁'):h('button',{class:'btn',on:{click:()=>{const mm=$('#main');mm.replaceChildren();viewDay(mm,n)}}},'جرّب تاني 🔁'),
           h('button',{class:'btn ghost',on:{click:()=>show('challenge')}},'الخطة')));
         if(passed)Cat.onScore(score);else Cat.react('sad');
-      }catch(e){Cat.react('idle');err.append(h('div',{class:'err',text:'حصلت مشكلة: '+(e.message||e.code||e)}));sub.disabled=false;sub.classList.remove('busy');sub.textContent='ابعت الإجابات ✅'}
+      }catch(e){Cat.react('idle');err.append(h('div',{class:'err',text:'حصلت مشكلة: '+(navigator.onLine===false?'مفيش اتصال بالنت':(e.message||e.code||e))}));sub.disabled=false;sub.classList.remove('busy');sub.textContent='ابعت الإجابات ✅'}
     }
   })();
 }
@@ -1114,6 +1163,12 @@ function viewSounds(m){
 
 /* ---------- conversation role-play ---------- */
 const SCEN=[
+ {id:'w1',ar:'📦 مورد متأخر في التسليم',en:'following up with a supplier whose delivery is late and asking for a new date',role:'a supplier sales representative who gives excuses'},
+ {id:'w2',ar:'📉 تشرح العجز لمديرك',en:'explaining to your manager why several items are out of stock and what you will do',role:'a demanding but fair manager'},
+ {id:'w3',ar:'📊 اجتماع تقرير الإكسل',en:'presenting a monthly Excel sales and stock report in a meeting',role:'a colleague who asks tough questions about the numbers'},
+ {id:'w4',ar:'🗂️ خلاف على تصنيف منتجات',en:'discussing how to classify products with missing brand and size data',role:'a data team colleague who disagrees with you'},
+ {id:'w5',ar:'🚚 توزيع الفروع',en:'negotiating how to distribute limited stock between branches',role:'a branch manager who wants more stock'},
+ {id:'w6',ar:'🤝 تفاوض على سعر وعرض',en:'negotiating a price and a promotion with a supplier',role:'a tough supplier negotiator'},
  {id:'cafe',ar:'☕ تطلب في كافيه',en:'ordering coffee and food in a café',role:'a friendly barista'},
  {id:'interview',ar:'💼 مقابلة شغل',en:'a job interview for an office job',role:'a polite interviewer'},
  {id:'hotel',ar:'🏨 تحجز فندق',en:'checking in at a hotel',role:'a hotel receptionist'},
