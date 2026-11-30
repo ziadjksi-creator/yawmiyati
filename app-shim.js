@@ -156,31 +156,51 @@
   /* ================= Gemini ================= */
   function aiError(code, msg) { var e = new Error(msg); e.code = code; return e; }
   var FALLBACK = ["gemini-2.5-flash", "gemini-3.5-flash", "gemini-3.6-flash"];
-  async function geminiCall(prompt, tried) {
+  function sseText(raw) {
+    var out = [], push = function (j) { var ps = (((j && j.candidates || [])[0] || {}).content || {}).parts || []; ps.forEach(function (p) { if (p.text && !p.thought) out.push(p.text); }); };
+    var t = raw.trim();
+    if (t[0] === "[" || (t[0] === "{" && t.indexOf("data:") < 0)) { try { var j = JSON.parse(t); (Array.isArray(j) ? j : [j]).forEach(push); return out.join(""); } catch (e) {} }
+    raw.split("\n").forEach(function (ln) { if (ln.indexOf("data:") === 0) { var s = ln.slice(5).trim(); if (s && s !== "[DONE]") { try { push(JSON.parse(s)); } catch (e) {} } } });
+    return out.join("");
+  }
+  async function geminiCall(prompt, tried, noThink) {
     if (!S.gemini) throw aiError("not_granted", "حط مفتاح Gemini الأول من ⚙️ الإعدادات.");
     var model = tried && tried.length ? FALLBACK.filter(function (m) { return tried.indexOf(m) < 0; })[0] : S.model;
     if (!model) throw aiError("failed", "الموديل مش متاح. غيّره من ⚙️ الإعدادات.");
     var gc = { responseMimeType: "application/json", temperature: 0.4 };
     if (/2\.5-flash/.test(model)) gc.thinkingConfig = { thinkingBudget: 0 };
-    var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 30000), r;
-    try {
-      r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+    else if (/gemini-3/.test(model) && !noThink) gc.thinkingConfig = { thinkingLevel: "low" };
+    var ac = new AbortController(), timer, status = 0, raw = "";
+    var timeout = new Promise(function (_, rej) { timer = setTimeout(function () { try { ac.abort(); } catch (e) {} rej(Object.assign(new Error("timeout"), { name: "TimeoutError" })); }, 45000); });
+    var work = (async function () {
+      var r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":streamGenerateContent?alt=sse", {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": S.gemini }, signal: ac.signal,
         body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: gc })
       });
-    } catch (e) {
-      clearTimeout(to);
+      status = r.status;
+      if (r.body && r.body.getReader && r.ok) {
+        var rd = r.body.getReader(), dec = new TextDecoder();
+        for (;;) { var c = await rd.read(); if (c.done) break; raw += dec.decode(c.value, { stream: true }); }
+      } else raw = await r.text();
+    })();
+    try { await Promise.race([work, timeout]); }
+    catch (e) {
+      clearTimeout(timer); work.catch(function () {});
       var tt2 = (tried || []).concat([model]);
       if (tt2.length < 3) return geminiCall(prompt, tt2);
-      throw aiError("failed", e && e.name === "AbortError" ? "Gemini مردّش في 30 ثانية (النت بطيء أو الموديل واقف). جرّب تاني." : "مقدرتش أوصل لـGemini: " + (e.message || e));
+      throw aiError("failed", e && (e.name === "TimeoutError" || e.name === "AbortError") ? "Gemini مردّش في 45 ثانية (النت بطيء أو الموديل واقف). جرّب تاني." : "مقدرتش أوصل لـGemini: " + (e.message || e));
     }
-    clearTimeout(to);
-    if (r.status === 429) throw aiError("rate_limited", "الحد المسموح من Gemini خلص مؤقتًا. استنى شوية وجرّب.");
-    if (r.status === 400 || r.status === 403) { var t0 = await r.text(); if (/API key|API_KEY|permission/i.test(t0)) throw aiError("not_granted", "مفتاح Gemini مش صحيح أو مالوش صلاحية."); throw aiError("failed", "طلب غير صالح (" + r.status + "): " + t0.slice(0, 120)); }
-    if (r.status === 404) { var tt = (tried || []).concat([model]); if (tt.length < 4) return geminiCall(prompt, tt); throw aiError("failed", "الموديل " + model + " مش موجود. غيّره من ⚙️."); }
-    if (!r.ok) throw aiError("failed", "Gemini رجّع " + r.status);
-    var j = await r.json(), parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-    var text = parts.filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join("").trim();
+    clearTimeout(timer);
+    if (status === 429) throw aiError("rate_limited", "الحد المسموح من Gemini خلص مؤقتًا. استنى شوية وجرّب.");
+    if (status === 400 || status === 403) {
+      if (status === 400 && /thinking/i.test(raw) && !noThink) return geminiCall(prompt, tried, true);
+      if (/API key|API_KEY|permission/i.test(raw)) throw aiError("not_granted", "مفتاح Gemini مش صحيح أو مالوش صلاحية.");
+      throw aiError("failed", "طلب غير صالح (" + status + "): " + raw.slice(0, 120));
+    }
+    if (status === 404) { var tt = (tried || []).concat([model]); if (tt.length < 4) return geminiCall(prompt, tt); throw aiError("failed", "الموديل " + model + " مش موجود. غيّره من ⚙️."); }
+    if (status < 200 || status >= 300) throw aiError("failed", "Gemini رجّع " + status);
+    var text = sseText(raw).trim();
+    if (!text) throw aiError("failed", "Gemini رجّع رد فاضي، جرّب تاني");
     text = text.replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
     var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
     try { return JSON.parse(text); } catch (e) { throw aiError("failed", "الرد جه بصيغة غلط، جرّب تاني"); }
