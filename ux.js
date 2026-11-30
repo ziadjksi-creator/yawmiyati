@@ -1,6 +1,6 @@
 /* UX layer: tab transitions, sliding nav indicator, ripple, haptics, swipe, answer feedback */
 (function(){
-  var ORDER=["today","write","challenge","mistakes","work","speak","chat","me"];
+  var ORDER=["today","learn","write","talk","me"],ALIAS={work:"learn",words:"learn",challenge:"learn",mistakes:"learn",test:"learn",speak:"talk",chat:"talk",history:"me",progress:"me"};function norm(t){return ALIAS[t]||t}
   var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
   window.haptic=vib;
@@ -13,7 +13,7 @@
   /* tab transition: wrap show() */
   var last=0,orig=window.show;
   window.show=function(t){
-    var i=ORDER.indexOf(t==="history"||t==="progress"?"me":t),dir=i>=last?1:-1;if(i<0)i=0;last=i;
+    var i=ORDER.indexOf(norm(t)),dir=i>=last?1:-1;if(i<0)i=0;last=i;
     var r=orig.apply(this,arguments),m=document.getElementById("main");
     if(m&&!reduce){m.classList.remove("pg-l","pg-r");void m.offsetWidth;m.classList.add(dir>0?"pg-l":"pg-r")}
     window.scrollTo({top:0,behavior:"auto"});
@@ -22,7 +22,7 @@
   nav.addEventListener("click",function(){vib(8)},true);
   /* ripple + press feedback */
   document.addEventListener("pointerdown",function(e){
-    var el=e.target.closest&&e.target.closest("button,.step,.btn,.tchip,[role=button]");if(!el||el.disabled||reduce)return;
+    var el=e.target.closest&&e.target.closest(".btn,.step,.tchip");if(!el||el.disabled||reduce||el.closest("nav"))return;
     var r=el.getBoundingClientRect(),s=Math.max(r.width,r.height)*1.6,sp=document.createElement("span");sp.className="rip";
     sp.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left-s/2)+"px;top:"+(e.clientY-r.top-s/2)+"px";
     if(getComputedStyle(el).position==="static")el.style.position="relative";el.style.overflow="hidden";el.appendChild(sp);setTimeout(function(){sp.remove()},650)},{passive:true});
@@ -30,7 +30,7 @@
   var sx=0,sy=0,st=0,ok=false;
   document.addEventListener("touchstart",function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now();ok=!e.target.closest("input,textarea,.modal,canvas,[data-noswipe],.cat,#cat-layer,pre")},{passive:true});
   document.addEventListener("touchend",function(e){if(!ok)return;var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-    if(Math.abs(dx)>90&&Math.abs(dy)<45&&Date.now()-st<500){var cur=ORDER.indexOf((location.hash||"#today").slice(1));if(cur<0)cur=0;
+    if(Math.abs(dx)>90&&Math.abs(dy)<45&&Date.now()-st<500){var cur=ORDER.indexOf(norm((location.hash||"#today").slice(1)));if(cur<0)cur=0;
       /* RTL: swipe right -> next tab to the left in layout means next index */
       var n=cur+(dx>0?1:-1);if(n>=0&&n<ORDER.length)window.show(ORDER[n])}},{passive:true});
   /* answer feedback: watch for ok/err blocks inside practice cards */
@@ -40,4 +40,20 @@
       if(good&&window.confetti&&!reduce&&/×[5-9]|×1\d/.test(n.textContent))confetti({particleCount:40,spread:60,origin:{y:.7}})}
     if(n.textContent&&/النتيجة \d+%/.test(n.textContent)&&window.confetti&&!reduce){var mt=n.textContent.match(/النتيجة (\d+)%/);if(mt&&+mt[1]>=80){confetti({particleCount:140,spread:90,origin:{y:.35}});vib([20,50,20,50,40])}}
   })})}).observe(document.getElementById("main"),{childList:true,subtree:true});
+})();
+
+/* modal manager: one modal at a time, always closable (X, Esc, backdrop) */
+(function(){
+  function closeAll(){document.querySelectorAll(".modal").forEach(function(m){m.remove()})}
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll()});
+  new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){
+    if(n.nodeType!==1||!n.classList||!n.classList.contains("modal"))return;
+    document.querySelectorAll(".modal").forEach(function(o){if(o!==n)o.remove()});
+    n.addEventListener("click",function(e){if(e.target===n)n.remove()});
+    var card=n.querySelector(".card");if(card&&!card.querySelector(".mclose")){var x=document.createElement("button");x.className="mclose";x.type="button";x.setAttribute("aria-label","إغلاق");x.textContent="✕";x.addEventListener("click",function(){n.remove()});card.prepend(x)}
+  })})}).observe(document.body,{childList:true});
+  /* watchdog: a button left disabled for too long is re-enabled */
+  var seen=new WeakMap();
+  new MutationObserver(function(ms){ms.forEach(function(m){var b=m.target;if(b.tagName!=="BUTTON"||!b.disabled||b.hasAttribute("data-lock")||seen.has(b))return;
+    var t=setTimeout(function(){seen.delete(b);if(b.disabled&&b.isConnected){b.disabled=false;if(window.toast)toast("خلّصت المحاولة. جرّب تاني لو لسه محتاج")}},15000);seen.set(b,t)})}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["disabled"]});
 })();

@@ -8,7 +8,7 @@ n=int(sys.argv[1]);notes=[x.strip() for x in (sys.argv[2] if len(sys.argv)>2 els
 json.dump({"v":datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S'),"n":n,"notes":notes},open('version.json','w'),ensure_ascii=False)
 s=open('index.html',encoding='utf-8').read()
 s=re.sub(r'<meta name="build" content="\d+">','<meta name="build" content="%d">'%n,s,1)
-s=re.sub(r'>v\d+</button><span class="pill" id="syncChip"','>v%d</button><span class="pill" id="syncChip"'%n,s,1)
+s=re.sub(r'(id="verChip"[^>]*>)v\d+',lambda m:m.group(1)+'v%d'%n,s,1)
 open('index.html','w',encoding='utf-8').write(s)
 PY
 git add -A && git commit -qm "v$N: $1" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

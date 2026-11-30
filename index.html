@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="16">
+<meta name="build" content="17">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,19 +19,17 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي</h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
-  <div class="hd-right"><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="pill" id="verChip" style="cursor:pointer;font-size:12px;border:0" title="رقم الإصدار وجديد التحديث">v16</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="تشغيل أو إيقاف صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة 🐱" aria-label="إظهار أو إخفاء القطة">🐱</button><span class="streak" id="streak">🔥 0 يوم</span></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v17</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
+  <div class="hd-more" id="hdMore" hidden><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة" aria-label="إظهار أو إخفاء القطة">🐱</button></div>
 </header>
 <div class="today" id="today"></div>
 <nav id="nav">
   <button data-t="today" class="on"><b>🏠</b><i>اليوم</i></button>
+  <button data-t="learn"><b>🎓</b><i>تعلّم</i></button>
   <button data-t="write"><b>📓</b><i>يوميات</i></button>
-  <button data-t="challenge"><b>🏆</b><i>تحدي 90</i></button>
-  <button data-t="mistakes"><b>🧠</b><i>مراجعة</i></button>
-  <button data-t="work"><b>💼</b><i>الشغل</i></button>
-  <button data-t="speak"><b>🎤</b><i>كلام</i></button>
-  <button data-t="chat"><b>💬</b><i>محادثة</i></button>
-  <button data-t="me"><b>🗂️</b><i>سجلّي</i></button>
+  <button data-t="talk"><b>🎤</b><i>كلام</i></button>
+  <button data-t="me"><b>📊</b><i>أنا</i></button>
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
@@ -158,12 +156,23 @@ const l1b=m=>{const r=m&&m.l1?ARB.find(x=>x.id===m.l1):null;return r?h('span',{c
 
 
 /* ---------- tabs ---------- */
+const SUBS={learn:[['work','🎯 مسار الشغل',m=>viewPractice(m)],['words','📖 كلمات',m=>viewWords(m)],['challenge','🏆 تحدي 90',m=>viewChallenge(m)],['mistakes','🧠 مراجعة',m=>viewReview(m)],['test','⏱️ اختبار',m=>viewTest(m)]],
+  talk:[['speak','🎤 نطق',m=>{viewSpeak(m);viewSounds(m)}],['chat','💬 محادثة',m=>viewChat(m)]]};
+const ROUTE={work:['learn','work'],words:['learn','words'],challenge:['learn','challenge'],mistakes:['learn','mistakes'],test:['learn','test'],learn:['learn',null],speak:['talk','speak'],chat:['talk','chat'],talk:['talk',null]};
+function viewGroup(m,g,sub){
+  const subs=SUBS[g];let cur=sub||sessionStorage.getItem('sub.'+g)||subs[0][0];if(!subs.some(x=>x[0]===cur))cur=subs[0][0];
+  const bar=h('div',{class:'seg'}),body=h('div');m.append(bar,body);
+  const draw=()=>{sessionStorage.setItem('sub.'+g,cur);killCharts();
+    bar.replaceChildren(...subs.map(x=>h('button',{class:'seg-b'+(x[0]===cur?' on':''),on:{click:()=>{if(cur===x[0])return;cur=x[0];draw()}}},x[1])));
+    body.replaceChildren();body.classList.remove('pg-l');void body.offsetWidth;body.classList.add('pg-l');subs.find(x=>x[0]===cur)[2](body)};
+  draw()}
 function show(t){
-  const NAVMAP={test:'today',history:'me',progress:'me'};
-  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.t===(NAVMAP[t]||t));
+  const R=ROUTE[t],tab=R?R[0]:t;
+  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.t===({history:'me',progress:'me'}[tab]||tab));
   try{history.replaceState(null,'','#'+t)}catch(e){location.hash=t}
   killCharts();const m=$('#main');m.replaceChildren();
-  ({work:viewWork,today:viewToday,write:viewWrite,test:viewTest,speak:m2=>{viewSpeak(m2);viewSounds(m2)},me:m2=>viewMe(m2,'history'),history:m2=>viewMe(m2,'history'),progress:m2=>viewMe(m2,'progress'),mistakes:viewReview,chat:viewChat,challenge:viewChallenge}[t]||viewToday)(m);
+  if(R)return viewGroup(m,R[0],R[1]);
+  ({today:viewToday,write:viewWrite,me:m2=>viewMe(m2,'history'),history:m2=>viewMe(m2,'history'),progress:m2=>viewMe(m2,'progress')}[tab]||viewToday)(m);
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
 
@@ -442,10 +451,11 @@ function viewPractice(m){
   menu();
 }
 
-function viewWork(m){
+function viewWork(m){viewGroup(m,'learn','work')}
+function viewWorkOld(m){
   const tabs=h('div',{class:'row',style:'margin:0 0 10px'}),body=h('div');m.append(tabs,body);
   const modes=[['🎯 تدريب',viewPractice],['📖 كلمات',viewWords]];let cur=+(sessionStorage.getItem('wm')||0);
-  const dr=()=>{tabs.replaceChildren(h('button',{class:'iconbtn sm',title:'التنبيهات',on:{click:openNotifSettings}},'🔔'),...modes.map((x,i)=>h('button',{class:'btn'+(i===cur?'':' ghost'),on:{click:()=>{cur=i;sessionStorage.setItem('wm',i);dr()}}},x[0])));body.replaceChildren();modes[cur][1](body)};dr();
+  const dr=()=>{tabs.replaceChildren(...modes.map((x,i)=>h('button',{class:'btn'+(i===cur?'':' ghost'),on:{click:()=>{cur=i;sessionStorage.setItem('wm',i);dr()}}},x[0])));body.replaceChildren();modes[cur][1](body)};dr();
 }
 function viewWords(m){
   let ci=0;
@@ -1316,7 +1326,7 @@ async function showWhatsNew(){
     ...(Array.isArray(v.notes)?v.notes:[]).map(n=>h('div',{class:'mist',text:'• '+n})),
     h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:async()=>{try{for(const k of await caches.keys())await caches.delete(k);const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(e){}location.reload()}}},'🔄 تحديث دلوقتي'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إغلاق'))));
   document.body.append(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})}
-$('#verChip').textContent='v'+BUILD;$('#verChip').addEventListener('click',showWhatsNew);
+$('#bellBtn').addEventListener('click',()=>openNotifSettings());$('#moreBtn').addEventListener('click',()=>{const m=$('#hdMore');m.hidden=!m.hidden});$('#verChip').textContent='v'+BUILD;$('#verChip').addEventListener('click',showWhatsNew);
 if(BUILD&&LS.get('yw.seen',0)!==BUILD)setTimeout(showWhatsNew,9000);
 /* ---------- smart notifications (native local notifications in the APK) ---------- */
 const Notif=(()=>{

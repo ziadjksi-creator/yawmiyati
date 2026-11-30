@@ -471,3 +471,18 @@ nav button b.pop .ic{animation:icpop .5s cubic-bezier(.34,1.8,.64,1)}
   .rst{font-size:0!important;width:34px;height:34px;padding:0}.rst .ic{font-size:16px}
   .iconbtn{width:34px;height:34px}
 }
+
+/* ===== v17 grouped navigation ===== */
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.seg::-webkit-scrollbar{display:none}
+.seg-b{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mute);font:inherit;font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;cursor:pointer;white-space:nowrap;transition:all .2s var(--ease)}
+.seg-b.on{background:var(--brand);color:#fff;border-color:var(--brand);box-shadow:0 6px 14px -8px var(--brand)}
+.modal{position:fixed;inset:0;z-index:200}
+.modal>.card{position:relative}
+.mclose{position:absolute;top:10px;inset-inline-start:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--mute);cursor:pointer;font-size:14px;line-height:1;z-index:2}
+.modal .card h2{padding-inline-start:30px}
+nav button{flex:1 1 0;min-width:0}
+
+.verchip{font:700 11px/1 'Inter',sans-serif;background:var(--brand-soft);color:var(--brand);border:0;border-radius:99px;padding:3px 7px;margin-inline-start:4px;vertical-align:middle;cursor:pointer;-webkit-text-fill-color:currentColor}
+.hd-more{width:100%;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.hd-more[hidden]{display:none}
+@media(max-width:700px){.hd-right{overflow:visible;flex-wrap:wrap;width:auto;gap:6px}.rst{font-size:13px!important;width:auto;padding:0 12px}.hd-more .rst{height:34px}}
