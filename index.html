@@ -357,9 +357,10 @@ function viewWrite(m){
   async function go(){
     const text=ta.value.trim();err.replaceChildren();
     const latin=(text.match(/[A-Za-z]/g)||[]).length,arab=(text.match(/[\u0600-\u06FF]/g)||[]).length;
-    if(text.split(/\s+/).length<5){err.append(h('div',{class:'err',text:'اكتب 5 كلمات على الأقل.'}));return}
-    if(latin<arab*2||latin<15){err.append(h('div',{class:'err',text:'اكتب يوميتك بالإنجليزي (حتى لو بسيطة). مش هعرف أصحح عربي.'}));return}
-    if(text.length>3000){err.append(h('div',{class:'err',text:'النص طويل (أكتر من 3000 حرف). قسّمه على يوميتين.'}));return}
+    const bad=m=>{err.append(h('div',{class:'err',text:m}));toast(m);try{err.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}};
+    if((text.match(/\S+/g)||[]).length<3){bad('اكتب 3 كلمات على الأقل، يفضّل جملة كاملة.');return}
+    if(latin<arab*2||latin<8){bad('اكتب يوميتك بالإنجليزي (حتى لو بسيطة). مش هعرف أصحح عربي.');return}
+    if(text.length>3000){bad('النص طويل (أكتر من 3000 حرف). قسّمه على يوميتين.');return}
     btn.disabled=true;btn.textContent='بصحّح…';btn.classList.add('busy');Cat.react('think');out.replaceChildren(skel());
     try{
       const r=await askJSON(`${LEARNER}
@@ -373,7 +374,7 @@ Learner text:
       const doc={date:today,kind:'journal',text,score:r.score,cefr:r.cefr||'',verdict_ar:r.verdict_ar||'',why_score_ar:r.why_score_ar||'',why_score_en:r.why_score_en||'',corrected_text:r.corrected_text||'',natural_version:r.natural_version||'',mistakes:(r.mistakes||[]).slice(0,15),priorities_ar:r.priorities_ar||[],new_phrases:r.new_phrases||[],encouragement_ar:r.encouragement_ar||'',createdAt:Date.now()};
       out.replaceChildren();const b=h('div');out.append(b);renderFeedback(b,doc,text);Cat.onScore(doc.score);
       if(db){try{await db.collection('entries').doc(id).set(doc);entries.unshift({id,...doc});streak();await saveProfile();toast('اتحفظت في السجل ✅')}catch(e){err.append(h('div',{class:'err',text:'التصحيح اتعمل بس مااتحفظش: '+(e.message||e.code)}))}}
-    }catch(e){err.append(h('div',{class:'err',text:'حصلت مشكلة: '+(e.message||e.code||e)}))}
+    }catch(e){const mm='حصلت مشكلة: '+(e.message||e.code||e);err.append(h('div',{class:'err',text:mm}));toast(mm)}
     btn.disabled=false;btn.textContent='صحّحلي ✨';btn.classList.remove('busy');
     if(!out.querySelector('.card:not(.skel)')){out.replaceChildren();Cat.react('idle')}
   }
