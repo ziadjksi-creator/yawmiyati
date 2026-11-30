@@ -29,12 +29,14 @@ jobs:
           open(p,'w',encoding='utf-8').write(s)
           PY
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            n=${d%%:*}; sz=${d##*:}
-            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
-              convert icon-512.png -resize ${sz}x${sz} android/app/src/main/res/mipmap-$n/$f.png
-            done
-          done
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image
+          im=Image.open('icon-512.png').convert('RGBA')
+          for n,sz in dict(mdpi=48,hdpi=72,xhdpi=96,xxhdpi=144,xxxhdpi=192).items():
+              for f in ('ic_launcher','ic_launcher_round','ic_launcher_foreground'):
+                  im.resize((sz,sz),Image.LANCZOS).save(f'android/app/src/main/res/mipmap-{n}/{f}.png')
+          PY
           rm -f android/app/src/main/res/mipmap-*/*.webp
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
