@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="17">
+<meta name="build" content="18">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v17</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v18</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="iconbtn rst" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🔄 إعادة تعيين</button><button class="iconbtn" id="catSnd" title="صوت القطة" aria-label="صوت القطة">🔊</button><button class="iconbtn" id="catToggle" title="القطة" aria-label="إظهار أو إخفاء القطة">🐱</button></div>
 </header>
@@ -180,12 +180,14 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 /* ---------- text-to-speech helper (browser voices) ---------- */
 let _aud=null;
 function webTts(t,rate){ /* last-resort fallback: streamed voice (needs internet) */
-  try{if(_aud){_aud.pause();_aud=null}
-    const q=encodeURIComponent(t.slice(0,190));
-    const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&ttsspeed='+(rate<0.75?0.3:1)+'&q='+q);
-    a.onerror=()=>{if(a.__alt){toast('مفيش صوت: '+(window.__ttsErr||'تعذّر تشغيل الصوت من النت')+'. اضغط 🩺 فحص الصوت في تبويب الكلام');return}
-      const b2=new Audio('https://text.pollinations.ai/'+encodeURIComponent(t.slice(0,300))+'?model=openai-audio&voice=nova');b2.__alt=1;b2.onerror=a.onerror;_aud=b2;const p2=b2.play();if(p2&&p2.catch)p2.catch(()=>{})};_aud=a;
-    const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});return true}catch(e){return false}}
+  try{
+    if(!_aud){_aud=new Audio();_aud.preload='none'}
+    const a=_aud;a.pause();let tried=0;
+    const urls=['https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&ttsspeed='+(rate<0.75?0.3:1)+'&q='+encodeURIComponent(t.slice(0,190)),
+      'https://text.pollinations.ai/'+encodeURIComponent(t.slice(0,300))+'?model=openai-audio&voice=nova'];
+    const next=()=>{if(tried>=urls.length){toast('مفيش صوت: '+(window.__ttsErr||'تعذّر تشغيل الصوت من النت')+'. جرّب 🩺 فحص الصوت في تبويب الكلام');return}
+      a.src=urls[tried++];const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})};
+    a.onerror=next;next();return true}catch(e){return false}}
 function ttsSay(t,rate){
   t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;rate=rate||0.9;
   const C=window.Capacitor,NT=C&&C.Plugins&&C.Plugins.TextToSpeech,nat=!!(NT&&C.isNativePlatform&&C.isNativePlatform());
@@ -207,6 +209,38 @@ function ttsSay(t,rate){
       NT.speak({text:t}).then(fin).catch(e2=>{window.__ttsErr=String(e2&&(e2.message||e2)||window.__ttsErr).slice(0,80);if(!ok){fin();toast('محرك الصوت: '+window.__ttsErr);viaBrowser()}})});
     return}
   viaBrowser()}
+/* ---------- health check: permissions, sound, notifications ---------- */
+async function openHealth(){
+  const C=window.Capacitor,P=(C&&C.Plugins)||{},nat=!!(C&&C.isNativePlatform&&C.isNativePlatform());
+  const card=h('div',{class:'card',style:'max-height:88vh;overflow:auto'}),ov=h('div',{class:'modal'},card);document.body.append(ov);
+  async function draw(){
+    const rows=[];
+    const row=(name,state,msg,actions)=>rows.push(h('div',{class:'mist',style:'margin:8px 0'},h('div',{class:'row',style:'justify-content:space-between'},h('b',{text:name}),h('span',{class:'pill',text:state===true?'✅ تمام':state===false?'❌ مشكلة':state||'—'})),msg?h('div',{class:'mute',style:'font-size:13px;margin:4px 0',text:msg}):'',actions?h('div',{class:'row'},...actions):''));
+    row('الإنترنت',navigator.onLine,navigator.onLine?'':'مفيش اتصال. التصحيح والذكاء الاصطناعي محتاجين نت.');
+    row('نوع التطبيق',nat?'تطبيق أندرويد':'متصفح',nat?'':'الإشعارات والصوت الأصلي بيشتغلوا في تطبيق الأندرويد (APK).');
+    // notifications
+    let ns='غير متاح';if(Notif.native()){ns=await Notif.status()}
+    row('الإشعارات',ns==='granted'?true:Notif.native()?false:'غير متاح',ns==='granted'?'مسموح. هيوصلك تنبيهات أسئلة واختبارات.':Notif.native()?'مش مسموح. دوس "اسمح" أو فعّلها من إعدادات الموبايل ← التطبيقات ← يومياتي ← الإشعارات.':'',
+      Notif.native()?[h('button',{class:'btn'+(ns==='granted'?' ghost':''),on:{click:async()=>{const r=await Notif.ask();if(r==='granted')await Notif.plan();toast(r==='granted'?'تمام ✅':'الإذن مارجعش ('+r+')');draw()}}},'اسمح'),
+        h('button',{class:'btn ghost',on:{click:async()=>{const ln=P.LocalNotifications;try{const r=await ln.requestPermissions();if(r.display!=='granted')return toast('اسمح بالإشعارات الأول');await ln.schedule({notifications:[{id:98,title:'🔔 إشعار تجريبي',body:'لو وصلك ده، التنبيهات شغالة تمام',schedule:{at:new Date(Date.now()+3000)}}]});toast('هيوصلك إشعار بعد ثواني')}catch(e){toast('فشل: '+(e.message||e))}}}},'جرّب إشعار')]:null);
+    if(Notif.native()){try{const pn=await P.LocalNotifications.getPending();const n=(pn.notifications||[]).length;row('تنبيهات مجدولة',n>0?true:false,n>0?n+' تنبيه جاي في الأيام الجاية.':'مفيش تنبيهات مجدولة. فعّل التنبيهات من 🔔 أو افتح التطبيق تاني.',[h('button',{class:'btn ghost',on:{click:async()=>{await Notif.plan();toast('اتجدولت من جديد');draw()}}},'أعد الجدولة')])}catch(e){}}
+    // mic / speech recognition
+    let ms='—',mok=null;
+    if(nat&&P.SpeechRecognition){try{const a=await P.SpeechRecognition.available();const pm=await P.SpeechRecognition.checkPermissions();ms=pm.speechRecognition;mok=ms==='granted'&&a.available;if(!a.available)ms='خدمة التعرّف مش موجودة'}catch(e){ms='خطأ'}}
+    else{mok=!!(window.SpeechRecognition||window.webkitSpeechRecognition);ms=mok?'مدعوم':'غير مدعوم'}
+    row('المايك والتعرّف على الكلام',mok,mok?'':nat?'اسمح بالمايك. ولو "خدمة التعرّف مش موجودة" ثبّت/فعّل Google (Speech Services).':'المتصفح مش بيدعم. استخدم Chrome.',
+      nat&&P.SpeechRecognition?[h('button',{class:'btn'+(mok?' ghost':''),on:{click:async()=>{try{const r=await P.SpeechRecognition.requestPermissions();toast(r.speechRecognition==='granted'?'تمام ✅':'الإذن مارجعش')}catch(e){toast('فشل: '+(e.message||e))}draw()}}},'اسمح بالمايك')]:null);
+    // tts
+    let tl='';if(nat&&P.TextToSpeech){try{const v=await P.TextToSpeech.getSupportedLanguages();tl=(v.languages||[]).some(x=>/^en/i.test(x))?'':'مفيش لغة إنجليزي في محرك الصوت'}catch(e){tl='محرك الصوت مش بيرد'}}
+    const tts=nat?!!P.TextToSpeech&&!tl:!!window.speechSynthesis;
+    row('الصوت (نطق الكلمات)',tts,tts?'':(tl||'مفيش محرك صوت. ثبّت Google Text-to-speech وفعّل الإنجليزي. هيشتغل صوت بديل عبر النت.')+(window.__ttsErr?' آخر خطأ: '+window.__ttsErr:''),[h('button',{class:'btn',on:{click:()=>ttsSay('Hello. This is a sound test.',0.9)}},'🔊 جرّب الصوت')]);
+    // AI
+    let ai='مجاني (بدون مفتاح)';try{const s=JSON.parse(localStorage.getItem('yw.settings.v1')||'{}');ai=s.claude?'Claude':s.gemini?'Gemini':(s.free===false?'مفيش محرك!':'مجاني (بدون مفتاح)')}catch(e){}
+    row('محرك التصحيح',ai!=='مفيش محرك!',ai==='مفيش محرك!'?'فعّل الخدمة المجانية أو حط مفتاح من ⚙️.':'المحرك الحالي: '+ai);
+    card.replaceChildren(h('h2',{text:'🩺 فحص التطبيق والأذونات'}),h('p',{class:'mute',text:'بيتأكد إن كل حاجة محتاجها شغالة، وبيصلّح اللي ينفع من هنا.'}),...rows,
+      h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn ghost',on:{click:draw}},'🔄 افحص تاني'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إغلاق')))}
+  card.append(h('p',{text:'بفحص…'}));draw()}
+
 async function audioDiag(){
   const C=window.Capacitor,P=C&&C.Plugins||{},L=[];
   L.push(['تطبيق أندرويد (APK)',!!(C&&C.isNativePlatform&&C.isNativePlatform())]);
@@ -677,7 +711,7 @@ function viewSpeak(m){
   root.append(h('div',{class:'card'},h('h2',{text:'اختبر نطقك وكلامك'}),
     h('div',{class:'mute',text:dict?'اضغط ابدأ، اتكلم بإنجليزي بصوت واضح، وبعدين اضغط وقّف. الموقع بيسمع كلامك ويحوّله لنص، والنص ده هو أساس التقييم.':'الميكروفون مش متاح في المتصفح ده (جرّب Chrome أو Safari). تقدر تكتب اللي قلته بإيدك في الصندوق تحت وتقيّمه.'}),
     modeBtns,tgt,
-    h('div',{class:'row'},dict?micBtn:'',evalBtn,h('button',{class:'btn ghost',title:'فحص الصوت والمايك',on:{click:audioDiag}},'🩺 فحص الصوت')),
+    h('div',{class:'row'},dict?micBtn:'',evalBtn,h('button',{class:'btn ghost',title:'فحص الصوت والمايك',on:{click:openHealth}},'🩺 فحص الصوت والأذونات')),
     h('div',{class:'mute',style:'margin-top:10px',text:'اللي اتسمع منك:'}),heardBox));
   heardBox.setAttribute('contenteditable','true');heardBox.addEventListener('input',()=>{finals=heardBox.textContent;partial=''});
   root.append(err,out);drawHead();

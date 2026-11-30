@@ -340,7 +340,7 @@
     var m = mk("div", { class: "modal", role: "dialog" }), card = mk("div", { class: "card", style: "max-height:90vh;overflow:auto" });
     var inp = function (id, label, val, type, ph, note) { return mk("label", { style: "display:block;margin-top:12px" }, [mk("b", { text: label }), note ? mk("div", { class: "mute", style: "font-size:12px", text: note }) : null, mk("input", { id: id, type: type || "text", value: val || "", placeholder: ph || "", autocomplete: "off", dir: "ltr", style: "margin-top:4px" })]); };
     var out = mk("div", { class: "mute", style: "margin-top:10px;white-space:pre-line" });
-    card.append(mk("h2", { text: "⚙️ الإعدادات" }),
+    card.append(mk("h2", { text: "⚙️ الإعدادات" }), mk("button", { class: "btn", type: "button", style: "width:100%;margin:6px 0 10px", on: { click: function () { m.remove(); if (window.openHealth) window.openHealth(); } }, text: "🩺 فحص الأذونات والإشعارات والصوت" }),
       mk("p", { class: "mute", text: "المفاتيح بتتخزن على الجهاز ده بس، مش بتتحط في الكود ولا بتترفع لأي مكان غير Google (للـAI) وGitHub (للمزامنة)." }),
       mk("h3", { text: "🤖 الذكاء الاصطناعي", style: "margin-top:14px" }),
       mk("label", { style: "display:flex;gap:8px;align-items:flex-start;margin-top:12px" }, [mk("input", { id: "set-f", type: "checkbox", style: "margin-top:4px", checked: S.free !== false ? "checked" : null }), mk("span", {}, [mk("b", { text: "الخدمة المجانية (بدون مفتاح)" }), mk("div", { class: "mute", style: "font-size:12px", text: "بتشتغل لوحدها لو مفيش مفتاح أو لو Gemini/Claude وقفوا. نص يوميتك بيتبعت لخدمة Pollinations المفتوحة. ماتكتبش بيانات شغل أو أسرار." })])]),
