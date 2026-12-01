@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="32">
+<meta name="build" content="33">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v32</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v33</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -72,7 +72,7 @@ function ring(score){
 function renderToday(){
   const el=$('#today');if(!el)return;const has=a=>a.some(x=>x.date===today);
   const items=[['write','📓','يومية',has(entries)],['test','⏱️','اختبار',has(results)],['speak','🎤','كلام',has(speaks)]];
-  el.replaceChildren(h('span',{class:'mute',style:'align-self:center',text:'النهارده:'}),...items.map(([t,i,l,d])=>h('button',{class:'tchip'+(d?' done':''),on:{click:()=>show(t)}},d?'✅':i,' ',l)));
+  el.replaceChildren();el.style.display='none';
 }
 let db=null,sample=null,dict=null,entries=[],results=[],speaks=[],chats=[],srs=[],loadedAt=0;
 
@@ -338,16 +338,20 @@ function viewToday(m){
     const plan=h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('h2',{text:'📅 خطة النهارده'}),h('span',{class:'pill',text:nDone+' / '+steps.length})));
     const mk=(x,big)=>h('div',{class:'step'+(x.done?' done':''),role:'button',tabindex:'0',on:{click:()=>{x.pl?openPlacement():show(x.go)},keydown:e=>{if(e.key==='Enter')x.pl?openPlacement():show(x.go)}}},
       h('span',{class:'ck',text:x.done?'✓':x.i}),h('div',{style:'flex:1'},h('b',{text:x.t}),x.d?h('div',{class:'mute',style:'font-size:13px',text:x.d}):''),h('span',{class:'mute',text:'◀'}));
-    steps.forEach(x=>plan.append(mk(x)));
-    plan.append(h('div',{class:'mute',style:'margin-top:12px;font-size:13px',text:'إضافي لو عندك وقت:'}));bonus.forEach(x=>plan.append(mk(x)));
+    {const gs=(typeof goalStats==='function')?goalStats():null;if(gs){const li=steps.findIndex(x=>x.go==='lessons');steps.splice(li>=0?li+1:0,0,{i:'🔤',t:gs.perDay+' كلمة جديدة',d:'اتعلمت النهارده '+gs.newToday,done:gs.newToday>=gs.perDay,go:'plan'})}}
+    const CORE_G=['lessons','plan','mistakes','speak','write'],core=steps.filter(x=>x.pl||CORE_G.includes(x.go)),more=steps.filter(x=>!(x.pl||CORE_G.includes(x.go))).concat(bonus);
+    core.forEach(x=>plan.append(mk(x)));
+    if(more.length){const dt=h('details',{style:'margin-top:10px'},h('summary',{style:'cursor:pointer;font-weight:700;color:var(--mute)',text:'➕ المزيد لو عندك وقت ('+more.length+')'}));more.forEach(x=>dt.append(mk(x)));plan.append(dt)}
     root.append(plan);
+    {const dn=core.filter(x=>x.done).length,pl=plan.querySelector('.pill');if(pl)pl.textContent=dn+' / '+core.length;const hm=root.querySelector('.hero2 .mute');if(hm&&/من/.test(hm.textContent)&&dn<core.length)hm.textContent='خطة النهارده: '+dn+' من '+core.length+' — حوالي '+Math.max(15,Math.round(((typeof goalCfg==='function'&&goalCfg())||{mins:30}).mins))+' دقيقة'}
     const sc=[...entries,...results,...speaks,...chats].filter(x=>x.score!=null&&x.date>=dstr(new Date(Date.now()-6*DAY)));
     const avg=sc.length?(sc.reduce((a,x)=>a+(Number(x.score)||0),0)/sc.length).toFixed(1):'—';
     const doneN=chState?[...Array(90)].filter((_,i)=>chOk(i+1)).length:0;
     const stat=(v,l)=>h('div',{class:'stat'},h('b',{text:v}),h('small',{text:l}));
-    root.append(h('div',{class:'card'},h('div',{class:'stats'},stat(avg,'متوسط آخر 7 أيام'),stat(srs.length?Math.round(mastered/srs.length*100)+'%':'—','نسبة الإتقان'),stat(leeches,'كلمات عنيدة 🪲'),stat(doneN+'/90','أيام التحدي'))));
+    const _more2=h('details',{class:'card'},h('summary',{style:'cursor:pointer;font-weight:700',text:'📊 إحصائياتك وفخ النهارده'}));root.append(_more2);
+    _more2.append(h('div',{class:'card'},h('div',{class:'stats'},stat(avg,'متوسط آخر 7 أيام'),stat(srs.length?Math.round(mastered/srs.length*100)+'%':'—','نسبة الإتقان'),stat(leeches,'كلمات عنيدة 🪲'),stat(doneN+'/90','أيام التحدي'))));
     const day=Math.floor(Date.now()/DAY),rule=ARB[day%ARB.length];
-    root.append(h('div',{class:'card'},h('h3',{text:'🇪🇬 فخ النهارده'}),h('b',{text:rule.t}),h('div',{text:rule.r}),h('div',{class:'en',style:'margin:6px 0'},en(rule.bad,'wrong'),' ← ',en(rule.good,'right')),
+    _more2.append(h('div',{class:'card'},h('h3',{text:'🇪🇬 فخ النهارده'}),h('b',{text:rule.t}),h('div',{text:rule.r}),h('div',{class:'en',style:'margin:6px 0'},en(rule.bad,'wrong'),' ← ',en(rule.good,'right')),
       h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:()=>ttsSay(rule.good.split(' / ')[0].replace(/\(.*\)/,''),0.9)}},'🔊 اسمع الصح'),
         h('button',{class:'btn ghost',on:{click:async function(){this.disabled=true;const k=await addCards([{kind:'mistake',front:rule.bad,back:rule.good,note_ar:rule.r,note_en:''}]);toast(k?'اتضافت للمراجعة 🧠':'موجودة قبل كده')}}},'🧠 ضيفها للمراجعة'))));
   })();
