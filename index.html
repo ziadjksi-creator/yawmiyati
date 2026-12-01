@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="40">
+<meta name="build" content="41">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v40</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v41</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -45,6 +45,7 @@
 <script src="interview.js"></script>
 <script src="writing.js"></script>
 <script src="talk.js"></script>
+<script src="chitchat.js"></script>
 
 <script>
 "use strict";
@@ -170,8 +171,8 @@ const l1b=m=>{const r=m&&m.l1?ARB.find(x=>x.id===m.l1):null;return r?h('span',{c
 
 /* ---------- tabs ---------- */
 const SUBS={learn:[['plan','🎯 خطتي',m=>viewPlan(m)],['lessons','📘 الدروس',m=>viewLessons(m)],['work','🎯 مسار الشغل',m=>viewPractice(m)],['words','📖 كلمات',m=>viewWords(m)],['challenge','🏆 تحدي 90',m=>viewChallenge(m)],['mistakes','🧠 مراجعة',m=>viewReview(m)],['games','🎮 ألعاب',m=>viewGames(m)],['test','⏱️ اختبار',m=>viewTest(m)]],
-  talk:[['speak','🎤 نطق',m=>{viewSpeak(m);viewSounds(m)}],['chat','💬 محادثة',m=>viewChat(m)],['iv','💼 مقابلات',m=>viewInterview(m)],['wr','✍️ كتابة شغل',m=>viewWriting(m)],['call','📞 تدريب حر',m=>viewCall(m)]]};
-const ROUTE={iv:['talk','iv'],wr:['talk','wr'],call:['talk','call'],plan:['learn','plan'],lessons:['learn','lessons'],games:['learn','games'],work:['learn','work'],words:['learn','words'],challenge:['learn','challenge'],mistakes:['learn','mistakes'],test:['learn','test'],learn:['learn',null],speak:['talk','speak'],chat:['talk','chat'],talk:['talk',null]};
+  talk:[['dr','🗨️ دردشة',m=>viewDarsha(m)],['speak','🎤 نطق',m=>{viewSpeak(m);viewSounds(m)}],['chat','💬 محادثة',m=>viewChat(m)],['iv','💼 مقابلات',m=>viewInterview(m)],['wr','✍️ كتابة شغل',m=>viewWriting(m)],['call','📞 تدريب حر',m=>viewCall(m)]]};
+const ROUTE={iv:['talk','iv'],wr:['talk','wr'],dr:['talk','dr'],call:['talk','call'],plan:['learn','plan'],lessons:['learn','lessons'],games:['learn','games'],work:['learn','work'],words:['learn','words'],challenge:['learn','challenge'],mistakes:['learn','mistakes'],test:['learn','test'],learn:['learn',null],speak:['talk','speak'],chat:['talk','chat'],talk:['talk',null]};
 function viewGroup(m,g,sub){
   const subs=SUBS[g];let cur=sub||sessionStorage.getItem('sub.'+g)||subs[0][0];if(!subs.some(x=>x[0]===cur))cur=subs[0][0];
   const bar=h('div',{class:'seg'}),body=h('div');m.append(bar,body);
