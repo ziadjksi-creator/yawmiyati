@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="24">
+<meta name="build" content="25">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v24</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v25</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -38,6 +38,7 @@
 <script src="lib/chart.umd.js"></script>
 <script src="cat.js"></script>
 <script src="app-shim.js"></script>
+<script src="lessons.js"></script>
 
 <script>
 "use strict";
@@ -162,9 +163,9 @@ const l1b=m=>{const r=m&&m.l1?ARB.find(x=>x.id===m.l1):null;return r?h('span',{c
 
 
 /* ---------- tabs ---------- */
-const SUBS={learn:[['work','🎯 مسار الشغل',m=>viewPractice(m)],['words','📖 كلمات',m=>viewWords(m)],['challenge','🏆 تحدي 90',m=>viewChallenge(m)],['mistakes','🧠 مراجعة',m=>viewReview(m)],['games','🎮 ألعاب',m=>viewGames(m)],['test','⏱️ اختبار',m=>viewTest(m)]],
+const SUBS={learn:[['lessons','📘 الدروس',m=>viewLessons(m)],['work','🎯 مسار الشغل',m=>viewPractice(m)],['words','📖 كلمات',m=>viewWords(m)],['challenge','🏆 تحدي 90',m=>viewChallenge(m)],['mistakes','🧠 مراجعة',m=>viewReview(m)],['games','🎮 ألعاب',m=>viewGames(m)],['test','⏱️ اختبار',m=>viewTest(m)]],
   talk:[['speak','🎤 نطق',m=>{viewSpeak(m);viewSounds(m)}],['chat','💬 محادثة',m=>viewChat(m)]]};
-const ROUTE={games:['learn','games'],work:['learn','work'],words:['learn','words'],challenge:['learn','challenge'],mistakes:['learn','mistakes'],test:['learn','test'],learn:['learn',null],speak:['talk','speak'],chat:['talk','chat'],talk:['talk',null]};
+const ROUTE={lessons:['learn','lessons'],games:['learn','games'],work:['learn','work'],words:['learn','words'],challenge:['learn','challenge'],mistakes:['learn','mistakes'],test:['learn','test'],learn:['learn',null],speak:['talk','speak'],chat:['talk','chat'],talk:['talk',null]};
 function viewGroup(m,g,sub){
   const subs=SUBS[g];let cur=sub||sessionStorage.getItem('sub.'+g)||subs[0][0];if(!subs.some(x=>x[0]===cur))cur=subs[0][0];
   const bar=h('div',{class:'seg'}),body=h('div');m.append(bar,body);
@@ -311,6 +312,7 @@ function viewToday(m){
       {i:'🧠',t:'راجع بطاقاتك',d:srs.length?(due?due+' بطاقة مستحقة النهارده':'مفيش بطاقات مستحقة دلوقتي 👌'):'غلطاتك ومفرداتك هتتجمع هنا',done:revDone&&srs.length>0,go:'mistakes'},
       {i:'🎤',t:'اتكلم دقيقتين',d:'اقرا جملة بصوتك أو اتكلم عن موضوع',done:has(speaks),go:'speak'}];
     const bonus=[{i:'⏱️',t:'اختبار 10 دقايق',done:has(results.filter(r=>!String(r.testId||'').startsWith('ch-'))),go:'test'},{i:'💬',t:'محادثة مع القطة',done:has(chats),go:'chat'},{i:'💼',t:'كلمات الشغل',d:'مخزون وتوريد وإيميلات موردين وإكسل',done:false,go:'work'}];
+    {const _li=LESSONS.findIndex((L,i)=>lessonOpen(i)&&!lessonDone(i));if(_li>=0){const _ls=(lessonState()[LESSONS[_li].id]||{});steps.unshift({i:'📘',t:'درس '+(_li+1)+': '+LESSONS[_li].t,d:'شرح بالعربي + 6 تمارين'+(_ls.best?' (أحسن نتيجة '+_ls.best+'/6)':''),done:_ls.last===today,go:'lessons'})}}
     if(!myLevel())steps.unshift({i:'🎯',t:'حدّد مستواك',d:'18 سؤال، 4 دقايق، وبعدها الخطة تتظبط عليك',done:false,go:'work',pl:1});
     const _pd=pathData(),_nx=WORK.findIndex((c,i)=>unitUnlocked(i)&&!(_pd[i]&&_pd[i].best>=75));
     if(_nx>=0&&myLevel())steps.splice(2,0,{i:'🎯',t:'تدريب: '+WORK[_nx].t,d:'10 أسئلة تفاعلية، وحدة '+(_nx+1)+' من '+WORK.length,done:has(results.filter(r=>r.date===today&&0))||(_pd[_nx]&&_pd[_nx].last===today),go:'work'});
@@ -1524,6 +1526,7 @@ const Notif=(()=>{
     opts.push({t:'⚡ اختبار مفاجئ!',b:'3 دقايق: 10 أسئلة من مجال شغلك. شوف هتجيب كام؟',route:'work'});
     opts.push({t:'🎤 تحدي نطق',b:'قول جملة واحدة بصوتك دلوقتي واخد تقييم',route:'speak'});
     opts.push({t:'📓 يوميتك النهارده',b:'اكتب 3 جمل بس وأنا أصحّحلك 🐱',route:'write'});
+    opts.push({t:'📘 درس جديد مستنيك',b:'درس قصير بالعربي + 6 تمارين. 5 دقايق وتتقن قاعدة جديدة!',route:'lessons'});
     opts.push({t:'🎮 لعبة حروف سريعة',b:'رتّب الحروف أو خمّن الكلمة. دقيقة واحدة وتاخد XP!',route:'games'});
     opts.push({t:'🟩 ووردل الشغل',b:'كلمة من 5 حروف من مجالك. تقدر تحلّها في 6 محاولات؟',route:'games'});
     try{const lp=learnerProfile();if(lp.pairs.length){const r=lp.pairs[0];opts.push({t:'🧠 عقلك التاني فاكر',b:'غلطتك الأكتر: "'+r.wrong+'" والصح "'+r.correct+'". جرّب تكتبها صح دلوقتي!',route:'today'});opts.push({t:'🎯 درّب ضعفك',b:'جهزتلك 5 أسئلة على أكتر حاجة بتغلط فيها',route:'today'})}}catch(e){}
