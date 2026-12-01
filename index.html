@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="41">
+<meta name="build" content="42">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v41</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v42</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -46,6 +46,7 @@
 <script src="writing.js"></script>
 <script src="talk.js"></script>
 <script src="chitchat.js"></script>
+<script src="path.js"></script>
 
 <script>
 "use strict";
@@ -319,7 +320,7 @@ function viewToday(m){
       {i:'🧠',t:'راجع بطاقاتك',d:srs.length?(due?due+' بطاقة مستحقة النهارده':'مفيش بطاقات مستحقة دلوقتي 👌'):'غلطاتك ومفرداتك هتتجمع هنا',done:revDone&&srs.length>0,go:'mistakes'},
       {i:'🎤',t:'اتكلم دقيقتين',d:'اقرا جملة بصوتك أو اتكلم عن موضوع',done:has(speaks),go:'speak'}];
     const bonus=[{i:'⏱️',t:'اختبار 10 دقايق',done:has(results.filter(r=>!String(r.testId||'').startsWith('ch-'))),go:'test'},{i:'💬',t:'محادثة مع القطة',done:has(chats),go:'chat'},{i:'💼',t:'كلمات الشغل',d:'مخزون وتوريد وإيميلات موردين وإكسل',done:false,go:'work'}];
-    {const _li=LESSONS.findIndex((L,i)=>lessonOpen(i)&&!lessonDone(i));if(_li>=0){const _ls=(lessonState()[LESSONS[_li].id]||{});steps.unshift({i:'📘',t:'درس '+(_li+1)+': '+LESSONS[_li].t,d:'شرح بالعربي + 6 تمارين'+(_ls.best?' (أحسن نتيجة '+_ls.best+'/6)':''),done:_ls.last===today,go:'lessons'})}}
+    {const _li=(typeof pathNextLesson==='function')?pathNextLesson():LESSONS.findIndex((L,i)=>lessonOpen(i)&&!lessonDone(i));if(_li>=0){const _ls=(lessonState()[LESSONS[_li].id]||{});steps.unshift({i:'📘',t:'درس '+(_li+1)+': '+LESSONS[_li].t,d:'شرح بالعربي + 6 تمارين'+(_ls.best?' (أحسن نتيجة '+_ls.best+'/6)':''),done:_ls.last===today,go:'lessons'})}}
     if(!myLevel())steps.unshift({i:'🎯',t:'حدّد مستواك',d:'18 سؤال، 4 دقايق، وبعدها الخطة تتظبط عليك',done:false,go:'work',pl:1});
     const _pd=pathData(),_nx=WORK.findIndex((c,i)=>unitUnlocked(i)&&!(_pd[i]&&_pd[i].best>=75));
     if(_nx>=0&&myLevel())steps.splice(2,0,{i:'🎯',t:'تدريب: '+WORK[_nx].t,d:'10 أسئلة تفاعلية، وحدة '+(_nx+1)+' من '+WORK.length,done:has(results.filter(r=>r.date===today&&0))||(_pd[_nx]&&_pd[_nx].last===today),go:'work'});
@@ -339,10 +340,14 @@ function viewToday(m){
     root.append(cta);
     setTimeout(()=>{try{if(root.isConnected)root.append(mindCard())}catch(e){}},0);
     const plan=h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('h2',{text:'📅 خطة النهارده'}),h('span',{class:'pill',text:nDone+' / '+steps.length})));
-    const mk=(x,big)=>h('div',{class:'step'+(x.done?' done':''),role:'button',tabindex:'0',on:{click:()=>{x.pl?openPlacement():show(x.go)},keydown:e=>{if(e.key==='Enter')x.pl?openPlacement():show(x.go)}}},
+    const mk=(x,big)=>h('div',{class:'step'+(x.done?' done':''),role:'button',tabindex:'0',on:{click:()=>{if(x.lsn)LS.set('yw.iv.go','listen');x.pl?openPlacement():show(x.go)},keydown:e=>{if(e.key==='Enter')x.pl?openPlacement():show(x.go)}}},
       h('span',{class:'ck',text:x.done?'✓':x.i}),h('div',{style:'flex:1'},h('b',{text:x.t}),x.d?h('div',{class:'mute',style:'font-size:13px',text:x.d}):''),h('span',{class:'mute',text:'◀'}));
     {const gs=(typeof goalStats==='function')?goalStats():null;if(gs){const li=steps.findIndex(x=>x.go==='lessons');steps.splice(li>=0?li+1:0,0,{i:'🔤',t:gs.perDay+' كلمة جديدة',d:'اتعلمت النهارده '+gs.newToday,done:gs.newToday>=gs.perDay,go:'plan'})}}
     const CORE_G=['lessons','plan','mistakes','speak','write'],core=steps.filter(x=>x.pl||CORE_G.includes(x.go)),more=steps.filter(x=>!(x.pl||CORE_G.includes(x.go))).concat(bonus);
+    try{if(window.ywPath){const R=ywPath.pathRank(),pr={};R.forEach(r=>pr[r.k]=r.pr);const SK={lessons:'grammar',plan:'vocab',mistakes:'vocab',speak:'speaking',write:'writing',iv:'interview',dr:'speaking'};
+      const due=srs.filter(c=>c.due<=Date.now()).length;const P=x=>x.pl?-999:x.done?999:x.go==='mistakes'&&due>=15?-50:x.lsn?pr.listening:(pr[SK[x.go]]??60);
+      const top=R[0];if(top&&(top.k==='listening'||top.k==='interview')&&!core.some(x=>x.go==='iv'))core.push({i:top.k==='listening'?'🎧':'💼',t:top.k==='listening'?'تمرين سمع بلهجات':'سؤال مقابلة',go:'iv',lsn:top.k==='listening',done:false});
+      core.sort((a,b)=>P(a)-P(b));const f=core.find(x=>!x.done&&!x.pl);if(f&&top){const why=ywPath.pathRank&&('🧭 '+(typeof pathWhy==='function'?pathWhy(top):''));if(SK[f.go]===top.k||f.lsn)f.d=why;}}}catch(e){}
     core.forEach(x=>plan.append(mk(x)));
     if(more.length){const dt=h('details',{style:'margin-top:10px'},h('summary',{style:'cursor:pointer;font-weight:700;color:var(--mute)',text:'➕ المزيد لو عندك وقت ('+more.length+')'}));more.forEach(x=>dt.append(mk(x)));plan.append(dt)}
     root.append(plan);
@@ -422,7 +427,7 @@ function openPlacement(){
   const ov=h('div',{class:'modal'}),card=h('div',{class:'card'});ov.append(card);document.body.append(ov);
   const byL=l=>PLACE.filter(q=>q[0]===l);
   const queue=[];LVLS.forEach(l=>byL(l).forEach(q=>queue.push(q)));
-  let idx=0,right=0,miss=0;
+  let idx=0,right=0,miss=0;LS.set('yw.place.v1',{});
   function end(){const lvl=LVLS[Math.max(0,Math.min(4,lv))];LS.set('yw.level',{lvl,date:today});
     card.replaceChildren(h('h2',{text:'🎯 مستواك: '+lvl}),h('p',{class:'mute',text:{A1:'مبتدئ. هنبدأ بالأساسيات وكلمات الشغل البسيطة.',A2:'أساسي. تقدر تكوّن جمل بسيطة، هنقوّي القواعد والمفردات.',B1:'متوسط. هنشتغل على الطلاقة وإيميلات الشغل.',B2:'فوق المتوسط. هنصقل الدقة والأسلوب المهني.',C1:'متقدم. هنركز على الدقة العالية والتعبيرات المتقدمة.'}[lvl]}),
       h('button',{class:'btn',on:{click:()=>{ov.remove();show('today')}}},'تمام'))}
@@ -433,9 +438,10 @@ function openPlacement(){
     card.replaceChildren(h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:'اختبار تحديد المستوى'}),h('span',{class:'pill',text:(idx+1)+' / '+queue.length})),
       h('h3',{class:'en',style:'margin:12px 0',text:q[1]}),
       ...q[2].map((o,k)=>h('button',{class:'btn ghost en',style:'display:block;width:100%;margin:6px 0',on:{click:()=>{
+        {const pl=LS.get('yw.place.v1',{});pl[PLACE.indexOf(q)]=k===q[3];LS.set('yw.place.v1',pl)}
         if(k===q[3]){lv=Math.max(lv,L);miss=0}else{miss++;if(miss>=3){lv=Math.max(0,L-1);return end()}}
         idx++;ask()}}},o)),
-      h('button',{class:'btn ghost',style:'margin-top:8px',on:{click:()=>{idx++;miss++;if(miss>=3){lv=Math.max(0,L-1);return end()}ask()}}},'مش عارف'));
+      h('button',{class:'btn ghost',style:'margin-top:8px',on:{click:()=>{{const pl=LS.get('yw.place.v1',{});pl[PLACE.indexOf(q)]=false;LS.set('yw.place.v1',pl)}idx++;miss++;if(miss>=3){lv=Math.max(0,L-1);return end()}ask()}}},'مش عارف'));
   }
   ask()}
 const PATH_KEY='yw.path.v1';

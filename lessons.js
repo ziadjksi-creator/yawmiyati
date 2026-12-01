@@ -52,7 +52,7 @@ const LESSONS=[
 const _lk='yw.lessons.v1';
 const lessonState=()=>LS.get(_lk,{});
 const lessonDone=i=>(lessonState()[LESSONS[i].id]||{}).best>=5;
-const lessonOpen=i=>i===0||lessonDone(i-1)||!!(lessonState()[LESSONS[i].id]);
+const lessonOpen=i=>i===0||lessonDone(i-1)||!!(lessonState()[LESSONS[i].id])||(typeof pathKnown==='function'&&(()=>{const k=pathKnown();return LESSONS.slice(0,i).every((L,j)=>lessonDone(j)||k.has(L.id))})());
 const _norm=s=>String(s).toLowerCase().replace(/[’']/g,"'").replace(/[.,!?;:]/g,'').replace(/\bi'm\b/g,'i am').replace(/\bhe's\b/g,'he is').replace(/\bshe's\b/g,'she is').replace(/\bit's\b/g,'it is').replace(/\bwe're\b/g,'we are').replace(/\bthey're\b/g,'they are').replace(/\byou're\b/g,'you are').replace(/\bdon't\b/g,'do not').replace(/\bdoesn't\b/g,'does not').replace(/\bdidn't\b/g,'did not').replace(/\bisn't\b/g,'is not').replace(/\baren't\b/g,'are not').replace(/\bwon't\b/g,'will not').replace(/\bi'll\b/g,'i will').replace(/\s+/g,' ').trim();
 function viewLessons(m){
   const root=h('div');m.append(root);
