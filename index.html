@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="50">
+<meta name="build" content="51">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v50</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v51</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -361,9 +361,9 @@ function viewToday(m){
       core.sort((a,b)=>P(a)-P(b));const f=core.find(x=>!x.done&&!x.pl);if(f&&top){const why=ywPath.pathRank&&('🧭 '+(typeof pathWhy==='function'?pathWhy(top):''));if(SK[f.go]===top.k||f.lsn)f.d=why;}}}catch(e){}
     core.forEach(x=>plan.append(mk(x)));
     if(more.length){const dt=h('details',{style:'margin-top:10px'},h('summary',{style:'cursor:pointer;font-weight:700;color:var(--mute)',text:'➕ المزيد لو عندك وقت ('+more.length+')'}));more.forEach(x=>dt.append(mk(x)));plan.append(dt)}
-    root.append(plan);
+    if(window.ywCoach){const dt=h('details',{class:'card',style:'padding:12px 14px'},h('summary',{style:'cursor:pointer;font-weight:700',text:'📅 أو اختار بنفسك (خطة يدوية)'}));plan.classList.remove('card');plan.style.marginTop='8px';dt.append(plan);root.append(dt)}else root.append(plan);
     try{if(LS.get('yw.wf.v1',null)?.profile)root.append(h('button',{class:'card',style:'display:block;width:100%;text-align:start;cursor:pointer;border:1px dashed var(--line)',on:{click:()=>{LS.set('yw.wf.go','freeze');show('wf')}}},h('b',{text:'🧊 اتزنقت في مكالمة أو مقابلة النهارده؟'}),h('div',{class:'mute',style:'font-size:13px',text:'احكيها في 15 ثانية، وهتتحول لسكربت تتدرب عليه.'})))}catch(e){}
-    {const dn=core.filter(x=>x.done).length,pl=plan.querySelector('.pill');if(pl)pl.textContent=dn+' / '+core.length;const hm=root.querySelector('.hero2 .mute');if(hm&&/من/.test(hm.textContent)&&dn<core.length)hm.textContent='خطة النهارده: '+dn+' من '+core.length+' — حوالي '+Math.max(15,Math.round(((typeof goalCfg==='function'&&goalCfg())||{mins:30}).mins))+' دقيقة'}
+    {const dn=core.filter(x=>x.done).length,pl=plan.querySelector('.pill');if(pl)pl.textContent=dn+' / '+core.length;const hm=root.querySelector('.hero2 .mute');if(hm&&window.ywCoach){try{const cs=JSON.parse(localStorage.getItem('yw.coach.v1')||'null');hm.textContent=cs&&cs.date===today&&cs.finished?'✅ خلّصت جلسة المدرب النهارده':'🧑‍🏫 جلسة المدرب جاهزة: حوالي '+ywCoach.build().mins+' دقيقة'}catch(e){}}else if(hm&&/من/.test(hm.textContent)&&dn<core.length)hm.textContent='خطة النهارده: '+dn+' من '+core.length+' — حوالي '+Math.max(15,Math.round(((typeof goalCfg==='function'&&goalCfg())||{mins:30}).mins))+' دقيقة'}
     const sc=[...entries,...results,...speaks,...chats].filter(x=>x.score!=null&&x.date>=dstr(new Date(Date.now()-6*DAY)));
     const avg=sc.length?(sc.reduce((a,x)=>a+(Number(x.score)||0),0)/sc.length).toFixed(1):'—';
     const doneN=chState?[...Array(90)].filter((_,i)=>chOk(i+1)).length:0;

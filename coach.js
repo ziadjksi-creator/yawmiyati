@@ -11,6 +11,7 @@ const SKROUTE={speaking:['vc','📞','مكالمة صوتية حرة','الكل�
 function build(){
   const g=G('yw.goal.v1',null),mins=g&&g.mins?g.mins:30,A=G('yw.adapt',{}),B=[],has=r=>B.some(b=>b.go===r);
   const due=(typeof srs!=='undefined'?srs:[]).filter(c=>c.due<=Date.now()).length;
+  try{if(typeof myLevel==='function'&&!myLevel())B.push({go:'today',pl:true,i:'🎯',t:'حدّد مستواك',d:'18 سؤال في 4 دقايق — كل اللي بعده بيتظبط عليه',m:4})}catch(e){}
   try{if(typeof wfDue==='function'&&wfDue().length)B.push({go:'wf',i:'🎯',t:'كمين مفاجئ',d:'سكربت قديم من غير مراجعة — زي المقابلة الحقيقية',m:4,pre:{k:'yw.wf.go',v:'ambush'}})}catch(e){}
   if(due>=5)B.push({go:'mistakes',i:'🧠',t:'مراجعة '+Math.min(due,20)+' بطاقة',d:'قبل ما تنساهم — المراجعة في وقتها أهم من أي حاجة جديدة',m:5});
   try{const DG=window.ywDiag?ywDiag.store():[],act=Object.keys(G('yw.time.v1',{})).length;if(window.ywDiag&&ywDiag.due()&&(DG.length||act>=3))B.push({go:'diag',i:'🩺',t:'التشخيص الشامل (كل أسبوعين)',d:'بيقيس كل مهاراتك ويعيد ترتيب خطتك',m:10})}catch(e){}
@@ -32,7 +33,7 @@ function bar(){let el=document.getElementById('coachBar');const s=state();
   el.replaceChildren(h('div',{class:'cb-in'},h('div',{class:'cb-dots'},...s.blocks.map((x,k)=>h('i',{class:k<s.i?'d':k===s.i?'c':''}))),
     h('div',{class:'row',style:'gap:8px;align-items:center;flex-wrap:nowrap'},h('span',{style:'font-size:22px',text:b.i}),h('div',{style:'flex:1;min-width:0'},h('b',{style:'display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:'المدرب '+(s.i+1)+'/'+s.blocks.length+' • '+b.t}),h('div',{class:'mute',style:'font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis',text:b.d||''})),
       h('button',{class:'btn',style:'padding:8px 12px;white-space:nowrap',on:{click:next}},s.i===s.blocks.length-1?'✓ إنهاء':'✓ اللي بعده'),h('button',{class:'iconbtn',title:'إيقاف الجلسة',on:{click:()=>{if(confirm('توقف جلسة المدرب؟')){const z=state();z.start=null;P(CK,z);bar()}}}},'✕'))))}
-function go(){const s=state();if(!s)return;const b=s.blocks[s.i];if(!b)return finish();if(b.pre)P(b.pre.k,b.pre.v);if(b.ses)sessionStorage.setItem(b.ses.k,b.ses.v);show(b.go);bar()}
+function go(){const s=state();if(!s)return;const b=s.blocks[s.i];if(!b)return finish();if(b.pre)P(b.pre.k,b.pre.v);if(b.ses)sessionStorage.setItem(b.ses.k,b.ses.v);if(b.pl){show('today');setTimeout(()=>{try{openPlacement()}catch(e){}},200)}else show(b.go);bar()}
 function next(){const s=state();if(!s)return;s.done.push(s.i);s.i++;P(CK,s);addXP(5);if(s.i>=s.blocks.length)return finish();go()}
 function finish(){const s=state();if(!s)return;const min=Math.max(1,Math.round((Date.now()-(s.start||Date.now()))/60000));s.finished=true;s.realMin=min;P(CK,s);bar();addXP(30);
   try{ywEv&&ywEv({type:'coach',skill:null,blocks:s.blocks.length,min})}catch(e){}try{window.confetti&&confetti({particleCount:120,spread:70})}catch(e){}
