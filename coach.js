@@ -13,11 +13,13 @@ function build(){
   const due=(typeof srs!=='undefined'?srs:[]).filter(c=>c.due<=Date.now()).length;
   try{if(typeof wfDue==='function'&&wfDue().length)B.push({go:'wf',i:'🎯',t:'كمين مفاجئ',d:'سكربت قديم من غير مراجعة — زي المقابلة الحقيقية',m:4,pre:{k:'yw.wf.go',v:'ambush'}})}catch(e){}
   if(due>=5)B.push({go:'mistakes',i:'🧠',t:'مراجعة '+Math.min(due,20)+' بطاقة',d:'قبل ما تنساهم — المراجعة في وقتها أهم من أي حاجة جديدة',m:5});
+  try{const DG=window.ywDiag?ywDiag.store():[],act=Object.keys(G('yw.time.v1',{})).length;if(window.ywDiag&&ywDiag.due()&&(DG.length||act>=3))B.push({go:'diag',i:'🩺',t:'التشخيص الشامل (كل أسبوعين)',d:'بيقيس كل مهاراتك ويعيد ترتيب خطتك',m:10})}catch(e){}
   try{let li=-1,why='';if(A.focus){li=LESSONS.findIndex(L=>L.id===A.focus);const st=lessonState()[A.focus];if(li>=0&&st&&st.best>=6)li=-1;else why='أكتر نوع غلط عندك'}
     if(li<0&&typeof pathNextLesson==='function'){li=pathNextLesson();why='الدرس الجاي في مسارك'}
     if(li>=0)B.push({go:'lessons',i:'📘',t:'درس: '+LESSONS[li].t,d:why,m:7,ses:{k:'yw.openLesson',v:String(li)}})}catch(e){}
   try{const R=window.ywPath?ywPath.pathRank():[];for(const r of R){const x=SKROUTE[r.k];if(!x||has(x[0])||(r.k==='grammar'&&has('lessons'))||(r.k==='vocab'&&has('mistakes')))continue;
       B.push({go:x[0],i:x[1],t:x[2],d:'🧭 '+(typeof pathWhy==='function'?pathWhy(r):x[3]),m:8,pre:r.k==='listening'&&x[0]==='iv'?{k:'yw.iv.go',v:'listen'}:null});break}}catch(e){}
+  try{const pw=window.ywPronWeak&&ywPronWeak();if(pw&&pw.a<70&&!has('speak'))B.push({go:'speak',i:'🗣️',t:'نطق: '+pw.p.t,d:'أضعف صوت عندك ('+pw.a+'%) — 3 دقايق تمرين',m:3})}catch(e){}
   try{const W=G('yw.wf.v1',null);if(!has('wf'))B.push({go:'wf',i:'🎙️',t:W&&W.profile?'خطوة في سلّم الطلاقة':'جهّز تعريفك وشرح شغلك',d:'هدفك الأساسي: تتكلم عن نفسك وشغلك بطلاقة',m:5})}catch(e){}
   if(mins>=30&&!has('vc'))B.push({go:'vc',i:'📞',t:'مكالمة صوتية 5 دقايق',d:'كلام حر بصوتك من غير كتابة — بيصحّحلك في الآخر',m:5});
   try{if(g&&typeof goalStats==='function'){const s=goalStats();if(s&&s.newToday<s.perDay)B.push({go:'plan',i:'🔤',t:s.perDay+' كلمة جديدة',d:A.wf&&A.wf!==1?'العدد اتظبط حسب تذكّرك ('+Math.round(A.wf*100)+'%)':'حصة النهارده من خطتك',m:4})}}catch(e){}
