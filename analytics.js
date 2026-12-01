@@ -54,7 +54,7 @@ function byHour(){const E=G(EK,[]).filter(e=>e.score!=null&&e.type!=='review'),B
   return B.map(([l,a,b])=>{const v=E.filter(e=>{let h=new Date(e.t).getHours();if(h<5)h+=24;return h>=a&&h<b}).map(e=>e.score);return{l,n:v.length,avg:v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null}})}
 function retention(days){const E=G(EK,[]).filter(e=>e.type==='review'&&e.t>=Date.now()-days*864e5);if(E.length<8){const vc=(typeof srs!=='undefined'?srs:[]).filter(c=>c.kind==='vocab'&&(c.reps||0)+(c.lapses||0)>0);if(!vc.length)return null;return Math.round(vc.reduce((a,c)=>a+(c.reps||0)/((c.reps||0)+(c.lapses||0)),0)/vc.length*100)}return Math.round(E.filter(e=>e.score>0).length/E.length*100)}
 function mistakeCats(){const m=(typeof srs!=='undefined'?srs:[]).filter(c=>c.kind==='mistake'),cnt={};m.forEach(c=>{const k=mcat(c);cnt[k]=(cnt[k]||0)+1+((c.lapses||0)>0?1:0)});return Object.entries(cnt).sort((a,b)=>b[1]-a[1])}
-function activeStreak(){const M=minutesByDay();let n=0;for(let i=0;i<400;i++){const d=dstr(Date.now()-i*864e5);if((M[d]||0)>=3)n++;else if(i>0)break}return n}
+function activeStreak(){if(window.ywStreak)try{return window.ywStreak()}catch(e){}const M=minutesByDay();let n=0;for(let i=0;i<400;i++){const d=dstr(Date.now()-i*864e5);if((M[d]||0)>=3)n++;else if(i>0)break}return n}
 function estCEFR(S){const v=SKO.map(k=>S[k]&&S[k].v).filter(x=>x!=null);if(v.length<3)return null;const a=v.reduce((x,y)=>x+y,0)/v.length;const lv=(typeof myLevel==='function'&&myLevel()||{}).lvl;const base={A1:0,A2:1,B1:2,B2:3,C1:4}[lv]??1;const adj=a>=80?1:a<45?-1:0;return ['A1','A2','B1','B2','C1','C2'][Math.max(0,Math.min(5,base+adj))]}
 
 /* ---- 5) محرك الرؤى + التكيّف التلقائي ---- */

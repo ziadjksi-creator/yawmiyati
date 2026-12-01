@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="62">
+<meta name="build" content="63">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=62">
+<link rel="stylesheet" href="style.css?v=63">
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v62</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v63</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -33,30 +33,30 @@
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
-<script src="guard.js?v=62"></script>
-<script src="icons.js?v=62"></script>
+<script src="guard.js?v=63"></script>
+<script src="icons.js?v=63"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
-<script src="cat.js?v=62"></script>
-<script src="app-shim.js?v=62"></script>
-<script src="lessons.js?v=62"></script>
-<script src="lessons2.js?v=62"></script>
-<script src="lessons3.js?v=62"></script>
-<script src="lint.js?v=62"></script>
-<script src="words2.js?v=62"></script>
-<script src="dict.js?v=62"></script>
-<script src="words3.js?v=62"></script>
-<script src="goal.js?v=62"></script>
-<script src="interview.js?v=62"></script>
-<script src="writing.js?v=62"></script>
-<script src="talk.js?v=62"></script>
-<script src="chitchat.js?v=62"></script>
-<script src="workfluency.js?v=62"></script>
-<script src="reading.js?v=62"></script>
-<script src="path.js?v=62"></script>
-<script src="coach.js?v=62"></script>
-<script src="pron.js?v=62"></script>
-<script src="diag.js?v=62"></script>
+<script src="cat.js?v=63"></script>
+<script src="app-shim.js?v=63"></script>
+<script src="lessons.js?v=63"></script>
+<script src="lessons2.js?v=63"></script>
+<script src="lessons3.js?v=63"></script>
+<script src="lint.js?v=63"></script>
+<script src="words2.js?v=63"></script>
+<script src="dict.js?v=63"></script>
+<script src="words3.js?v=63"></script>
+<script src="goal.js?v=63"></script>
+<script src="interview.js?v=63"></script>
+<script src="writing.js?v=63"></script>
+<script src="talk.js?v=63"></script>
+<script src="chitchat.js?v=63"></script>
+<script src="workfluency.js?v=63"></script>
+<script src="reading.js?v=63"></script>
+<script src="path.js?v=63"></script>
+<script src="coach.js?v=63"></script>
+<script src="pron.js?v=63"></script>
+<script src="diag.js?v=63"></script>
 
 <script>
 "use strict";
@@ -118,8 +118,16 @@ async function reload(){
   }catch(e){console.warn(e)}
   streak();
 }
+function activeDays(){ /* any real practice counts: saved work, lessons/calls/reviews (event log), or 3+ active minutes */
+  const days=new Set([...entries,...results,...speaks,...chats].map(x=>x&&x.date).filter(Boolean));
+  try{(LS.get('yw.ev.v1',[])||[]).forEach(e=>{if(e&&e.d)days.add(e.d)})}catch(e){}
+  try{const T=LS.get('yw.time.v1',{})||{};Object.keys(T).forEach(k=>{const m=Object.values(T[k]||{}).reduce((a,b)=>a+(+b||0),0);if(m>=180)days.add(k)})}catch(e){}
+  return days}
+window.ywActiveDays=activeDays;
+function streakCount(){const days=activeDays();let n=0;const d=new Date();if(!days.has(dstr(d)))d.setDate(d.getDate()-1);while(days.has(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
+window.ywStreak=streakCount;
 function streak(){
-  const days=new Set([...entries,...results,...speaks,...chats].map(x=>x.date));let n=0;const d=new Date();
+  const days=activeDays();let n=0;const d=new Date();
   if(!days.has(dstr(d)))d.setDate(d.getDate()-1);
   while(days.has(dstr(d))){n++;d.setDate(d.getDate()-1)}
   const el=$('#streak'),old=el.dataset.n;el.textContent='🔥 '+n+' يوم';
@@ -194,7 +202,8 @@ function viewGroup(m,g,sub){
 function show(t){
   const R=ROUTE[t],tab=R?R[0]:t;
   for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.t===({history:'me',progress:'me',an:'me'}[tab]||tab));
-  try{history.replaceState(null,'','#'+t)}catch(e){location.hash=t}
+  try{if(location.hash!=='#'+t){if(window.__navReady)history.pushState({t},'','#'+t);else history.replaceState({t},'','#'+t)}}catch(e){location.hash=t}
+  window.__navReady=true;
   killCharts();const m=$('#main');m.replaceChildren();
   if(R)return viewGroup(m,R[0],R[1]);
   ({today:m2=>(window.viewHome?viewHome(m2):viewToday(m2)),write:viewWrite,me:m2=>viewMe(m2,'an'),an:m2=>viewMe(m2,'an'),history:m2=>viewMe(m2,'history'),progress:m2=>viewMe(m2,'progress')}[tab]||viewToday)(m);
@@ -203,35 +212,37 @@ $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 
 
 /* ---------- text-to-speech helper (browser voices) ---------- */
-let _aud=null;
+let _aud=null;window.__ttsGen=0;
+function ttsStop(){window.__ttsGen++;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{if(_aud){_aud.onerror=null;_aud.pause();_aud.removeAttribute('src')}}catch(e){}try{const T=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;if(T&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())T.stop().catch(()=>{})}catch(e){}}
+window.ttsStop=ttsStop;
 function webTts(t,rate){ /* last-resort fallback: streamed voice (needs internet) */
   try{
     if(!_aud){_aud=new Audio();_aud.preload='none'}
-    const a=_aud;a.pause();let tried=0;
+    const a=_aud;a.pause();let tried=0;const g=window.__ttsGen;
     const urls=['https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&ttsspeed='+(rate<0.75?0.3:1)+'&q='+encodeURIComponent(t.slice(0,190)),
       'https://text.pollinations.ai/'+encodeURIComponent(t.slice(0,300))+'?model=openai-audio&voice=nova'];
-    const next=()=>{if(tried>=urls.length){toast('مفيش صوت: '+(window.__ttsErr||'تعذّر تشغيل الصوت من النت')+'. جرّب 🩺 فحص الصوت في تبويب الكلام');return}
+    const next=()=>{if(g!==window.__ttsGen)return;if(tried>=urls.length){toast('مفيش صوت: '+(window.__ttsErr||'تعذّر تشغيل الصوت من النت')+'. جرّب 🩺 فحص الصوت في تبويب الكلام');return}
       a.src=urls[tried++];const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})};
     a.onerror=next;next();return true}catch(e){return false}}
 function ttsSay(t,rate,lang){
-  t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;rate=rate||0.9;lang=lang||'en-US';
+  t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;rate=rate||0.9;lang=lang||'en-US';const gen=++window.__ttsGen;const live=()=>gen===window.__ttsGen;
   const C=window.Capacitor,NT=C&&C.Plugins&&C.Plugins.TextToSpeech,nat=!!(NT&&C.isNativePlatform&&C.isNativePlatform());
-  const viaWeb=()=>{if(!webTts(t,rate))toast('الصوت مش متاح على الجهاز ده')};
+  const viaWeb=()=>{if(!live())return;if(!webTts(t,rate))toast('الصوت مش متاح على الجهاز ده')};
   const viaBrowser=()=>{
     const s=window.speechSynthesis;if(!s||typeof SpeechSynthesisUtterance==='undefined')return viaWeb();
     let spoke=false;
     const go=()=>{try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;
       const vs=s.getVoices(),lr=new RegExp('^'+lang.replace('-','[-_]'),'i'),v=vs.find(x=>lr.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
       u.onstart=()=>{spoke=true};u.onerror=ev=>{if(!spoke&&ev&&ev.error!=='interrupted'&&ev.error!=='canceled'){spoke=true;viaWeb()}};
-      s.speak(u);setTimeout(()=>{if(!spoke&&!s.speaking){spoke=true;viaWeb()}},1500)}catch(e){viaWeb()}};
-    if(s.getVoices().length)go();else{let d=false;const once=()=>{if(d)return;d=true;go()};s.addEventListener('voiceschanged',once,{once:true});setTimeout(once,700)}};
+      s.speak(u);setTimeout(()=>{if(live()&&!spoke&&!s.speaking){spoke=true;viaWeb()}},1500)}catch(e){viaWeb()}};
+    if(s.getVoices().length)go();else{let d=false;const once=()=>{if(d||!live())return;d=true;go()};s.addEventListener('voiceschanged',once,{once:true});setTimeout(once,700)}};
   if(nat){
     try{NT.stop().catch(()=>{})}catch(e){}
-    let ok=false;const tm=setTimeout(()=>{if(!ok){ok=true;viaBrowser()}},4000);
+    let ok=false;const tm=setTimeout(()=>{if(!ok&&live()){ok=true;viaBrowser()}},4000);
     const fin=()=>{ok=true;clearTimeout(tm)};
     window.__ttsP=NT.speak({text:t,lang:lang,rate:Math.min(1.2,Math.max(0.4,rate)),pitch:1,volume:1}).then(fin).catch(e1=>{
       window.__ttsErr=String(e1&&(e1.message||e1.errorMessage||e1)||'').slice(0,80);
-      NT.speak({text:t}).then(fin).catch(e2=>{window.__ttsErr=String(e2&&(e2.message||e2)||window.__ttsErr).slice(0,80);if(!ok){fin();toast('محرك الصوت: '+window.__ttsErr);viaBrowser()}})});
+      NT.speak({text:t}).then(fin).catch(e2=>{window.__ttsErr=String(e2&&(e2.message||e2)||window.__ttsErr).slice(0,80);if(!ok&&live()){fin();toast('محرك الصوت: '+window.__ttsErr);viaBrowser()}})});
     return}
   viaBrowser()}
 /* ---------- health check: permissions, sound, notifications ---------- */
@@ -1542,9 +1553,21 @@ async function showWhatsNew(){
     ...(Array.isArray(v.notes)?v.notes:[]).map(n=>h('div',{class:'mist',text:'• '+n})),
     h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:async()=>{try{for(const k of await caches.keys())await caches.delete(k);const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(e){}location.reload()}}},'🔄 تحديث دلوقتي'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إغلاق'))));
   document.body.append(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})}
-$('#bkExp').addEventListener('click',async()=>{try{const txt=await ywBackup.exp(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='yawmiyati-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();toast('تم حفظ النسخة الاحتياطية 💾')}catch(e){toast('معرفتش أعمل نسخة')}});
+$('#bkExp').addEventListener('click',async()=>{try{const txt=await ywBackup.exp(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='yawmiyati-backup-'+dstr()+'.json';document.body.append(a);a.click();a.remove();toast('تم حفظ النسخة الاحتياطية 💾')}catch(e){toast('معرفتش أعمل نسخة')}});
 $('#bkImp').addEventListener('click',()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const n=await ywBackup.imp(await i.files[0].text());toast('رجّعت '+n+' عنصر. بحمّل من جديد...');setTimeout(()=>location.reload(),1200)}catch(e){toast('الملف مش نسخة صحيحة')}};i.click()});
-window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t&&(ROUTE[t]||['today','write','me','history','progress'].includes(t)))show(t)});
+let _navCur=(location.hash||'#today').slice(1)||'today';
+window.addEventListener('hashchange',e=>{const t=location.hash.slice(1);
+  /* back with a dialog open closes the dialog and stays on the same screen */
+  const ms=document.querySelectorAll('.modal');if(ms.length&&_navCur&&t!==_navCur){ms.forEach(x=>x.remove());try{history.pushState({t:_navCur},'','#'+_navCur)}catch(er){}return}
+  if(t&&(ROUTE[t]||['today','write','me','history','progress'].includes(t))){_navCur=t;show(t)}});
+(function(){const _s=show;show=function(t){_navCur=t||'today';return _s.apply(this,arguments)}})();
+/* Android back button (APK): close the dialog → go back a screen → home → minimise, instead of closing the app from anywhere */
+try{const C=window.Capacitor,A=C&&C.Plugins&&C.Plugins.App;if(A&&A.addListener&&C.isNativePlatform&&C.isNativePlatform())A.addListener('backButton',ev=>{
+  const ms=document.querySelectorAll('.modal');if(ms.length){ms[ms.length-1].remove();return}
+  const hd=document.getElementById('hdMore');if(hd&&!hd.hidden){hd.hidden=true;return}
+  const r=(location.hash||'#today').slice(1)||'today';
+  if(r!=='today'){if(ev&&ev.canGoBack)history.back();else show('today');return}
+  if(A.minimizeApp)A.minimizeApp().catch(()=>A.exitApp());else A.exitApp()})}catch(e){}
 $('#bellBtn').addEventListener('click',()=>openNotifSettings());$('#moreBtn').addEventListener('click',()=>{const m=$('#hdMore');m.hidden=!m.hidden});document.addEventListener('click',e=>{const m=$('#hdMore');if(m&&!m.hidden&&!e.target.closest('#hdMore,#moreBtn'))m.hidden=true},true);$('#verChip').textContent='v'+BUILD;$('#verChip').addEventListener('click',showWhatsNew);
 if(BUILD&&LS.get('yw.seen',0)!==BUILD)setTimeout(showWhatsNew,9000);
 /* ---------- smart notifications (native local notifications in the APK) ---------- */
@@ -1634,8 +1657,8 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
-<script src="ux.js?v=62"></script>
-<script src="analytics.js?v=62"></script>
-<script src="home.js?v=62"></script>
+<script src="ux.js?v=63"></script>
+<script src="analytics.js?v=63"></script>
+<script src="home.js?v=63"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@ function skillScores(){
   /* المفردات: نسبة التذكر في المراجعة + التقدم في عدد الكلمات */
   {const vc=srs.filter(c=>c.kind==='vocab'&&(c.reps||0)+(c.lapses||0)>0);let v=null;
    if(vc.length){const ret=_avg(vc.map(c=>(c.reps||0)/((c.reps||0)+(c.lapses||0))))*100,cnt=Math.min(100,srs.filter(c=>c.kind==='vocab').length/6);v=ret*.7+cnt*.3}
-   let last=vc.map(c=>c.lastReview?new Date(c.lastReview).toISOString().slice(0,10):null).filter(Boolean).sort().pop();try{const ev=(LS.get('yw.ev.v1',[])||[]).filter(e=>e.type==='review');if(ev.length){const d=ev.reduce((m,e)=>e.d>m?e.d:m,'');if(d&&(!last||d>last))last=d}}catch(e){}out.vocab={v,last,n:vc.length}}
+   let last=vc.map(c=>c.lastReview?dstr(new Date(c.lastReview)):null).filter(Boolean).sort().pop();try{const ev=(LS.get('yw.ev.v1',[])||[]).filter(e=>e.type==='review');if(ev.length){const d=ev.reduce((m,e)=>e.d>m?e.d:m,'');if(d&&(!last||d>last))last=d}}catch(e){}out.vocab={v,last,n:vc.length}}
   /* الكلام: تقييم النطق + المكالمات + الدردشة */
   {const sp=speaks.slice(0,10).map(x=>(Number(x.score)||0)*10),cl=(LS.get('yw.call.v1',[])||[]).slice(-8).map(x=>x.s*20),dr=(LS.get('yw.drasha.v1',[])||[]).filter(x=>x.who==='you'&&x.fix),drOk=dr.length>=3?[dr.filter(x=>x.fix.ok!==false&&!x.fix.corrected).length/dr.length*100]:[];
    const all=[...sp,...cl,...drOk];out.speaking={v:_avg(all),last:[speaks[0]&&speaks[0].date,(LS.get('yw.call.v1',[])||[]).slice(-1)[0]?.d].filter(Boolean).sort().pop(),n:all.length}}

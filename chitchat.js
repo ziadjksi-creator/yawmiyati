@@ -22,7 +22,7 @@ function viewDarsha(m){
     dict.onPartial(({text})=>{ta.value=got+(text||'')});dict.onFinal(({text})=>{got+=(text||'')+' ';ta.value=got.trim()});
     dict.onState(({state})=>{lst=state==='listening';micB.textContent=lst?'⏹️':'🎤'});dict.start().catch(()=>toast('ماقدرتش أشغّل المايك. اكتب بدلها'))}
   const chips=h('div',{class:'row',style:'flex-wrap:wrap;gap:6px;margin-bottom:8px'});
-  const drawChips=()=>chips.replaceChildren(...DR_TOP.map(([t,v])=>h('button',{class:'pill',style:'border:0;cursor:pointer;'+(v===topic?'background:var(--brand);color:#fff':''),on:{click:()=>{topic=v;LS.set('yw.drasha.topic',v);drawChips();toast(v?'الموضوع: '+t:'أي موضوع')}}},t)));
+  const drawChips=()=>chips.replaceChildren(...DR_TOP.map(([t,v])=>h('button',{class:'pill',style:'border:0;cursor:pointer;'+(v===topic?'background:var(--brand);color:var(--on-brand)':''),on:{click:()=>{topic=v;LS.set('yw.drasha.topic',v);drawChips();toast(v?'الموضوع: '+t:'أي موضوع')}}},t)));
   function bubble(t){const b=h('div',{class:'cb '+(t.who==='you'?'you':'bot')},h('div',{class:'en',text:t.text}),t.ar?h('div',{class:'mute',text:t.ar}):'');
     if(t.who==='bot')b.append(h('button',{class:'iconbtn sm',title:'اسمعها',on:{click:()=>ttsSay(t.text,0.95)}},'🔊'));
     if(t.fix){const f=t.fix;b.append(f.ok!==false&&!f.corrected?h('div',{class:'fx ok2',text:'✅ سليمة'}):h('div',{class:'fx'},h('div',{},'✏️ ',h('span',{class:'en right',text:f.corrected||''})),f.note_ar?h('div',{class:'mute',text:f.note_ar}):'',
