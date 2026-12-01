@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="35">
+<meta name="build" content="36">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v35</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v36</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -1235,14 +1235,23 @@ async function addCards(cards){
     try{await db.collection('srs').doc(id).set(doc);srs.push({id,...doc});n++}catch(e){}}
   return n}
 /* grade q: 1 again, 3 hard, 4 good, 5 easy -> new {ef,interval,reps,due,lapses} */
+/* FSRS-4.5 (open-spaced-repetition) — stability/difficulty model; falls back from old SM-2 cards */
+const FW=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
+const clampD=d=>Math.min(10,Math.max(1,d));
 function sm2(c,q){
-  let ef=c.ef||2.5,iv=c.interval||0,reps=c.reps||0,lap=c.lapses||0,due;
-  if(q<3){reps=0;iv=0;lap++;ef=Math.max(1.3,ef-0.2);due=Date.now()+10*MIN}
-  else{reps++;
-    if(q===3){ef=Math.max(1.3,ef-0.15);iv=reps===1?1:Math.max(iv+1,Math.round(iv*1.2))}
-    else{if(q===5)ef=ef+0.1;iv=reps===1?(q===5?3:1):reps===2?(q===5?10:6):Math.round(iv*ef*(q===5?1.3:1))}
-    due=Date.now()+iv*DAY}
-  return{ef:Math.round(ef*100)/100,interval:iv,reps,lapses:lap,due,lastReview:Date.now()}}
+  const g=q<3?1:q===3?2:q===4?3:4,now=Date.now();let reps=c.reps||0,lap=c.lapses||0,S=c.s,D=c.d;
+  if(!S){S=Math.max(0.4,c.interval||0)}if(!D)D=clampD(11-(c.ef||2.5)*2.4+0.5);
+  const first=!(c.reps||0)&&!c.lastReview;
+  if(first){S=FW[g-1];D=clampD(FW[4]-FW[5]*(g-3))}
+  else{
+    const t=Math.max(0,(now-(c.lastReview||now))/DAY),R=Math.pow(1+19/81*t/S,-0.5);
+    D=clampD(FW[7]*clampD(FW[4])+(1-FW[7])*(D-FW[6]*(g-3)));
+    if(g===1)S=Math.max(0.1,Math.min(S,FW[11]*Math.pow(D,-FW[12])*(Math.pow(S+1,FW[13])-1)*Math.exp((1-R)*FW[14])));
+    else S=S*(1+Math.exp(FW[8])*(11-D)*Math.pow(S,-FW[9])*(Math.exp((1-R)*FW[10])-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1))}
+  let iv,due;
+  if(g===1){reps=0;lap++;iv=0;due=now+10*MIN}
+  else{reps++;iv=Math.min(365,Math.max(1,Math.round(S)));due=now+iv*DAY}
+  return{s:Math.round(S*100)/100,d:Math.round(D*100)/100,ef:c.ef||2.5,interval:iv,reps,lapses:lap,due,lastReview:now}}
 const ivTxt=c=>{const r=sm2(c,0),x=[1,3,4,5].map(q=>sm2(c,q));return x.map(v=>v.interval===0?'10د':v.interval+'ي')};
 const isLeech=c=>(c.lapses||0)>=4;
 function viewReview(m){
