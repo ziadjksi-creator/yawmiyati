@@ -1,6 +1,6 @@
 /* يومياتي — الهدف الزمني: اختار المستوى والمدة ووقتك اليومي، والتطبيق يحسب حصة كل يوم ويقولك ماشي ولا متأخر */
 const GOAL_KEY='yw.goal.v1';
-const GOAL_LV={A2:{n:'A2 أساسي',words:600,lessons:8},B1:{n:'B1 متوسط',words:1500,lessons:16},B2:{n:'B2 فوق المتوسط',words:3000,lessons:20}};
+const GOAL_LV={A2:{n:'A2 أساسي',words:600,lessons:8},B1:{n:'B1 متوسط',words:1500,lessons:16},B2:{n:'B2 فوق المتوسط',words:3000,lessons:24},C1:{n:'C1 احترافي',words:5000,lessons:33}};
 const CORE=`time|وقت;day|يوم;week|أسبوع;month|شهر;year|سنة;morning|الصبح;evening|المساء;night|ليل;today|النهارده;tomorrow|بكرة;yesterday|امبارح;always|دايماً;often|كتير;sometimes|أحياناً;never|أبداً;soon|قريب;late|متأخر;early|بدري;now|دلوقتي;again|تاني;
 people|ناس;family|عيلة;friend|صاحب;boss|مدير;customer|عميل;neighbor|جار;child|طفل;man|راجل;woman|ست;
 house|بيت;room|أوضة;kitchen|مطبخ;door|باب;window|شباك;street|شارع;city|مدينة;country|بلد;shop|محل;market|سوق;bank|بنك;hospital|مستشفى;airport|مطار;station|محطة;
@@ -9,7 +9,7 @@ eat|ياكل;drink|يشرب;sleep|ينام;walk|يمشي;run|يجري;drive|يس
 big|كبير;small|صغير;new|جديد;old|قديم;good|كويس;bad|وحش;easy|سهل;difficult|صعب;fast|سريع;slow|بطيء;cheap|رخيص;expensive|غالي;hot|سخن;cold|برد;happy|مبسوط;sad|زعلان;tired|تعبان;busy|مشغول;ready|جاهز;free|فاضي;important|مهم;possible|ممكن;different|مختلف;same|نفس;full|مليان;empty|فاضي;clean|نضيف;dirty|وسخ;
 money|فلوس;price|سعر;job|وظيفة;company|شركة;office|مكتب;meeting|اجتماع;email|إيميل;phone|تليفون;problem|مشكلة;solution|حل;question|سؤال;idea|فكرة;plan|خطة;result|نتيجة;reason|سبب;example|مثال;story|حكاية;news|أخبار;weather|جو;health|صحة;doctor|دكتور;school|مدرسة;lesson|درس;exam|امتحان;
 because|عشان;but|لكن;and|و;or|أو;if|لو;when|لما;before|قبل;after|بعد;with|مع;without|من غير;between|بين;about|عن;also|كمان;maybe|يمكن;really|فعلاً;very|قوي;too|زيادة عن اللزوم;enough|كفاية`.split(';').map(s=>s.trim().split('|')).filter(a=>a.length===2);
-const BANK=()=>{const a=CORE.map(([e,x])=>[e,x,'']);const all=a.concat((typeof CORE2!=='undefined'?CORE2:[]).filter(w=>w[0]!=='ganerate'),(typeof CORE3!=='undefined'?CORE3:[]));const seen=new Set();return all.filter(w=>{const k=w[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
+const BANK=()=>{const a=CORE.map(([e,x])=>[e,x,'']);const all=a.concat((typeof CORE2!=='undefined'?CORE2:[]).filter(w=>w[0]!=='ganerate'),(typeof CORE3!=='undefined'?CORE3:[]),(typeof CORE4!=='undefined'?CORE4:[]));const seen=new Set();return all.filter(w=>{const k=w[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
 const goalCfg=()=>LS.get(GOAL_KEY,null);
 const _dd=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
 function goalStats(){
@@ -29,8 +29,8 @@ function goalSetup(cb){
   let lvl='B1',days=90,mins=30;const ov=h('div',{class:'modal'}),c=h('div',{class:'card',style:'max-width:460px;width:100%'});ov.append(c);document.body.append(ov);
   const opt=(arr,get,set,fmt)=>h('div',{class:'row',style:'flex-wrap:wrap;gap:8px;margin:8px 0'},...arr.map(v=>{const b=h('button',{class:'btn'+(get()===v?'':' ghost'),on:{click:()=>{set(v);draw()}}},fmt(v));return b}));
   function draw(){const T=GOAL_LV[lvl],perDay=Math.ceil(T.words/days),hrs=Math.round(days*mins/60);
-    c.replaceChildren(h('h2',{text:'🎯 حدّد هدفك الزمني'}),h('b',{text:'عايز توصل لأنهي مستوى؟'}),opt(['A2','B1','B2'],()=>lvl,v=>lvl=v,v=>GOAL_LV[v].n),
-      h('b',{text:'في كام يوم؟'}),opt([30,60,90,180],()=>days,v=>days=v,v=>v+' يوم'),
+    c.replaceChildren(h('h2',{text:'🎯 حدّد هدفك الزمني'}),h('b',{text:'عايز توصل لأنهي مستوى؟'}),opt(['A2','B1','B2','C1'],()=>lvl,v=>lvl=v,v=>GOAL_LV[v].n),
+      h('b',{text:'في كام يوم؟'}),opt([30,60,90,180,365],()=>days,v=>days=v,v=>v+' يوم'),
       h('b',{text:'كام دقيقة في اليوم؟'}),opt([15,30,45,60],()=>mins,v=>mins=v,v=>v+' د'),
       h('div',{class:'card',style:'background:var(--brand-soft);margin-top:8px'},h('div',{text:'الخطة: '+T.lessons+' دروس + '+T.words+' كلمة (حوالي '+perDay+' كلمة جديدة كل يوم) + '+Math.round(days*0.5)+' جلسة كلام + '+Math.round(days*0.5)+' كتابة.'}),h('div',{class:'mute',style:'margin-top:4px',text:'إجمالي وقتك: حوالي '+hrs+' ساعة.'+(perDay*1.5>mins?' ⚠️ ممكن الوقت ضيق على الكلمات، زوّد الدقايق أو الأيام.':'')}),(()=>{const ix=['A1','A2','B1','B2','C1'],cur=(myLevel()||{}).lvl,si=cur?ix.indexOf(cur):1,ti=ix.indexOf(lvl),need=Math.max(0,ti-si)*160,pct=need?Math.min(100,Math.round(hrs/need*100)):100,rec=need?Math.ceil(need*60/mins):0;return h('div',{style:'margin-top:6px;font-weight:600;color:'+(pct>=100?'#16a34a':pct>=60?'#b45309':'#dc2626'),text:(cur?'مستواك الحالي '+cur+'. ':'لسه معملتش تحديد مستوى (افترضت A2). ')+(need?'الانتقال لـ '+lvl+' بياخد عادةً حوالي '+need+' ساعة تعلّم موجّه. خطتك بتغطي '+pct+'% منها'+(pct<100?'، يعني هتوصل لمرحلة قريبة من '+lvl+' مش مضمون تكملها. للمستوى كامل محتاج حوالي '+rec+' يوم بنفس الدقايق.':' ✅'):'هدفك مستواك الحالي أو أقل.')})})()),
       h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>{LS.set(GOAL_KEY,{lvl,days,mins,startLvl:(myLevel()||{}).lvl||null,start:today,baseWords:srs.filter(c=>(c.reps||0)>=1).length});ov.remove();toast('الخطة اتسجلت. أول يوم يبدأ دلوقتي 💪');if(cb)cb()}}},'ابدأ الخطة'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إلغاء')))}
