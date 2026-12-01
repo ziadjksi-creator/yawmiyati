@@ -9,6 +9,7 @@ eat|ياكل;drink|يشرب;sleep|ينام;walk|يمشي;run|يجري;drive|يس
 big|كبير;small|صغير;new|جديد;old|قديم;good|كويس;bad|وحش;easy|سهل;difficult|صعب;fast|سريع;slow|بطيء;cheap|رخيص;expensive|غالي;hot|سخن;cold|برد;happy|مبسوط;sad|زعلان;tired|تعبان;busy|مشغول;ready|جاهز;free|فاضي;important|مهم;possible|ممكن;different|مختلف;same|نفس;full|مليان;empty|فاضي;clean|نضيف;dirty|وسخ;
 money|فلوس;price|سعر;job|وظيفة;company|شركة;office|مكتب;meeting|اجتماع;email|إيميل;phone|تليفون;problem|مشكلة;solution|حل;question|سؤال;idea|فكرة;plan|خطة;result|نتيجة;reason|سبب;example|مثال;story|حكاية;news|أخبار;weather|جو;health|صحة;doctor|دكتور;school|مدرسة;lesson|درس;exam|امتحان;
 because|عشان;but|لكن;and|و;or|أو;if|لو;when|لما;before|قبل;after|بعد;with|مع;without|من غير;between|بين;about|عن;also|كمان;maybe|يمكن;really|فعلاً;very|قوي;too|زيادة عن اللزوم;enough|كفاية`.split(';').map(s=>s.trim().split('|')).filter(a=>a.length===2);
+const BANK=()=>{const a=CORE.map(([e,x])=>[e,x,'']);return a.concat((typeof CORE2!=='undefined'?CORE2:[]).filter(w=>w[0]!=='ganerate'))};
 const goalCfg=()=>LS.get(GOAL_KEY,null);
 const _dd=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
 function goalStats(){
@@ -36,17 +37,22 @@ function goalSetup(cb){
   draw()}
 function newWordsSession(root,back){
   const have=new Set(srs.map(c=>c.front.toLowerCase()));
-  const pool=CORE.filter(([e])=>!have.has(e.toLowerCase()));
-  const st=goalStats(),n=Math.min(pool.length,Math.max(5,st?st.perDay:8)),batch=pool.slice(0,n);let i=0,added=0;
-  if(!batch.length){root.replaceChildren(h('div',{class:'card'},h('p',{text:'خلّصت كل الكلمات الأساسية! 🎉 زوّد كلمات من "كلمات" أو مسار الشغل.'}),h('button',{class:'btn ghost',on:{click:back}},'← رجوع')));return}
+  const pool=BANK().filter(([e])=>!have.has(e.toLowerCase()));
+  const st=goalStats(),want=Math.max(5,st?st.perDay:8);let batch=pool.slice(0,want),i=0,added=0;
+  if(batch.length<want&&typeof askJSON==='function'&&typeof sample!=='undefined'&&sample){
+    root.replaceChildren(h('div',{class:'card'},h('p',{text:'بجهّزلك كلمات جديدة بمستواك... ⏳'})));
+    const lvl=(st&&st.g.lvl)||'B1',known=srs.map(c=>c.front).slice(-150).join(', ');
+    askJSON('Return ONLY JSON {"words":[{"en":"","ar":"","ex":""}]}: '+(want-batch.length)+' useful everyday/work English words at CEFR '+lvl+' for an Egyptian Arabic speaker. ar = short Egyptian Arabic meaning, ex = short natural example sentence. Do NOT include any of: '+known).then(r=>{const w=(r&&r.words||[]).filter(x=>x&&x.en&&x.ar).map(x=>[String(x.en).toLowerCase(),x.ar,x.ex||'']).filter(x=>!have.has(x[0]));batch=batch.concat(w);start()}).catch(()=>start());
+  }else start();
+  function start(){if(!batch.length){root.replaceChildren(h('div',{class:'card'},h('p',{text:'خلّصت كلمات البنك الموجودة! 🎉 فعّل مفتاح Gemini من ⚙️ عشان أجيبلك كلمات جديدة كل يوم.'}),h('button',{class:'btn ghost',on:{click:back}},'← رجوع')));return}draw()}
   function draw(){
     if(i>=batch.length){root.replaceChildren(h('div',{class:'card'},h('h2',{text:'🎉 خلّصت كلمات النهارده'}),h('p',{class:'mute',text:'اتضاف '+added+' كلمة لمراجعتك (هترجعلك في مواعيدها تلقائي).'}),h('button',{class:'btn',on:{click:back}},'← رجوع')));LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+added*3);return}
-    const [e,a]=batch[i];let shown=false;
+    const [e,a,ex]=batch[i];let shown=false;
     const ans=h('div',{class:'mute',style:'font-size:22px;margin:14px 0;min-height:34px;text-align:center',text:'؟'});
     root.replaceChildren(h('div',{class:'card',style:'text-align:center'},h('span',{class:'pill',text:(i+1)+' / '+batch.length}),h('h1',{class:'en',style:'margin:18px 0 6px',text:e}),h('button',{class:'btn ghost',on:{click:()=>ttsSay(e)}},'🔊 اسمعها'),ans,
-      h('button',{class:'btn',on:{click:function(){if(!shown){shown=true;ans.textContent=a;ans.style.color='var(--ink)';this.textContent='✓ خدتها';ttsSay(e);return}
-        addCards([{kind:'vocab',front:e,back:a,note_ar:'',note_en:''}]).then(n=>{added+=n;i++;draw()})}}},'إظهار المعنى')))}
-  draw()}
+      h('button',{class:'btn',on:{click:function(){if(!shown){shown=true;ans.textContent=a;ans.style.color='var(--ink)';if(ex)ans.append(h('div',{class:'en',style:'font-size:15px;margin-top:8px;color:var(--mute)',text:ex}));this.textContent='✓ خدتها';ttsSay(ex||e);return}
+        addCards([{kind:'vocab',front:e,back:a,note_ar:'',note_en:ex||''}]).then(n=>{added+=n;i++;draw()})}}},'إظهار المعنى')))}
+}
 function viewPlan(m){
   const root=h('div');m.append(root);
   function menu(){
