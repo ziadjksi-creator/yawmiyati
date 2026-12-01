@@ -1,6 +1,6 @@
 /* يومياتي — المسار الذكي: يقيس 6 مهارات من بياناتك ويرتّب جلسة النهارده حسب أضعف نقطة، ويقفز الدروس اللي عارفها */
 const PLACE_MAP=['tobe','plural','pres','past','there','comp','cond','perfect','passive','reported','cond','gerund','gerund','relative',null,null,null,null];
-const SKILLS={grammar:['📐','القواعد','lessons'],vocab:['🔤','المفردات','plan'],speaking:['🎤','الكلام','dr'],writing:['✍️','الكتابة','write'],listening:['🎧','السمع','iv'],interview:['💼','المقابلات','iv']};
+const SKILLS={grammar:['📐','القواعد','lessons'],vocab:['🔤','المفردات','plan'],speaking:['🎤','الكلام','dr'],writing:['✍️','الكتابة','write'],listening:['🎧','السمع','iv'],interview:['💼','المقابلات','iv'],worktalk:['🎙️','الكلام عن شغلك','wf']};
 function placeLog(){return LS.get('yw.place.v1',{})}
 function pathKnown(){const p=placeLog(),k=new Set(),w=new Set();PLACE_MAP.forEach((id,i)=>{if(!id||!(i in p))return;(p[i]?k:w).add(id)});w.forEach(id=>k.delete(id));return k}
 function pathWeakLessons(){const p=placeLog(),w=new Set();PLACE_MAP.forEach((id,i)=>{if(id&&p[i]===false)w.add(id)});return w}
@@ -28,9 +28,10 @@ function skillScores(){
   {const l=(LS.get('yw.lsn.v1',[])||[]).slice(-6);out.listening={v:_avg(l.map(x=>x.acc)),last:l.slice(-1)[0]?.d,n:l.length}}
   /* المقابلات */
   {const iv=(LS.get('yw.iv.v1',[])||[]).slice(-8);out.interview={v:_avg(iv.map(x=>x.s*20)),last:iv.slice(-1)[0]?.d,n:iv.length}}
+  {const W=LS.get('yw.wf.v1',null);if(W&&W.profile&&W.scripts){const ids=Object.keys(W.scripts),pr=ids.map(id=>((W.prog||{})[id]||{}).stage||0);const lasts=Object.values(W.prog||{}).map(x=>x.last).filter(Boolean).sort();out.worktalk={v:Object.values(W.prog||{}).some(x=>x.runs)?pr.reduce((a,b)=>a+b,0)/(ids.length*5)*100:null,last:lasts.pop(),n:ids.length}}else out.worktalk={v:null,last:null,n:0}}
   Object.values(out).forEach(o=>{if(o.v!=null)o.v=Math.round(o.v);o.age=_days(o.last)});return out}
 /* الأولوية: الأضعف أولاً؛ اللي ماتقاسش أو بقاله كتير بيعلى في الترتيب */
-function pathRank(){const S=skillScores();return Object.keys(S).map(k=>{const o=S[k];let pr=o.v==null?35:o.v;if(o.v!=null&&o.age>=3)pr-=Math.min(20,o.age*3);if(k==='interview'&&(S.grammar.v||0)<45)pr+=25;return{k,pr,...o}}).sort((a,b)=>a.pr-b.pr)}
+function pathRank(){const S=skillScores();return Object.keys(S).map(k=>{const o=S[k];let pr=o.v==null?35:o.v;if(o.v!=null&&o.age>=3)pr-=Math.min(20,o.age*3);if(k==='interview'&&(S.grammar.v||0)<45)pr+=25;if(k==='worktalk')pr-=12;return{k,pr,...o}}).sort((a,b)=>a.pr-b.pr)}
 function pathWhy(r){const nm=SKILLS[r.k][1];if(r.v==null)return nm+' لسه ماتقاستش — جلسة قصيرة تحدد مستواك فيها';if(r.age>=4)return 'بقالك '+r.age+' يوم ماتمرنتش على '+nm;return nm+' '+r.v+'% — أضعف مهارة عندك دلوقتي'}
 function pathCard(compact){
   const R=pathRank(),top=R[0],S=skillScores();
