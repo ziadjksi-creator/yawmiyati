@@ -374,6 +374,11 @@
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").then(function (reg) { reg.update().catch(function () {}); }).catch(function () {}); });
   }
   checkVersion(); setInterval(function () { if (!document.hidden) checkVersion(); }, 5 * 60000);
+  /* coming back to the app (tab shown / APK resumed) checks for a new version right away instead of waiting up to 5 minutes */
+  var lastChk = Date.now();
+  function chkSoon() { if (Date.now() - lastChk > 30000) { lastChk = Date.now(); checkVersion(); } }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) chkSoon(); });
+  try { var CA = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App; if (CA && CA.addListener) CA.addListener("resume", chkSoon); } catch (e) {}
 
   /* ================= settings dialog ================= */
   function mk(tag, attrs, kids) { var e = document.createElement(tag); for (var k in (attrs || {})) { if (k === "text") e.textContent = attrs[k]; else if (k === "class") e.className = attrs[k]; else if (k === "on") for (var ev in attrs.on) e.addEventListener(ev, attrs.on[ev]); else if (attrs[k] !== null) e.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c) e.append(c.nodeType ? c : document.createTextNode(c)); }); return e; }
