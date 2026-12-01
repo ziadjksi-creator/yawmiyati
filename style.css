@@ -493,3 +493,12 @@ nav button{flex:1 1 0;min-width:0}
 .cta.done{background:var(--ok);justify-content:center;cursor:default}
 /* the cat must never swallow taps meant for the app while it walks around */
 .cat[data-act=walk] .in,.cat[data-act=run] .in{pointer-events:none}
+
+/* header more dropdown */
+.hero{position:relative}
+.hd-more{position:absolute;top:100%;inset-inline-start:12px;z-index:60;flex-direction:column;gap:2px;padding:6px;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);width:auto}
+.hd-more .mi{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:11px 12px;border-radius:10px;cursor:pointer;text-align:start;height:auto}
+.hd-more .mi:hover{background:var(--brand-soft)}
+.hd-more .mi.danger{color:#dc2626}
+.hd-more .mi .ic{width:18px;height:18px}
+.card.warn{background:#fff7e0;border:1px solid #f5c542;color:#6b4e00}
