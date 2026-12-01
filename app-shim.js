@@ -262,7 +262,7 @@
     if (S.puter === false) throw aiError("not_granted", "Puter مقفول");
     var p; try { p = await puterLoad(); } catch (e) { throw aiError("failed", "مقدرتش أحمّل Puter (النت؟)"); }
     if (!(await puterSignedIn())) throw aiError("not_granted", "ادخل Puter الأول من ⚙️ الإعدادات (مجاني، من غير مفتاح).");
-    var r = await Promise.race([p.ai.chat("Reply with a single valid JSON object only, no markdown.\n\n" + prompt, { model: S.puterModel || "gemini-2.5-flash" }), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 20000); })]).catch(function (e) { throw aiError("failed", "Puter: " + ((e && (e.message || e.error && e.error.message)) || "فشل")); });
+    var r = await Promise.race([p.ai.chat("Reply with a single valid JSON object only, no markdown.\n\n" + prompt, { model: S.puterModel || "gemini-2.5-flash" }), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, (prompt.length > 1200 || /\b(\d{1,2}) (questions|items|vocab)|questions|scripts/.test(prompt)) ? 60000 : 25000); })]).catch(function (e) { throw aiError("failed", "Puter: " + ((e && (e.message || e.error && e.error.message)) || "فشل")); });
     var text = typeof r === "string" ? r : (r && r.message && (typeof r.message.content === "string" ? r.message.content : (r.message.content || []).map(function (c) { return c.text || ""; }).join(""))) || (r && r.text) || "";
     text = String(text).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
     var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
