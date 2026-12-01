@@ -9,6 +9,8 @@ json.dump({"v":datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S'),"n":n,"notes"
 s=open('index.html',encoding='utf-8').read()
 s=re.sub(r'<meta name="build" content="\d+">','<meta name="build" content="%d">'%n,s,1)
 s=re.sub(r'(id="verChip"[^>]*>)v\d+',lambda m:m.group(1)+'v%d'%n,s,1)
+s=re.sub(r'(<script src="(?!lib/)[^"?]+\.js)(\?v=\d+)?"',lambda m:m.group(1)+'?v=%d"'%n,s)
+s=re.sub(r'(<link rel="stylesheet" href="style\.css)(\?v=\d+)?"',lambda m:m.group(1)+'?v=%d"'%n,s)
 open('index.html','w',encoding='utf-8').write(s)
 PY
 git add -A && git commit -qm "v$N: $1" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
