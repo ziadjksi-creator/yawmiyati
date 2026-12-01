@@ -48,7 +48,7 @@ function viewWorkTalk(m){
         h('p',{class:'mute',style:'font-size:13px',text:'كل سكربت ليه 5 مراحل: اسمع ← قلّد ← كلمات مفتاحية ← من دماغك ← أسئلة مفاجئة. خلّص الخمسة = تقدر تتكلم عنه بطلاقة في أي مقابلة أو اجتماع.'})),
       ...ids.map(id=>{const s=D.scripts[id],st=stageOf(id);return h('button',{class:'card',style:'display:block;width:100%;text-align:start;cursor:pointer;border:1px solid var(--line)',on:{click:()=>open(id)}},
         h('div',{class:'row',style:'justify-content:space-between'},h('b',{text:s.t}),h('span',{class:'pill',text:st>=5?'✅ طلاقة'+((D.prog[id]||{}).due?' • كمين '+(D.prog[id].due<=today?'النهارده':D.prog[id].due.slice(5)):''):WF_STAGES[st][0]+' مرحلة '+(st+1)+'/5'})),h('div',{class:'bar'},h('i',{style:'width:'+st*20+'%'})))}),
-      h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:setup}},'✏️ عدّل بياناتي'),h('button',{class:'btn ghost',on:{click:upgrade}},'✨ ارفع مستوى السكربتات')))}
+      h('button',{class:'btn',style:'display:block;width:100%;margin:8px 0',on:{click:freeze}},'🧊 اتزنقت في موقف حقيقي؟ سجّله'),h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:setup}},'✏️ عدّل بياناتي'),h('button',{class:'btn ghost',on:{click:upgrade}},'✨ ارفع مستوى السكربتات')))}
   async function upgrade(){
     const lv=prompt('عايز السكربتات بمستوى إيه؟ اكتب B1 أو B2 أو C1','B2');if(!lv||!/^(B1|B2|C1)$/i.test(lv.trim()))return;
     root.replaceChildren(h('div',{class:'card'},h('p',{text:'بكتبهالك بمستوى '+lv.toUpperCase()+'... ⏳'})));
@@ -56,6 +56,17 @@ function viewWorkTalk(m){
     const r=await ai('Rewrite each script for a non-native professional to speak aloud in an international job interview or meeting, at CEFR '+lv.toUpperCase()+' level. Keep all facts, first person, natural spoken English, similar length (C1 may be 20% longer with richer vocabulary and linking). Return ONLY JSON {"scripts":{"id":"text"}} for these: '+JSON.stringify(src));
     if(!r||!r.scripts){toast('محتاج AI (Puter أو مفتاح من ⚙️) عشان أرفع المستوى');return menu()}
     ids.forEach(id=>{if(r.scripts[id]&&String(r.scripts[id]).length>40){D.scripts[id].text=String(r.scripts[id]);D.scripts[id].lvl=lv.toUpperCase();D.prog[id]={stage:Math.min(stageOf(id),1),runs:(D.prog[id]||{}).runs||0}}});wfSave(D);toast('اتكتبت بمستوى '+lv.toUpperCase()+' — المراحل اتظبطت من الأول');menu()}
+  function freeze(){
+    const P=D.profile||{};const sit=h('textarea',{style:'width:100%;min-height:70px;padding:10px;border-radius:12px;border:1px solid var(--line)',placeholder:'حصل إيه؟ مثال: المدير سألني ليه الفيل ريت نزل ومعرفتش أشرح (عربي أو إنجليزي)'});
+    const want=h('textarea',{style:'width:100%;min-height:60px;padding:10px;border-radius:12px;border:1px solid var(--line);margin-top:6px',placeholder:'كنت عايز تقول إيه؟ (عربي عادي) مثال: إن المورد الكبير اتأخر وإننا نقلنا مخزون'});
+    const qEn=h('input',{class:'en',style:'width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);margin-top:6px;direction:ltr',placeholder:'(اختياري) السؤال بالإنجليزي لو فاكره'});
+    root.replaceChildren(h('div',{class:'card'},h('h2',{text:'🧊 سجّل التهنيجة'}),h('p',{class:'mute',text:'بعد أي مكالمة أو مقابلة أو إيميل اتزنقت فيه: احكي باختصار. هبني منه سكربت شخصي يدخل سلّم الطلاقة والكمين المفاجئ، عشان المرة الجاية تبقى جاهز.'}),sit,want,qEn,
+      h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn',on:{click:async function(){const a1=sit.value.trim(),a2=want.value.trim(),q0=qEn.value.trim();if(a1.length<8)return toast('احكي الموقف في جملة على الأقل');this.disabled=true;this.textContent='⏳';
+        const r=await ai('A non-native professional ('+(P.role||'product data specialist')+', tasks: '+(P.tasks||[]).join(', ')+') froze in a real work situation. Situation (may be Egyptian Arabic): """'+a1.replace(/"/g,"'")+'""" What they wanted to say (may be Arabic): """'+a2.replace(/"/g,"'")+'""" Question if known: "'+q0.replace(/"/g,"'")+'". Write the likely question in English and a natural spoken model answer (B2, first person, 45-80 words, with linking words and a concrete detail). Return ONLY JSON {"title":"short Arabic title","q":"","text":""}');
+        let sc=null;if(r&&r.text&&r.q)sc={t:'🧊 '+String(r.title||'موقف حقيقي').slice(0,40),kind:'proc',q:String(r.q),text:String(r.text),real:today};
+        else if(q0&&/[a-z]/i.test(a2)){let tx=a2;try{ywLint(a2).forEach(x=>tx=tx.replace(x.bad,x.good.split(' / ')[0]))}catch(e){}sc={t:'🧊 موقف حقيقي',kind:'proc',q:q0,text:tx,real:today}}
+        if(!sc){this.disabled=false;this.textContent='ابنِ السكربت';return toast('من غير AI: اكتب السؤال بالإنجليزي واللي كنت عايز تقوله بالإنجليزي، أو فعّل Puter من ⚙️')}
+        const id='c'+Date.now().toString(36);D.scripts[id]=sc;D.prog[id]={stage:0,runs:0};wfSave(D);LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+10);toast('اتبنى سكربت من موقفك ✅ — ابدأ تدريبه');open(id)}}},'ابنِ السكربت'),h('button',{class:'btn ghost',on:{click:menu}},'← رجوع'))))}
   function ambush(id){
     const s=D.scripts[id],kw=wfKeywords(s.text),box=h('div');let ok=0,n=0;
     root.replaceChildren(h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('h2',{style:'margin:0',text:'🎯 كمين: '+s.t}),h('span',{class:'pill',text:'من غير مراجعة'})),s.q?h('p',{class:'en',style:'font-weight:700',text:'Q: '+s.q}):h('p',{class:'en',style:'font-weight:700',text:s.kind==='intro'?'Q: Tell me about yourself.':s.kind==='day'?'Q: What does a typical day look like for you?':'Q: Tell me about an achievement you are proud of.'}),box),h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:menu}},'← رجوع')));
@@ -103,4 +114,4 @@ function viewWorkTalk(m){
         speakBox(box,async(v,sec)=>{n++;const M=tkMetrics(v);let good=M.n>=18&&M.conn>=1;const a=await ai('Question: "'+q+'" Answer (STT, non-native): """'+v.replace(/"/g,"'")+'""" Is it a clear, relevant answer of at least 2 sentences? Return ONLY JSON {"ok":true/false,"tip_ar":"one short Arabic tip"}');
           if(a&&typeof a.ok==='boolean')good=a.ok;if(good)ok++;toast((good?'✅ ':'⚠️ ')+(a&&a.tip_ar||(good?'إجابة واضحة':'طوّلها شوية وادّي سبب أو مثال')));ask()},'جاوب بـ 2–3 جمل')};
       ask();return}}
-  if(LS.get('yw.wf.go','')==='ambush'){LS.set('yw.wf.go','');const d=wfDue();if(d.length){ambush(d[0]);return}}menu()}
+  if(LS.get('yw.wf.go','')==='freeze'){LS.set('yw.wf.go','');if(D.profile){freeze();return}}if(LS.get('yw.wf.go','')==='ambush'){LS.set('yw.wf.go','');const d=wfDue();if(d.length){ambush(d[0]);return}}menu()}
