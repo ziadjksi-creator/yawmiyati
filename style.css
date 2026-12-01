@@ -502,3 +502,12 @@ nav button{flex:1 1 0;min-width:0}
 .hd-more .mi.danger{color:#dc2626}
 .hd-more .mi .ic{width:18px;height:18px}
 .card.warn{background:#fff7e0;border:1px solid #f5c542;color:#6b4e00}
+
+/* v39: tap-target + contrast polish from the 20-persona audit */
+.verchip,#syncChip{position:relative}
+.verchip::after,#syncChip::after{content:"";position:absolute;inset:-9px -6px}
+#syncChip{min-height:30px;display:inline-flex;align-items:center}
+.streak{color:#c2410c}
+@media (prefers-color-scheme:dark){.streak{color:var(--accent)}}
+:root[data-theme=dark] .streak,[data-theme=dark] .streak{color:var(--accent)}
+details>summary{min-height:36px;display:flex;align-items:center}

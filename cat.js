@@ -422,6 +422,6 @@
   window.addEventListener("resize", function () { fx = clampN(fx, CW * 0.45, VW() - CW * 0.45); fy = clampN(fy, minFY(), VH() - 2); });
 
   fx = 80; fy = VH() - 6; place();
-  setTimeout(function () { if (on) { say("ميااو! أنا قطة المذاكرة 👓 لمسني من أي مكان وشوف هعمل إيه!", 4800); later(next, 5000); } }, 1200);
+  setTimeout(function () { if (on) { var td = new Date().toDateString(), seen = false; try { seen = localStorage.getItem("yw.catHi") === td; localStorage.setItem("yw.catHi", td); } catch (e) {} if (!seen) { say("ميااو! أنا قطة المذاكرة 👓 لمسني من أي مكان وشوف هعمل إيه!", 3500); later(next, 4000); } else later(next, 6000); } }, 1200);
   requestAnimationFrame(loop);
 })();
