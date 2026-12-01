@@ -15,10 +15,20 @@ const IVQ=[
 ['How do you prioritize your tasks?','طريقة واضحة: الأهم والأعجل.','I rank tasks by impact and deadline, confirm priorities with my manager, and review the list every morning.'],
 ['Can you work in a team across different time zones?','اذكر أدوات وعادات تواصل.','Yes. I write clear updates, document decisions, and I am comfortable with early or late calls when needed.']];
 const FASTS=['Could you send me the updated stock report by end of day?','I will have to check with the supplier and get back to you.','We are running a bit behind schedule on the delivery.','Do you mind if we push the meeting to Thursday?','I did not catch that. Could you say it one more time?','The shipment should arrive sometime next week, I think.','Let me walk you through the numbers real quick.','We need to sort this out before the end of the quarter.','I am going to have to ask you to resend the invoice.','What did you make of the latest forecast?','He said they would be sending it out first thing tomorrow.','Have you had a chance to look at the proposal yet?'];
-const _iv=s=>String(s).toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
+/* words for comparing speech with a script: contractions expanded and numbers as digits, so "I'm"="I am" and "4 years"="four years" */
+const _CT={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","he's":"he is","she's":"she is","it's":"it is","that's":"that is","there's":"there is","what's":"what is","here's":"here is","i've":"i have","we've":"we have","you've":"you have","they've":"they have","i'll":"i will","we'll":"we will","you'll":"you will","it'll":"it will","they'll":"they will","he'll":"he will","she'll":"she will","i'd":"i would","we'd":"we would","you'd":"you would","they'd":"they would","don't":"do not","doesn't":"does not","didn't":"did not","isn't":"is not","aren't":"are not","wasn't":"was not","weren't":"were not","won't":"will not","can't":"can not","cannot":"can not","couldn't":"could not","shouldn't":"should not","wouldn't":"would not","haven't":"have not","hasn't":"has not","hadn't":"had not","let's":"let us","im":"i am","dont":"do not","didnt":"did not","doesnt":"does not","cant":"can not","wont":"will not","isnt":"is not"};
+const _NW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const _iv=s=>{const w=String(s).toLowerCase().replace(/[’']/g,"'").replace(/(\d)\s*%/g,'$1 percent').replace(/(\d),(?=\d{3}\b)/g,'$1').replace(/(\d)\.(\d)/g,'$1point$2').replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean),o=[];
+  for(let x of w){x=x.replace(/^'+|'+$/g,'');if(!x)continue;const c=_CT[x];if(c){o.push(...c.split(' '));continue}
+    if(x in _NW){const v=_NW[x],p=o.length?+o[o.length-1]:NaN;if(v<10&&p>=20&&p<100&&p%10===0)o[o.length-1]=String(p+v);else o.push(String(v));continue}
+    if(x==='hundred'&&o.length&&/^\d$/.test(o[o.length-1])){o[o.length-1]=String(+o[o.length-1]*100);continue}
+    if(x==='per'){o.push(x);continue}
+    o.push(/^\d+point\d+$/.test(x)?x.replace('point','.'):x.replace(/'s$/,'s'))}
+  for(let i=0;i<o.length-1;i++)if(o[i]==='per'&&o[i+1]==='cent'){o.splice(i,2,'percent')}
+  return o};
 function lcsAcc(a,b){const x=_iv(a),y=_iv(b);if(!x.length)return 0;const d=Array.from({length:x.length+1},()=>Array(y.length+1).fill(0));for(let i=1;i<=x.length;i++)for(let j=1;j<=y.length;j++)d[i][j]=x[i-1]===y[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);return Math.round(d[x.length][y.length]/x.length*100)}
 function localIvFeedback(t){
-  const w=_iv(t),n=w.length,fill=(String(t).match(/\b(um+|uh+|you know|like)\b/gi)||[]).length,low=String(t).toLowerCase();
+  const w=_iv(t),n=w.length,fill=(window.ywFill?ywFill(t):(String(t).match(/\b(um+|uh+)\b/gi)||[]).length),low=String(t).toLowerCase();
   const star=[/situation|when |once |at my|last (year|month)/,/task|responsible|goal|had to/,/i (built|created|decided|led|managed|automated|implemented|contacted|wrote|developed)/,/result|increase|reduce|improve|saved|%|percent|hours|more than/].map(r=>r.test(low));
   const tips=[];if(n<35)tips.push('إجابتك قصيرة ('+n+' كلمة). الهدف 45–90 كلمة.');if(n>150)tips.push('طويلة قوي. اختصر لـ 90 كلمة.');if(fill>2)tips.push('كلمات حشو كتير ('+fill+'): um / like. خُد نفس بدالها.');
   if(!star[2])tips.push('اتكلم عن اللي إنت عملته بـ I + فعل (I built, I led…).');if(!star[3])tips.push('ضيف نتيجة بالأرقام: نسبة أو وقت أو عدد.');
@@ -68,7 +78,7 @@ function viewInterview(m){
       ai&&ai.grammar&&ai.grammar.length?h('div',{},h('b',{text:'قواعد:'}),...ai.grammar.filter(g=>g&&g.wrong&&g.correct).map(g=>h('div',{class:'mist'},en(g.wrong,'wrong'),h('span',{text:' → '}),en(g.correct,'right')))):'',
       h('b',{style:'display:block;margin-top:8px',text:ai&&ai.better?'نسخة أحسن:':'إجابة نموذجية:'}),h('div',{class:'en box',style:'margin:6px 0',text:ai&&ai.better?ai.better:q[2]}),
       h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:()=>ttsSay(ai&&ai.better?ai.better:q[2],0.9)}},'🔊 اسمعها'),h('button',{class:'btn',on:{click:()=>{qi=(qi+1)%IVQ.length;ask()}}},'سؤال جديد'),h('button',{class:'btn ghost',on:{click:menu}},'← رجوع')));
-    {const w=_iv(t).length,mins=spokenMs/60000,wpm=mins>0.05?Math.round(w/mins):0,fl=(String(t).match(/\b(um+|uh+|you know|like)\b/gi)||[]).length;
+    {const w=_iv(t).length,mins=spokenMs/60000,wpm=mins>0.05?Math.round(w/mins):0,fl=(window.ywFill?ywFill(t):(String(t).match(/\b(um+|uh+)\b/gi)||[]).length);
       const chips=[];if(wpm)chips.push('⏱ '+wpm+' كلمة/دقيقة'+(wpm<90?' (بطيء)':wpm>170?' (سريع)':' ✓'));chips.push('حشو: '+fl);
       if(ai&&ai.clarity)chips.push('وضوح '+ai.clarity+'/3','نبرة مهنية '+ai.tone+'/3','اختصار '+ai.brevity+'/3');
       card.insertBefore(h('div',{class:'row',style:'flex-wrap:wrap;gap:6px;margin:6px 0'},...chips.map(x=>h('span',{class:'pill',text:x}))),card.children[1]);

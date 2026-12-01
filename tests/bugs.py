@@ -67,6 +67,17 @@ with P('bugs', {'viewport': {'width': 390, 'height': 844}}) as p:
     res = pg.inner_text('#main')
     ok('ترجم: ' in res and 'i am at work,i am in work' not in res, 'lesson mistakes show the question', res[:300])
     ok(pg.evaluate("!!JSON.parse(localStorage.getItem('yw.lessons.v1')||'{}').tobe"), 'lesson attempt saved')
+    # 7) polite "would like to" is not a filler; real fillers still count
+    f = pg.evaluate("[ywFill('I would like to ask. Would you like a call? It looks like a delay.'),ywFill('It was like, really busy, um, you know, crazy')]")
+    ok(f == [0, 3], 'filler counter ignores polite like', f)
+    # 8) correct sentences get no grammar tip
+    fp = pg.evaluate("['I have daily contact with suppliers.','Sales look good in Q3.','I would prefer that you send it rather than call.'].map(t=>ywLint(t).length)")
+    ok(fp == [0, 0, 0], 'no false grammar tips', fp)
+    tp = pg.evaluate("['I will contact with him.','I am good in Excel.','I prefer tea than coffee.'].map(t=>ywLint(t).length)")
+    ok(all(x > 0 for x in tp), 'real mistakes still caught', tp)
+    # 9) speech vs script: contractions and numbers do not count as mistakes
+    acc = pg.evaluate("[lcsAcc(\"I'm responsible for four years of data\",'I am responsible for 4 years of data'),lcsAcc('The fill rate dropped to 87%','the fill rate dropped to eighty seven percent')]")
+    ok(acc == [100, 100], 'speech accuracy normalises contractions/numbers', acc)
     errs = [e[1] for e in p.errs]
     ok(not errs, 'no JS errors (light)', errs[:3])
 

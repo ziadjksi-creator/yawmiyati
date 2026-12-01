@@ -10,7 +10,7 @@ const CALLS=[
 ];
 const CONN=['and','but','because','so','however','also','then','first','finally','for example','although','therefore','that is why'];
 function tkMetrics(t){const w=String(t).toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean),s=(String(t).match(/[.!?]+/g)||[]).length||1,low=' '+w.join(' ')+' ';
-  return{n:w.length,s,conn:CONN.filter(c=>low.includes(' '+c+' ')).length,fill:(low.match(/ (um+|uh+|like|you know) /g)||[]).length,uniq:w.length?Math.round(new Set(w).size/w.length*100):0}}
+  return{n:w.length,s,conn:CONN.filter(c=>low.includes(' '+c+' ')).length,fill:(window.ywFill?ywFill(t):(low.match(/ (um+|uh+|you know) /g)||[]).length),uniq:w.length?Math.round(new Set(w).size/w.length*100):0}}
 function tkInput(box,onSend,ph){
   const ta=h('textarea',{class:'en',style:'width:100%;min-height:80px;padding:10px;border-radius:12px;border:1px solid var(--line);direction:ltr',placeholder:ph||'اتكلم بالمايك أو اكتب هنا'});
   let lst=false,got='';

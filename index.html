@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="63">
+<meta name="build" content="64">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=63">
+<link rel="stylesheet" href="style.css?v=64">
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v63</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v64</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -33,30 +33,30 @@
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
-<script src="guard.js?v=63"></script>
-<script src="icons.js?v=63"></script>
+<script src="guard.js?v=64"></script>
+<script src="icons.js?v=64"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
-<script src="cat.js?v=63"></script>
-<script src="app-shim.js?v=63"></script>
-<script src="lessons.js?v=63"></script>
-<script src="lessons2.js?v=63"></script>
-<script src="lessons3.js?v=63"></script>
-<script src="lint.js?v=63"></script>
-<script src="words2.js?v=63"></script>
-<script src="dict.js?v=63"></script>
-<script src="words3.js?v=63"></script>
-<script src="goal.js?v=63"></script>
-<script src="interview.js?v=63"></script>
-<script src="writing.js?v=63"></script>
-<script src="talk.js?v=63"></script>
-<script src="chitchat.js?v=63"></script>
-<script src="workfluency.js?v=63"></script>
-<script src="reading.js?v=63"></script>
-<script src="path.js?v=63"></script>
-<script src="coach.js?v=63"></script>
-<script src="pron.js?v=63"></script>
-<script src="diag.js?v=63"></script>
+<script src="cat.js?v=64"></script>
+<script src="app-shim.js?v=64"></script>
+<script src="lessons.js?v=64"></script>
+<script src="lessons2.js?v=64"></script>
+<script src="lessons3.js?v=64"></script>
+<script src="lint.js?v=64"></script>
+<script src="words2.js?v=64"></script>
+<script src="dict.js?v=64"></script>
+<script src="words3.js?v=64"></script>
+<script src="goal.js?v=64"></script>
+<script src="interview.js?v=64"></script>
+<script src="writing.js?v=64"></script>
+<script src="talk.js?v=64"></script>
+<script src="chitchat.js?v=64"></script>
+<script src="workfluency.js?v=64"></script>
+<script src="reading.js?v=64"></script>
+<script src="path.js?v=64"></script>
+<script src="coach.js?v=64"></script>
+<script src="pron.js?v=64"></script>
+<script src="diag.js?v=64"></script>
 
 <script>
 "use strict";
@@ -1608,12 +1608,13 @@ const Notif=(()=>{
       const pend=await ln.getPending();if(pend&&pend.notifications&&pend.notifications.length)await ln.cancel({notifications:pend.notifications});
       if(!c.on)return;
       const pr=await ln.checkPermissions();if(pr.display!=='granted'){const r=await ln.requestPermissions();if(r.display!=='granted')return}
-      const list=[];let id=100;const now=Date.now();
+      const list=[];let id=100;const now=Date.now();let doneToday=false;try{doneToday=!!(window.ywActiveDays&&ywActiveDays().has(today))}catch(e){}
       if(!LS.get('yw.welcomed',0)){LS.set('yw.welcomed',1);const n1=content('day'),n2=content('day');
         list.push({id:id++,title:'🎉 التنبيهات شغالة!',body:'من دلوقتي هبعتلك أسئلة وألعاب وتذكيرات على مدار اليوم.',schedule:{at:new Date(now+25000),allowWhileIdle:true},extra:{route:'today'}},{id:id++,title:n1.t,body:n1.b,schedule:{at:new Date(now+20*60000),allowWhileIdle:true},extra:{route:n1.route}},{id:id++,title:n2.t,body:n2.b,schedule:{at:new Date(now+50*60000),allowWhileIdle:true},extra:{route:n2.route}})}
       for(let d=0;d<8;d++)for(const tm of c.times){
         const [H,M]=tm.split(':').map(Number),at=new Date();at.setDate(at.getDate()+d);at.setHours(H,M+Math.floor(Math.random()*20),0,0);
         if(at.getTime()<=now+60000)continue;
+        if(d===0&&H>=21&&doneToday)continue; /* already practised today: no "don't break your streak" nag tonight */
         const n=content(H>=21?'night':'day');
         list.push({id:id++,title:n.t,body:n.b,schedule:{at,allowWhileIdle:true},extra:{route:n.route}})}
       if(list.length)await ln.schedule({notifications:list});
@@ -1621,6 +1622,7 @@ const Notif=(()=>{
   }
   function init(){
     const ln=LN();if(!ln)return;
+    let lastPlan=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden&&Date.now()-lastPlan>15*60000){lastPlan=Date.now();plan()}});
     try{ln.addListener('localNotificationActionPerformed',a=>{const r=a&&a.notification&&a.notification.extra&&a.notification.extra.route;if(r)show(r)})}catch(e){}
     plan()}
   async function status(){const ln=LN();if(!ln)return 'web';try{return (await ln.checkPermissions()).display}catch(e){return 'unknown'}}
@@ -1657,8 +1659,8 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
-<script src="ux.js?v=63"></script>
-<script src="analytics.js?v=63"></script>
-<script src="home.js?v=63"></script>
+<script src="ux.js?v=64"></script>
+<script src="analytics.js?v=64"></script>
+<script src="home.js?v=64"></script>
 </body>
 </html>

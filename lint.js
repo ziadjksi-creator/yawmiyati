@@ -12,15 +12,15 @@ const LINT=[
 [/\bsince (\d+|two|three|four|five|six|a few) (years?|months?|weeks?|days?)\b/i,'for … years','مع مدة استخدم for: for 3 years'],
 [/\b(the )?stock (is )?finished\b/i,'we ran out of stock','"المخزون خلص" = we ran out of stock'],
 [/\breply (you|him|her|them)\b/i,'reply to you','reply to someone'],
-[/\bcontact with\b/i,'contact','contact someone (من غير with)'],
+[/\b(?:to|will|can|could|please|i|we|they|you|should|must|i'll|we'll|didn't|don't|never|always) contact with\b/i,'contact','contact someone (من غير with)'],
 [/\bdepends? of\b/i,'depends on','depends on'],
-[/\bgood in\b/i,'good at','good at Excel'],
+[/\b(?:am|is|are|was|were|i'm|he's|she's|you're|we're|they're) (?:very |really |pretty |quite |so )?good in (?:excel|english|math|maths|sap|data|numbers|communication|computers?|\w+ing)\b/i,'good at','good at Excel'],
 [/\binterested (about|for|with)\b/i,'interested in','interested in'],
 [/\benter to\b/i,'enter','enter the room / the system'],
 [/\breturn back\b/i,'return / go back','return لوحدها معناها رجع'],
 [/\bin the end of\b/i,'at the end of','at the end of the month'],
 [/\bmake overtime\b/i,'work overtime','work overtime'],
-[/\bprefer (\w+ )+than\b/i,'prefer X to Y / rather than','prefer tea to coffee'],
+[/\bprefer (?:(?!rather\b)\w+ )+than\b/i,'prefer X to Y / rather than','prefer tea to coffee'],
 [/\b(catch|reach) the deadline\b/i,'meet the deadline','"نلحق الديدلاين" = meet the deadline'],
 [/\bfix a meeting\b/i,'set up / arrange a meeting','arrange a meeting'],
 [/\bmake (a |the )?report\b/i,'prepare a report','prepare a report'],
@@ -46,6 +46,12 @@ const LINT=[
 [/\bprepone\b/i,'bring forward / move earlier','prepone مش إنجليزي عالمي — قول bring the meeting forward'],
 [/\bupdation\b/i,'update','updation مش كلمة — update'],
 [/\bgive me the stock of\b/i,'tell me the stock level in','قول: What is the stock level in Riyadh?']];
+function ywFill(t){const s=' '+String(t||'').toLowerCase().replace(/[^a-z',.!? ]/g,' ').replace(/\s+/g,' ')+' ';
+  let n=(s.match(/\b(u+m+|u+h+|e+r+m*|hmm+)\b/g)||[]).length+(s.match(/\bi mean\b/g)||[]).length;
+  n+=(s.match(/\byou know\b(?! (what|how|why|that|when|where|who|which|the|a|an|him|her|it|them|me|us|my|our|your|this|about))/g)||[]).length;
+  n+=(s.match(/(?:^ |[,.!?] |\b(?:was|is|it's|and|but|so|um|uh|were) )like\b(?! (to|a|an|the|this|that|these|those|it|him|her|them|me|us|you|my|our|your|his|their|when|how|what|i|we|they|he|she))/g)||[]).length;
+  return n}
+window.ywFill=ywFill;
 function ywLint(t){const s=String(t||''),out=[];LINT.forEach(([re,good,ar])=>{const m=s.match(re);if(m)out.push({bad:m[0],good,ar})});return out.slice(0,4)}
 window.ywLint=ywLint;
 LESSONS.push({id:'repair',lv:'C1',t:'لما متفهمش: الاستيضاح والإنقاذ',ic:'🛟',
