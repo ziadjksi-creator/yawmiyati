@@ -1,6 +1,6 @@
 /* يومياتي — الهدف الزمني: اختار المستوى والمدة ووقتك اليومي، والتطبيق يحسب حصة كل يوم ويقولك ماشي ولا متأخر */
 const GOAL_KEY='yw.goal.v1';
-const GOAL_LV={A2:{n:'A2 أساسي',words:600,lessons:8},B1:{n:'B1 متوسط',words:1500,lessons:12},B2:{n:'B2 فوق المتوسط',words:3000,lessons:12}};
+const GOAL_LV={A2:{n:'A2 أساسي',words:600,lessons:8},B1:{n:'B1 متوسط',words:1500,lessons:16},B2:{n:'B2 فوق المتوسط',words:3000,lessons:20}};
 const CORE=`time|وقت;day|يوم;week|أسبوع;month|شهر;year|سنة;morning|الصبح;evening|المساء;night|ليل;today|النهارده;tomorrow|بكرة;yesterday|امبارح;always|دايماً;often|كتير;sometimes|أحياناً;never|أبداً;soon|قريب;late|متأخر;early|بدري;now|دلوقتي;again|تاني;
 people|ناس;family|عيلة;friend|صاحب;boss|مدير;customer|عميل;neighbor|جار;child|طفل;man|راجل;woman|ست;
 house|بيت;room|أوضة;kitchen|مطبخ;door|باب;window|شباك;street|شارع;city|مدينة;country|بلد;shop|محل;market|سوق;bank|بنك;hospital|مستشفى;airport|مطار;station|محطة;
@@ -33,7 +33,7 @@ function goalSetup(cb){
       h('b',{text:'في كام يوم؟'}),opt([30,60,90,180],()=>days,v=>days=v,v=>v+' يوم'),
       h('b',{text:'كام دقيقة في اليوم؟'}),opt([15,30,45,60],()=>mins,v=>mins=v,v=>v+' د'),
       h('div',{class:'card',style:'background:var(--brand-soft);margin-top:8px'},h('div',{text:'الخطة: '+T.lessons+' دروس + '+T.words+' كلمة (حوالي '+perDay+' كلمة جديدة كل يوم) + '+Math.round(days*0.5)+' جلسة كلام + '+Math.round(days*0.5)+' كتابة.'}),h('div',{class:'mute',style:'margin-top:4px',text:'إجمالي وقتك: حوالي '+hrs+' ساعة.'+(perDay*1.5>mins?' ⚠️ ممكن الوقت ضيق على الكلمات، زوّد الدقايق أو الأيام.':' ✅ واقعي.')})),
-      h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>{LS.set(GOAL_KEY,{lvl,days,mins,start:today,baseWords:srs.filter(c=>(c.reps||0)>=1).length});ov.remove();toast('الخطة اتسجلت. أول يوم يبدأ دلوقتي 💪');if(cb)cb()}}},'ابدأ الخطة'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إلغاء')))}
+      h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>{LS.set(GOAL_KEY,{lvl,days,mins,startLvl:(myLevel()||{}).lvl||null,start:today,baseWords:srs.filter(c=>(c.reps||0)>=1).length});ov.remove();toast('الخطة اتسجلت. أول يوم يبدأ دلوقتي 💪');if(cb)cb()}}},'ابدأ الخطة'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إلغاء')))}
   draw()}
 function newWordsSession(root,back){
   const have=new Set(srs.map(c=>c.front.toLowerCase()));
@@ -68,5 +68,25 @@ function viewPlan(m){
         h('div',{class:'step',role:'button',tabindex:'0',on:{click:()=>show('mistakes')}},h('span',{class:'ck',text:'🧠'}),h('div',{style:'flex:1'},h('b',{text:'راجع بطاقاتك'}),h('div',{class:'mute',style:'font-size:13px',text:'المراجعة هي اللي بتثبّت الكلمات'})),h('span',{class:'mute',text:'◀'})),
         h('div',{class:'step',role:'button',tabindex:'0',on:{click:()=>show('speak')}},h('span',{class:'ck',text:'🎤'}),h('div',{style:'flex:1'},h('b',{text:'دقيقتين كلام'}),h('div',{class:'mute',style:'font-size:13px',text:'نطق أو محادثة'})),h('span',{class:'mute',text:'◀'}))),
       row('🔤 كلمات اتعلّمتها',s.words,s.T.words,()=>newWordsSession(root,menu)),row('📘 دروس',s.les,s.T.lessons,()=>show('lessons')),row('🎤 جلسات كلام',s.sp,s.tSp,()=>show('speak')),row('✍️ كتابة',s.en,s.tEn,()=>show('write')),
-      h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:()=>goalSetup(menu)}},'✏️ غيّر الهدف'),h('button',{class:'btn ghost',on:{click:()=>{if(confirm('تمسح الخطة؟')){localStorage.removeItem(GOAL_KEY);menu()}}}},'🗑 امسح الخطة')))}
+      h('div',{class:'row'},h('button',{class:'btn',on:{click:()=>gradTest(root,menu)}},'🎓 اختبار التخرج'),h('button',{class:'btn ghost',on:{click:()=>goalSetup(menu)}},'✏️ غيّر الهدف'),h('button',{class:'btn ghost',on:{click:()=>{if(confirm('تمسح الخطة؟')){localStorage.removeItem(GOAL_KEY);menu()}}}},'🗑 امسح الخطة')))}
   menu()}
+/* اختبار التخرج: كل أسئلة تحديد المستوى (بدون توقف) + 4 جمل سمع، وتقرير قبل/بعد */
+function gradTest(root,back){
+  const qs=PLACE.slice(),dict4=FASTS.slice().sort(()=>Math.random()-.5).slice(0,4);let i=0,by={},li=0,lt=0;
+  const g=goalCfg()||{};
+  function qd(){
+    if(i>=qs.length)return ld();
+    const q=qs[i];root.replaceChildren(h('div',{class:'card'},h('span',{class:'pill',text:'🎓 اختبار التخرج • قواعد '+(i+1)+'/'+qs.length}),h('h3',{class:'en',style:'margin:12px 0',text:q[1]}),...q[2].map((o,k)=>h('button',{class:'btn ghost en',style:'display:block;width:100%;margin:6px 0',on:{click:()=>{const b=by[q[0]]||(by[q[0]]={r:0,n:0});b.n++;if(k===q[3])b.r++;i++;qd()}}},o)),h('button',{class:'btn ghost',on:{click:()=>{const b=by[q[0]]||(by[q[0]]={r:0,n:0});b.n++;i++;qd()}}},'مش عارف')))}
+  function ld(){
+    if(li>=dict4.length)return fin();
+    const s=dict4[li],inp=h('input',{class:'en',style:'width:100%;padding:12px;font-size:17px;border-radius:12px;border:1px solid var(--line);direction:ltr',placeholder:'اكتب اللي سمعته',autocomplete:'off',autocapitalize:'off',spellcheck:'false'});
+    const sub=h('button',{class:'btn',style:'margin-top:8px',on:{click:()=>{lt+=lcsAcc(s,inp.value);li++;ld()}}},'التالي');
+    root.replaceChildren(h('div',{class:'card'},h('span',{class:'pill',text:'🎓 سمع '+(li+1)+'/'+dict4.length}),h('div',{class:'row',style:'margin:12px 0'},h('button',{class:'btn',on:{click:()=>ttsSay(s,1.1)}},'🔊 اسمع (سرعة عادية)')),inp,sub));setTimeout(()=>{ttsSay(s,1.1)},300)}
+  function fin(){
+    let lvl=0;for(let k=0;k<LVLS.length;k++){const b=by[LVLS[k]];const ok=!b||!b.n||b.r/b.n>=0.5;if(!ok)break;lvl=k}
+    const listen=Math.round(lt/dict4.length),before=(g.startLvl)||null,now=LVLS[lvl];
+    LS.set('yw.level',{lvl:now,date:today});LS.set('yw.grad.v1',{date:today,now,listen,before});LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+100);
+    const adv=lvl>=2?'ممتاز! أنت بالفعل في مستوى يسمحلك تقدّم على شركات دولية. ركّز على المقابلات والسمع.':'كمّل الخطة. قوّي القواعد والكلمات قبل التقديم.';
+    root.replaceChildren(h('div',{class:'card hero2'},h('h2',{text:'🎓 مستواك دلوقتي: '+now}),before?h('div',{text:'وإنت بادي كنت: '+before}):'',h('div',{text:'السمع: '+listen+'%'+(listen<60?' (محتاج تدريب أكتر على السرعة)':'')})),
+      h('div',{class:'card'},h('b',{text:'تفصيل القواعد:'}),...LVLS.map(L=>{const b=by[L];return h('div',{class:'row',style:'justify-content:space-between;margin:6px 0'},h('span',{class:'en',text:L}),h('span',{text:b?b.r+'/'+b.n:'—'}))}),h('p',{class:'mute',text:adv})),h('button',{class:'btn ghost',on:{click:back}},'← رجوع'))}
+  qd()}
