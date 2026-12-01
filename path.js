@@ -2,7 +2,10 @@
 const PLACE_MAP=['tobe','plural','pres','past','there','comp','cond','perfect','passive','reported','cond3','contrast','gerund','relative','inversion','inversion',null,null];
 const SKILLS={grammar:['📐','القواعد','lessons'],vocab:['🔤','المفردات','plan'],speaking:['🎤','الكلام','dr'],writing:['✍️','الكتابة','write'],listening:['🎧','السمع','iv'],interview:['💼','المقابلات','iv'],worktalk:['🎙️','الكلام عن شغلك','wf'],reading:['📰','القراءة والسمع الحقيقي','rd']};
 function placeLog(){return LS.get('yw.place.v1',{})}
-function pathKnown(){const p=placeLog(),k=new Set(),w=new Set();PLACE_MAP.forEach((id,i)=>{if(!id||!(i in p))return;(p[i]?k:w).add(id)});w.forEach(id=>k.delete(id));return k}
+function pathKnown(){const p=placeLog(),k=new Set(),w=new Set();PLACE_MAP.forEach((id,i)=>{if(!id||!(i in p))return;(p[i]?k:w).add(id)});
+  /* المستوى العالي بيفتح الدروس اللي تحته كلها، إلا اللي غلط فيها في الاختبار */
+  try{const lv=((LS.get('yw.level',null)||{}).lvl)||'';const upto={B1:12,B2:24,C1:28}[lv]||0;if(upto&&typeof LESSONS!=='undefined')LESSONS.forEach((L,i)=>{const band=L.lv||(i<12?'A':'B1');const idx=band==='A'?0:band==='B1'?1:band==='B2'?2:3;const lim={B1:0,B2:1,C1:2}[lv];if(idx<=lim)k.add(L.id)})}catch(e){}
+  w.forEach(id=>k.delete(id));return k}
 function pathWeakLessons(){const p=placeLog(),w=new Set();PLACE_MAP.forEach((id,i)=>{if(id&&p[i]===false)w.add(id)});return w}
 function pathNextLesson(){if(typeof LESSONS==='undefined')return -1;const k=pathKnown();return LESSONS.findIndex((L,i)=>!lessonDone(i)&&!k.has(L.id))}
 const _days=d=>d?Math.floor((Date.parse(today)-Date.parse(d))/864e5):99;
@@ -17,7 +20,7 @@ function skillScores(){
   /* المفردات: نسبة التذكر في المراجعة + التقدم في عدد الكلمات */
   {const vc=srs.filter(c=>c.kind==='vocab'&&(c.reps||0)+(c.lapses||0)>0);let v=null;
    if(vc.length){const ret=_avg(vc.map(c=>(c.reps||0)/((c.reps||0)+(c.lapses||0))))*100,cnt=Math.min(100,srs.filter(c=>c.kind==='vocab').length/6);v=ret*.7+cnt*.3}
-   const last=vc.map(c=>c.lastReview?new Date(c.lastReview).toISOString().slice(0,10):null).filter(Boolean).sort().pop();out.vocab={v,last,n:vc.length}}
+   let last=vc.map(c=>c.lastReview?new Date(c.lastReview).toISOString().slice(0,10):null).filter(Boolean).sort().pop();try{const ev=(LS.get('yw.ev.v1',[])||[]).filter(e=>e.type==='review');if(ev.length){const d=ev[ev.length-1].d;if(!last||d>last)last=d}}catch(e){}out.vocab={v,last,n:vc.length}}
   /* الكلام: تقييم النطق + المكالمات + الدردشة */
   {const sp=speaks.slice(0,10).map(x=>(Number(x.score)||0)*10),cl=(LS.get('yw.call.v1',[])||[]).slice(-8).map(x=>x.s*20),dr=(LS.get('yw.drasha.v1',[])||[]).filter(x=>x.who==='you'&&x.fix),drOk=dr.length>=3?[dr.filter(x=>x.fix.ok!==false&&!x.fix.corrected).length/dr.length*100]:[];
    const all=[...sp,...cl,...drOk];out.speaking={v:_avg(all),last:[speaks[0]&&speaks[0].date,(LS.get('yw.call.v1',[])||[]).slice(-1)[0]?.d].filter(Boolean).sort().pop(),n:all.length}}

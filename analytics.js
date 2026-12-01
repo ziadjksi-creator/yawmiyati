@@ -72,9 +72,9 @@ function insights(apply){
   // وقت الأسبوع
   const M=minutesByDay();let w1=0,w0=0;for(let i=0;i<7;i++){w1+=M[dstr(now-i*864e5)]||0;w0+=M[dstr(now-(i+7)*864e5)]||0}
   const g=G('yw.goal.v1',null),tgt=g?g.mins*7:210;
-  if(w1+w0>0)out.push({ic:w1>=tgt?'🔥':'⏳',t:'اتمرنت '+w1+' دقيقة الأسبوع ده (اللي فات '+w0+'). '+(w1>=tgt?'فوق هدفك ('+tgt+').':'هدفك '+tgt+' — ناقصك '+(tgt-w1)+' دقيقة.')});
+  if(w1+w0>0)out.push({ic:w1>=tgt?'🔥':'⏳',t:'اتمرنت '+w1+' '+(w1>=3&&w1<=10?'دقايق':'دقيقة')+' الأسبوع ده (اللي فات '+w0+'). '+(w1>=tgt?'فوق هدفك ('+tgt+').':'هدفك '+tgt+' — ناقصك '+(tgt-w1)+' دقيقة.')});
   // مهارة مهملة
-  const stale=SKO.filter(s=>S[s]&&S[s].v!=null&&S[s].age>=5);if(stale.length)out.push({ic:'💤',t:'بقالك '+S[stale[0]].age+' يوم ماتمرنتش على '+SKN[stale[0]][1]+' — المهارة دي بتضعف لو اتسابت.',go:{grammar:'lessons',vocab:'mistakes',speaking:'dr',writing:'wr',listening:'rd',interview:'iv',worktalk:'wf',reading:'rd'}[stale[0]],gl:'رجّعها'});
+  const stale=SKO.filter(s=>S[s]&&S[s].v!=null&&S[s].last&&S[s].age>=5&&S[s].age<90);if(stale.length)out.push({ic:'💤',t:'بقالك '+S[stale[0]].age+' يوم ماتمرنتش على '+SKN[stale[0]][1]+' — المهارة دي بتضعف لو اتسابت.',go:{grammar:'lessons',vocab:'mistakes',speaking:'dr',writing:'wr',listening:'rd',interview:'iv',worktalk:'wf',reading:'rd'}[stale[0]],gl:'رجّعها'});
   if(apply!==false){A.wf=wf;A.focus=focus;A.at=today_();P(AK,A)}
   return out}
 window.ywInsights=insights;window.ywMcat=mcat;window.ywAnalytics={minutesByDay,minutesBySkillWeek,scoreTrend,retention,mistakeCats,activeStreak,estCEFR,byHour,MC,SKN,SKO};

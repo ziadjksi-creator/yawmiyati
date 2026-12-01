@@ -16,6 +16,7 @@
     {const v=get('yw.vc.ctx');if(v!==undefined&&!(isObj(v)&&typeof v.sys==='string'&&typeof v.open==='string'))drop('yw.vc.ctx')}
     {const v=get('yw.time.v1');if(isObj(v)){let ch=false;Object.keys(v).forEach(d=>{if(!isObj(v[d])){delete v[d];ch=true}});if(ch){localStorage.setItem('yw.time.v1',JSON.stringify(v));fixed.push('yw.time.v1')}}}
     {const v=get('yw.lessons.v1');if(isObj(v)){let ch=false;Object.keys(v).forEach(id=>{if(!isObj(v[id])){delete v[id];ch=true}});if(ch){localStorage.setItem('yw.lessons.v1',JSON.stringify(v));fixed.push('yw.lessons.v1')}}}
+    {const lv=get('yw.level'),dg=get('yw.diag.v1');if(lv===undefined&&Array.isArray(dg)&&dg.length){const l=dg[dg.length-1];if(l&&typeof l.cefr==='string'){localStorage.setItem('yw.level',JSON.stringify({lvl:l.cefr==='C2'?'C1':l.cefr,date:l.d||''}));fixed.push('yw.level<-diag')}}}
     [['yw.rd.rate',0.5,1.6],['yw.iv.rate',0.5,1.6],['yw.pxp',0,1e9]].forEach(([k,a,b])=>{const v=get(k);if(v!==undefined&&!(typeof v==='number'&&isFinite(v)&&v>=a&&v<=b))drop(k)});
   }catch(e){}
   window.__ywGuardFixed=fixed;

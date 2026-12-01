@@ -646,3 +646,10 @@ nav button.on{background:transparent!important;color:#fff!important}
 .hero2.metrics b{color:var(--ink)}
 .modal{overflow-y:auto;align-items:safe center;overscroll-behavior:contain}
 .modal>.card{margin:auto 0;max-height:none}
+
+/* v60: fixes from the 20-persona run */
+@media(prefers-color-scheme:dark){.btn:not(.ghost){color:#06221e}.btn:not(.ghost):disabled{color:#06221e}.coachp .go{color:var(--marker-ink)}}
+.an-seg{flex-wrap:wrap;overflow:visible}
+.cb.typing{opacity:.75}.cb.typing .dots{display:inline-flex;gap:4px}.cb.typing .dots i{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:tdot 1s infinite}.cb.typing .dots i:nth-child(2){animation-delay:.15s}.cb.typing .dots i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.cb.typing .dots i{animation:none}}

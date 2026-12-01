@@ -13,7 +13,7 @@ function build(){
   const due=(typeof srs!=='undefined'?srs:[]).filter(c=>c.due<=Date.now()).length;
   try{if(typeof myLevel==='function'&&!myLevel())B.push({go:'today',pl:true,i:'🎯',t:'حدّد مستواك',d:'18 سؤال في 4 دقايق — كل اللي بعده بيتظبط عليه',m:4})}catch(e){}
   try{if(typeof wfDue==='function'&&wfDue().length)B.push({go:'wf',i:'🎯',t:'كمين مفاجئ',d:'سكربت قديم من غير مراجعة — زي المقابلة الحقيقية',m:4,pre:{k:'yw.wf.go',v:'ambush'}})}catch(e){}
-  if(due>=5)B.push({go:'mistakes',i:'🧠',t:'مراجعة '+Math.min(due,20)+' بطاقة',d:'قبل ما تنساهم — المراجعة في وقتها أهم من أي حاجة جديدة',m:5});
+  if(due>=5)B.push({go:'mistakes',i:'🧠',t:'مراجعة '+Math.min(due,20)+' '+(Math.min(due,20)<=10?'بطاقات':'بطاقة'),d:'قبل ما تنساهم — المراجعة في وقتها أهم من أي حاجة جديدة',m:5});
   try{const DG=window.ywDiag?ywDiag.store():[],act=Object.keys(G('yw.time.v1',{})).length;if(window.ywDiag&&ywDiag.due()&&(DG.length||act>=3))B.push({go:'diag',i:'🩺',t:'التشخيص الشامل (كل أسبوعين)',d:'بيقيس كل مهاراتك ويعيد ترتيب خطتك',m:10})}catch(e){}
   try{let li=-1,why='';if(A.focus){li=LESSONS.findIndex(L=>L.id===A.focus);const st=lessonState()[A.focus];if(li>=0&&st&&st.best>=6)li=-1;else why='أكتر نوع غلط عندك'}
     if(li<0&&typeof pathNextLesson==='function'){li=pathNextLesson();why='الدرس الجاي في مسارك'}
@@ -139,7 +139,7 @@ window.viewJobPrep=function(m){
       (p.star||[]).length?sec('⭐ قصص STAR تجهّزها',...p.star.map(s=>h('div',{class:'mist'},h('b',{class:'en',text:s.prompt}),s.hint_ar?h('div',{class:'mute',text:s.hint_ar}):''))):'',
       (p.ask_them||[]).length?sec('🙋 أسئلة تسألها إنت في الآخر',...p.ask_them.map(x=>h('div',{class:'mist en',text:x}))):'')}
   function mock(p){P('yw.vc.ctx',{id:'jobmock',title:'مقابلة: '+p.role,sys:'You are the hiring manager interviewing for this job: '+String(p.role)+' at '+(p.company||'an international company')+'. Required skills: '+(p.skills||[]).join(', ')+'. Ask these questions one at a time, in order, with a short natural follow-up when an answer is vague: '+JSON.stringify((p.questions||[]).map(q=>q.q).slice(0,8)),open:'Hi, thanks for coming in today. I\'m the hiring manager for the '+p.role+' position. To start, could you briefly introduce yourself?'});sessionStorage.setItem('yw.vc.auto','1');show('vc')}
-  function toScripts(p){try{const D=G('yw.wf.v1',{profile:null,scripts:{},prog:{}});if(!D.profile){toast('جهّز بياناتك في "عن شغلي" الأول');show('wf');return}let n=0;(p.questions||[]).filter(q=>q.model).slice(0,6).forEach((q,k)=>{const id='j'+Date.now().toString(36)+k;D.scripts[id]={t:'🎯 '+q.q.slice(0,38),kind:'intro',q:q.q,text:q.model,job:p.role};D.prog[id]={stage:0,runs:0};n++});
+  function toScripts(p){try{const D=G('yw.wf.v1',{profile:null,scripts:{},prog:{}});if(!D.profile){try{sessionStorage.setItem('yw.job.pending',JSON.stringify((p.questions||[]).filter(q=>q.model).slice(0,6).map(q=>({q:q.q,model:q.model,role:p.role}))))}catch(e){}toast('املا بياناتك مرة واحدة — وبعدها أسئلة الوظيفة هتتضاف لوحدها');show('wf');return}let n=0;(p.questions||[]).filter(q=>q.model).slice(0,6).forEach((q,k)=>{const id='j'+Date.now().toString(36)+k;D.scripts[id]={t:'🎯 '+q.q.slice(0,38),kind:'intro',q:q.q,text:q.model,job:p.role};D.prog[id]={stage:0,runs:0};n++});
     if(!n){toast('الأسئلة محتاجة إجابات نموذجية (محتاج AI)');return}LS.set('yw.wf.v1',D);toast('اتضاف '+n+' سؤال لسلّم الطلاقة ✅');show('wf')}catch(e){toast('حصلت مشكلة')}}
   menu()};
 })();

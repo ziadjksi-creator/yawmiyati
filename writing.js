@@ -20,7 +20,7 @@ function wrLocal(t,task){
   if(isMail){
     if(!/\b(dear|hi|hello)\b/.test(low)){tips.push('ابدأ بتحية: Dear … أو Hi …');sc--}
     if(!/\b(regards|thanks|thank you|sincerely)\b/.test(low)){tips.push('اختم بـ Best regards أو Thank you.');sc--}
-    if(!/\b(please|could you|would you|kindly)\b/.test(low)&&task.id!=='followup'){tips.push('استخدم صيغة مهذبة: Could you please…');sc--}
+    if(!/\b(please|could you|would you|kindly)\b/.test(low)&&!['followup','decline','complaint','escalate'].includes(task.id)){tips.push('استخدم صيغة مهذبة: Could you please…');sc--}
   }
   const miss=task.must.filter(k=>!low.includes(k));if(miss.length){tips.push('ناقصك كلمات مفتاحية: '+miss.join(', '));sc--}
   if(/\bi\s/.test(String(t))&&/(^|[.!?]\s*)i\b/.test(String(t))){tips.push('الضمير I بحرف كبير دايمًا.');sc--}

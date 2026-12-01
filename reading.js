@@ -15,7 +15,7 @@ function viewReading(m){
   const ACC=[['en-US','أمريكي'],['en-GB','بريطاني'],['en-AU','أسترالي'],['en-IN','هندي']];let acc=0;
   const sents=t=>String(t).replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["']?|[^.!?]+$/g).map(s=>s.trim()).filter(s=>s.split(' ').length>=3);
   async function ai(p){if(typeof askJSON==='function'&&typeof sample!=='undefined'&&sample){try{return await askJSON(p)}catch(e){}}return null}
-  const bankMap=()=>{const mp={};try{BANK().forEach(([e,a])=>mp[e.toLowerCase()]=a)}catch(e){}return mp};
+  const bankMap=()=>{const mp=Object.assign({},window.ywDict||{});try{BANK().forEach(([e,a])=>mp[e.toLowerCase()]=a)}catch(e){}return mp};
   const speedRow=()=>h('div',{class:'row',style:'flex-wrap:wrap;gap:6px;margin:6px 0'},h('span',{class:'mute',text:'السرعة:'}),...[0.85,1,1.15,1.3].map(r=>h('button',{class:'pill',style:'border:0;cursor:pointer;'+(r===rate?'background:var(--brand);color:#fff':''),on:{click:function(){rate=r;LS.set('yw.rd.rate',r);this.parentNode.querySelectorAll('button').forEach(b=>{b.style.background='';b.style.color=''});this.style.background='var(--brand)';this.style.color='#fff'}}},r===1?'طبيعي':r>1?'سريع '+r+'×':'أبطأ')));
   const back=()=>h('button',{class:'btn ghost',on:{click:menu}},'← رجوع');
   function menu(){const hs=H(),done=new Set(hs.map(x=>x.id));
@@ -36,7 +36,7 @@ function viewReading(m){
           r.qs?h('div',{style:'margin-top:10px'},h('b',{class:'en',text:r.qs[0][0]}),...r.qs[0][1].map((o,k)=>h('button',{class:'btn ghost en',style:'display:block;width:100%;margin:5px 0;text-align:start',on:{click:function(){const ok=k===r.qs[0][2];this.style.background=ok?'#dcfce7':'#fee2e2';toast(ok?'✅ فهمت الفكرة من السمع!':'❌ اسمعه تاني أو كمّل للقراءة');if(ok)setTimeout(()=>go(1),900)}}},o))):h('button',{class:'btn',style:'margin-top:8px',on:{click:()=>go(1)}},'كمّل ←'));return}
       if(step===1){const mp=bankMap(),box=h('div',{class:'en box',style:'line-height:2;margin:8px 0'}),info=h('div');
         r.text.split(/(\s+)/).forEach(tok=>{if(/^\s+$/.test(tok))return box.append(tok);const w=tok.replace(/[^A-Za-z'-]/g,'');const sp=h('span',{style:'cursor:pointer;border-bottom:1px dotted var(--line)',text:tok});
-          sp.onclick=async()=>{const k=w.toLowerCase();let mean=mp[k]||mp[k.replace(/(ing|ed|es|s)$/,'')];info.replaceChildren(h('div',{class:'mist'},h('b',{class:'en',text:w}),h('span',{text:' — '+(mean||'⏳')})));
+          sp.onclick=async()=>{const k=w.toLowerCase().replace(/'s$/,'');let mean=mp[k]||mp[k.replace(/(ing|ed|es|s)$/,'')]||mp[k.replace(/(ing|ed)$/,'e')]||mp[k.replace(/ies$/,'y')]||mp[k.replace(/(.)\1(ing|ed)$/,'$1')];info.replaceChildren(h('div',{class:'mist'},h('b',{class:'en',text:w}),h('span',{text:' — '+(mean||'⏳')})));
             if(!mean){const a=await ai('Translate the English word "'+w+'" as used in this sentence into short Egyptian Arabic (max 4 words). Sentence: "'+(S.find(s=>s.includes(w))||'')+'" Return ONLY JSON {"ar":""}');mean=a&&a.ar?a.ar:'(محتاج AI للترجمة)';info.replaceChildren(h('div',{class:'mist'},h('b',{class:'en',text:w}),h('span',{text:' — '+mean})))}
             if(mean&&!/محتاج/.test(mean))info.firstChild.append(h('button',{class:'btn ghost',style:'margin-inline-start:8px;padding:3px 10px;font-size:12px',on:{click:async function(){const n=await addCards([{kind:'vocab',front:w,back:mean,note_en:S.find(s=>s.includes(w))||''}]);toast(n?'اتضافت للمراجعة 🧠':'موجودة');this.disabled=true}}},'🧠 ضيفها'))};
           box.append(sp)});

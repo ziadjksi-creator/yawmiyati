@@ -39,7 +39,13 @@ const LINT=[
 [/\bwhat is your opinion in\b/i,'what do you think about','what do you think about …?'],
 [/\bi didn'?t understand you well\b/i,'Sorry, I didn\'t quite catch that.','أشيك: Sorry, I didn\'t quite catch that.'],
 [/\btake (a )?break time\b/i,'take a break','take a break'],
-[/\bmake (a )?search\b/i,'search / look for','search for / look for']];
+[/\bmake (a )?search\b/i,'search / look for','search for / look for'],
+[/\bdo the needful\b/i,'take care of it / handle it','do the needful قديمة ومش مفهومة برا الهند والخليج — قول please take care of it'],
+[/\brevert back\b/i,'get back to you','revert back غلط مرتين — قول get back to you أو reply'],
+[/\bi have (a|some) doubts?\b/i,'I have a question','doubt = شك. لو قصدك سؤال قول I have a question'],
+[/\bprepone\b/i,'bring forward / move earlier','prepone مش إنجليزي عالمي — قول bring the meeting forward'],
+[/\bupdation\b/i,'update','updation مش كلمة — update'],
+[/\bgive me the stock of\b/i,'tell me the stock level in','قول: What is the stock level in Riyadh?']];
 function ywLint(t){const s=String(t||''),out=[];LINT.forEach(([re,good,ar])=>{const m=s.match(re);if(m)out.push({bad:m[0],good,ar})});return out.slice(0,4)}
 window.ywLint=ywLint;
 LESSONS.push({id:'repair',lv:'C1',t:'لما متفهمش: الاستيضاح والإنقاذ',ic:'🛟',

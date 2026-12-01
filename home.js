@@ -66,7 +66,7 @@ window.viewHome=function(m){
   const gs=safe(()=>goalStats());
   root.append(h('div',{class:'sec-t'},h('h3',{text:'هدفك'}),h('button',{on:{click:()=>show('plan')}},gs?'التفاصيل':'حدّده')),
     gs?h('div',{class:'card',style:'padding:14px 16px'},h('div',{class:'row',style:'justify-content:space-between;font-size:14px'},h('b',{text:gs.T.n+' في '+gs.g.days+' يوم'}),h('span',{class:'mute',text:'يوم '+gs.day+' • باقي '+gs.left})),h('div',{class:'bar'},h('i',{style:'width:'+gs.pct+'%'})),h('div',{style:'font-size:13px;color:'+(gs.status==='behind'?'var(--accent)':'var(--mute)'),text:gs.status==='behind'?'متأخر '+Math.abs(gs.gap)+'% عن الخطة — جلسة المدرب بتعوّض':gs.status==='ahead'?'سابق الخطة بـ '+gs.gap+'%':'ماشي على الخطة ✓'}))
-      :h('button',{class:'card',style:'display:block;width:100%;text-align:start;cursor:pointer;padding:14px 16px',on:{click:()=>show('plan')}},h('b',{text:'حدّد مستوى ومدة'}),h('div',{class:'mute',style:'font-size:13px',text:'مثلًا B2 في 180 يوم — والتطبيق يحسب حصتك كل يوم'})));
+      :h('button',{class:'card',style:'display:block;width:100%;text-align:start;cursor:pointer;padding:14px 16px',on:{click:()=>show('plan')}},h('b',{text:'حدّد مستوى ومدة'}),h('div',{class:'mute',style:'font-size:13px',text:'مثلًا: مستوى شغل كويس في 6 شهور — والتطبيق يحسب حصتك كل يوم'})));
   /* اختصارات */
   const Q=[['wf','🎙️','عن نفسي وشغلي'],['vc','📞','مكالمة صوتية'],['job','🎯','تحضير وظيفة'],['dr','🗨️','دردشة']];
   root.append(h('div',{class:'sec-t'},h('h3',{text:'اختصارات'})),h('div',{class:'qgrid'},...Q.map(([g,i,t])=>h('button',{on:{click:()=>show(g)}},h('span',{class:'gi',text:i}),h('b',{text:t})))));
