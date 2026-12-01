@@ -122,7 +122,6 @@ window.viewAnalytics=function(m){
   const Sx=window.ywPath?ywPath.skillScores():{},now=Date.now(),cur=SKO.map(k=>Sx[k]&&Sx[k].v!=null?Sx[k].v:periodAvg(k,now-14*864e5,now+1)),prev=SKO.map(s=>periodAvg(s,now-28*864e5,now-14*864e5));
   const M=minutesByDay();let wk=0,lw=0;for(let i=0;i<7;i++){wk+=M[dstr(now-i*864e5)]||0;lw+=M[dstr(now-(i+7)*864e5)]||0}
   const ret=retention(14),words=(typeof srs!=='undefined'?srs:[]).filter(c=>c.kind==='vocab'&&(c.reps||0)>=1).length,cefr=estCEFR(Sx),ins=insights(true);
-  const tile=(v,l,s)=>h('div',{class:'stat vz-kpi',style:'text-align:center'},h('b',{style:'font-size:22px',text:v}),h('span',{class:'mute',style:'font-size:12px',text:l}),s?h('span',{style:'font-size:11px;color:var(--mute)',text:s}):'');
   const card=(t,sub,...k)=>h('div',{class:'card vz-card'},h('h3',{style:'margin:0 0 2px',text:t}),sub?h('p',{class:'why',text:sub}):'',...k);
   const act=(txt,lbl,go,pre)=>h('div',{class:'act'},h('span',{text:txt}),h('button',{on:{click:()=>{try{pre&&pre()}catch(e){}show(go)}}},lbl));
   const mt=(v,l)=>h('button',{tabindex:'-1',style:'cursor:default'},h('b',{text:v}),h('span',{text:l}));

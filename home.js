@@ -46,7 +46,7 @@ window.viewHome=function(m){
   const root=h('div');m.append(root);
   const hr=new Date().getHours(),greet=hr<5?'لسه صاحي؟':hr<12?'صباح الخير':hr<17?'نهارك سعيد':'مساء الخير';
   let dateTxt='';try{dateTxt=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}catch(e){}
-  const A=window.ywAnalytics,streak=A?A.activeStreak():0;
+  const A=window.ywAnalytics;
   root.append(h('div',{class:'hm-top'},h('div',{},h('h2',{text:greet}),h('div',{class:'d',text:dateTxt}))));
   /* لوحة المدرب */
   if(window.ywCoach){const st=G('yw.coach.v1',null),cur=st&&st.date===today?st:null,S=cur&&!cur.finished?cur:ywCoach.build();
@@ -76,4 +76,14 @@ window.viewHome=function(m){
   dt.addEventListener('toggle',()=>{if(!dt.open||loaded)return;loaded=true;const box=h('div',{style:'margin-top:10px'});dt.append(box);try{viewToday(box)}catch(e){}const clean=()=>box.querySelectorAll('.hero2,.cta,.cta.done').forEach(e=>{if(e.closest('details')===dt)e.remove()});setTimeout(clean,300);setTimeout(clean,1200)});
   root.append(dt)};
 })();
+
+
+/* ردود الذكاء الاصطناعي ساعات بترجع حقل نص بدل قايمة أو العكس — نوحّدها قبل ما أي شاشة تستخدمها */
+(function(){const _a=window.askJSON;if(typeof _a!=='function')return;const ARR=['fixes','grammar','questions','vocab','star','ask_them','gaps_ar','skills','words','sents','qs','mistakes','items','tips','examples'];const STR=['reply','reply_ar','better','good','q','text','title','summary_ar','role','company','note_ar','corrected','model'];
+  const norm=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return o;ARR.forEach(k=>{if(k in o){const v=o[k];o[k]=Array.isArray(v)?v.filter(x=>x!=null):(v==null||v===''?[]:[v])}});STR.forEach(k=>{if(k in o&&o[k]!=null&&typeof o[k]==='object'&&!Array.isArray(o[k])&&k!=='fix')o[k]=JSON.stringify(o[k]);else if(k in o&&o[k]!=null&&typeof o[k]!=='string'&&typeof o[k]!=='object')o[k]=String(o[k])});if(o.fix&&typeof o.fix!=='object')o.fix={corrected:String(o.fix)};if(Array.isArray(o.questions))o.questions=o.questions.map(q=>typeof q==='string'?{q}:q).filter(q=>q&&q.q);if(Array.isArray(o.vocab))o.vocab=o.vocab.filter(v=>v&&typeof v==='object');if(Array.isArray(o.grammar))o.grammar=o.grammar.filter(g=>g&&typeof g==='object');if(Array.isArray(o.fixes))o.fixes=o.fixes.map(String);return o};
+  window.askJSON=async function(){const r=await _a.apply(this,arguments);try{return norm(r)}catch(e){return r}}})();
+/* تنظيف عند التنقل: وقف المايك والصوت عشان شاشة متكملش تسمع وإنت في شاشة تانية */
+(function(){const _s=window.show;if(typeof _s!=='function')return;window.show=function(){try{if(typeof dict!=='undefined'&&dict)dict.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{const T=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;if(T&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())T.stop().catch(()=>{})}catch(e){}return _s.apply(this,arguments)}})();
+/* لو التطبيق فضل مفتوح لبعد نص الليل، "النهارده" لازم يتحدث */
+document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&typeof dstr==='function'&&dstr()!==today)location.reload()}catch(e){}});
 try{setTimeout(()=>{const t=(location.hash||'#today').slice(1)||'today';if(document.getElementById('main'))show(t)},0)}catch(e){}

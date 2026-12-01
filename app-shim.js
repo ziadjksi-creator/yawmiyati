@@ -331,7 +331,7 @@
           } catch (e) { rej(e); }
         });
       },
-      stop: function () { return new Promise(function (res) { try { if (rec && on) { var f = rec.onend; rec.onend = function () { f && f(); res(); }; rec.stop(); } else res(); } catch (e) { res(); } }); }
+      stop: function () { return new Promise(function (res) { try { if (rec && on) { var f = rec.onend; rec.onend = function () { f && f(); res(); }; setTimeout(res, 1500); rec.stop(); } else res(); } catch (e) { res(); } }); }
     };
   }
 

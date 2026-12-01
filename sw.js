@@ -1,7 +1,7 @@
 /* Service worker: network-first for the app's own files, so every online open gets the newest version;
    the cached copy is only a fallback when offline. */
 const CACHE = 'yw-shell-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'cat.js', 'icons.js', 'ux.js', 'app-shim.js', 'lessons.js', 'lessons2.js', 'lessons3.js', 'lint.js', 'goal.js', 'words2.js', 'words3.js', 'interview.js', 'writing.js', 'talk.js', 'chitchat.js', 'path.js', 'workfluency.js', 'reading.js', 'analytics.js', 'coach.js', 'home.js', 'pron.js', 'diag.js', 'lib/chart.umd.js', 'lib/confetti.js', 'manifest.webmanifest', 'icon-192.png'];
+const SHELL = ['./', 'index.html', 'style.css', 'cat.js', 'icons.js', 'guard.js', 'ux.js', 'app-shim.js', 'lessons.js', 'lessons2.js', 'lessons3.js', 'lint.js', 'goal.js', 'words2.js', 'words3.js', 'interview.js', 'writing.js', 'talk.js', 'chitchat.js', 'path.js', 'workfluency.js', 'reading.js', 'analytics.js', 'coach.js', 'home.js', 'pron.js', 'diag.js', 'lib/chart.umd.js', 'lib/confetti.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

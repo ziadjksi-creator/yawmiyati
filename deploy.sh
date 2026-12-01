@@ -11,5 +11,5 @@ s=re.sub(r'<meta name="build" content="\d+">','<meta name="build" content="%d">'
 s=re.sub(r'(id="verChip"[^>]*>)v\d+',lambda m:m.group(1)+'v%d'%n,s,1)
 open('index.html','w',encoding='utf-8').write(s)
 PY
-git add -A && git commit -qm "v$N: $1" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+git add -A && git commit -qm "v$N: $1" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01WHYV8trEk7yV17DBtKirmD" && git push -q && echo "deployed v$N"
