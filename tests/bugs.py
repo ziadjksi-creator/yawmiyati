@@ -12,9 +12,25 @@ SEED_EV = """()=>{const f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart
   const E=[];for(let i=1;i<=4;i++){const x=new Date(Date.now()-i*864e5);E.push({t:x.getTime(),d:f(x),type:'lesson',skill:'grammar',score:80})}
   localStorage.setItem('yw.ev.v1',JSON.stringify(E))}"""
 
+def open_lesson(p, i=0):
+    p.pg.evaluate("i=>sessionStorage.setItem('yw.openLesson',String(i))", i); p.show('lessons', 400)
+    p.click_text('قولها بصوتك', 400); p.click_text('تخطّي للتمارين', 400)
+
+def solve_right(p):
+    pg = p.pg
+    for _ in range(8):
+        h3 = pg.evaluate("(()=>{const x=document.querySelector('#main h3');return x?x.textContent:''})()")
+        q = pg.evaluate("t=>{for(const L of LESSONS)for(const q of L.q){if(q[1]===t||'اكتب بالإنجليزي: '+q[1]===t||'رتّب الجملة: '+q[1]===t)return q}return null}", h3)
+        if not q: break
+        if q[0] == 'm': pg.locator('#main button.btn.ghost.en', has_text=re.compile('^' + re.escape(q[2][q[3]]) + '$')).first.click()
+        elif q[0] in 'ft': pg.locator('#main input').fill(q[2][0]); pg.locator('#main button.btn', has_text='تأكيد').click()
+        else:
+            for w in q[2].split(' '): pg.locator('#main div.row button:not([disabled])', has_text=re.compile('^' + re.escape(w) + '$')).first.click()
+            pg.locator('#main button.btn', has_text='تأكيد').click()
+        pg.wait_for_timeout(120); pg.locator('#main button.btn', has_text=re.compile('التالي|النتيجة')).first.click(); pg.wait_for_timeout(150)
+
 def solve_lesson(p, wrong=True):
     pg = p.pg
-    p.click_text('ابدأ التمارين', 400)
     for _ in range(16):
         txt = pg.inner_text('#main')
         if pg.locator('#main input:enabled').count():
@@ -62,7 +78,7 @@ with P('bugs', {'viewport': {'width': 390, 'height': 844}}) as p:
     ok(not pg.evaluate("(()=>{const b=document.getElementById('coachBar');return !!(b&&b.offsetParent!==null&&document.querySelector('.modal'))})()"), 'coach bar hidden under dialog')
     pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove())")
     # 5) lesson result: a wrong translate/order answer shows the Arabic prompt, not the answer twice
-    p.show('lessons', 400); pg.locator('#main button.grow').first.click(); pg.wait_for_timeout(400)
+    open_lesson(p, 0)
     solve_lesson(p, wrong=True)
     res = pg.inner_text('#main')
     ok('ترجم: ' in res and 'i am at work,i am in work' not in res, 'lesson mistakes show the question', res[:300])
@@ -84,8 +100,7 @@ with P('bugs', {'viewport': {'width': 390, 'height': 844}}) as p:
 with P('bugsd', {'viewport': {'width': 390, 'height': 844}, 'color_scheme': 'dark'}) as p:
     p.go(); pg = p.pg
     # 6) answered options stay readable in dark mode
-    p.show('lessons', 400); pg.locator('#main button.grow').first.click(); pg.wait_for_timeout(400)
-    p.click_text('ابدأ التمارين', 400)
+    open_lesson(p, 0)
     pg.locator('#main button.btn.ghost.en:enabled').nth(1).click(); pg.wait_for_timeout(200)
     k = pg.evaluate("""(()=>{const lum=c=>{const m=c.match(/[\\d.]+/g).map(Number);const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(m[0])+.7152*f(m[1])+.0722*f(m[2])};
       const b=document.querySelector('#main button.bad,#main button.good');if(!b)return 0;const s=getComputedStyle(b);if(!/^rgb\((19[0-9]|2\d\d), ?[0-6]\d|^rgb\(30, 142/.test(s.backgroundColor))return -1;const a=lum(s.color),c=lum(s.backgroundColor);return (Math.max(a,c)+.05)/(Math.min(a,c)+.05)})()""")
@@ -93,28 +108,66 @@ with P('bugsd', {'viewport': {'width': 390, 'height': 844}, 'color_scheme': 'dar
     errs = [e[1] for e in p.errs]
     ok(not errs, 'no JS errors (dark)', errs[:3])
 
-# 10) guided track: explain first, start by level, one step at a time
+# 10) goal + one path + daily plan
 with P('track', {'viewport': {'width': 390, 'height': 844}}, seen=False) as p:
     pg = p.pg
-    pg.goto(URL); pg.evaluate("localStorage.removeItem('yw.track.v1')"); pg.reload(); pg.wait_for_timeout(1500)
-    ok(pg.evaluate("!!document.querySelector('.trk-intro')"), 'first open explains the track')
+    pg.goto(URL); pg.evaluate("localStorage.removeItem('yw.track.v1');localStorage.setItem('yw.seen','9999')"); pg.reload(); pg.wait_for_timeout(1500)
+    ok(pg.evaluate("!!document.querySelector('.trk-intro')"), 'first open explains the method')
+    pg.locator('.modal button', has_text='التالي').click(); pg.wait_for_timeout(200)
+    ok(pg.locator('.modal .trk-opt').count() == 4, 'asks for a real goal (4 options)')
+    pg.locator('.modal .trk-opt').first.click(); pg.locator('.modal button', has_text='التالي').click(); pg.wait_for_timeout(200)
+    ok('لحد إمتى' in pg.inner_text('.modal'), 'asks for a deadline')
+    pg.locator('.modal button', has_text='شهرين').click(); pg.locator('.modal button', has_text='التالي').click(); pg.wait_for_timeout(200)
+    pg.locator('.modal button', has_text='ابدأ الاختبار').click(); pg.wait_for_timeout(500)
+    ok('قواعد' in pg.inner_text('.modal'), 'placement opens after the goal')
     ok(pg.evaluate("document.querySelectorAll('nav button').length") == 3, 'three tabs only')
-    pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove());LS.set('yw.level',{lvl:'B1',date:today});show('today')"); pg.wait_for_timeout(600)
-    w = pg.evaluate("(()=>{const w=ywTrack.where();return [w.ui,w.step]})()")
-    ok(w == [7, 'les:email'], 'B1 starts at the first B1 unit', w)
-    lk = pg.evaluate("[...document.querySelectorAll('.coachp li')].map(l=>l.className)")
-    ok(lk[:2] == ['cur', 'lk'], 'later steps are locked', lk)
+    over = pg.evaluate("""(()=>{const n=s=>String(s).toLowerCase().replace(/[^a-z ]/g,'').trim();const L=new Set();LESSONS.forEach(x=>{x.q.forEach(q=>L.add(n(q[1])));x.ex.forEach(e=>L.add(n(e[0])))});
+      return [...document.querySelectorAll('.modal h3')].map(h=>h.textContent).concat(['My manager ___ from Jordan.']).filter(t=>L.has(n(t)))})()""")
+    ok(not over, 'placement never repeats lesson questions', over)
+    for lv, want in (('A1', 'les:tobe'), ('A2', 'les:past'), ('B1', 'les:email'), ('B2', 'les:pastperf'), ('C1', 'les:repair')):
+        got = pg.evaluate("l=>{const t=JSON.parse(localStorage.getItem('yw.track.v1'));delete t.start;localStorage.setItem('yw.track.v1',JSON.stringify(t));LS.set('yw.level',{lvl:l,date:today});return ywTrack.where().pstep}", lv)
+        ok(got == want, 'level %s starts at its own unit' % lv, got)
+    pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove());const t=JSON.parse(localStorage.getItem('yw.track.v1'));delete t.start;localStorage.setItem('yw.track.v1',JSON.stringify(t));LS.set('yw.level',{lvl:'B1',date:today});show('today')"); pg.wait_for_timeout(700)
+    ok('الأسبوع 1 من 8' in pg.inner_text('.goalc'), 'home shows the goal and week X of Y', pg.inner_text('.goalc')[:80])
+    ok(pg.evaluate("ywTrack.where().step") == 'jour', 'daily journal comes first')
     pg.click('.coachp .go'); pg.wait_for_timeout(700)
-    ok(pg.evaluate('location.hash') == '#lessons' and pg.query_selector('#trkBar') is not None, 'continue opens the step with the track bar')
-    ok('مساري' in pg.inner_text('.pghead .back'), 'step header goes back to the track')
-    pg.evaluate("const s=JSON.parse(localStorage.getItem('yw.lessons.v1')||'{}');s.email={best:6,runs:1,last:today};LS.set('yw.lessons.v1',s)"); pg.wait_for_timeout(1800)
+    ok(pg.evaluate('location.hash') == '#write' and pg.query_selector('#trkBar') is not None, 'continue opens the journal with the track bar')
+    pg.evaluate("entries.unshift({id:'t',date:today,kind:'journal',text:'x'})"); pg.wait_for_timeout(1800)
     ok('خلصت' in pg.inner_text('#trkBar'), 'step completion is detected')
-    pg.get_by_role('button', name='الخطوة الجاية').click(); pg.wait_for_timeout(700)
-    ok(pg.evaluate("JSON.parse(sessionStorage.getItem('yw.trk.step')).k") == 'les:gerund', 'next step opens in order')
-    pg.evaluate("LS.set('yw.wr.v1',[{d:today,id:'delay',s:4}]);const s=JSON.parse(localStorage.getItem('yw.lessons.v1'));s.gerund={best:5,runs:1,last:today};LS.set('yw.lessons.v1',s)"); pg.wait_for_timeout(1800)
-    pg.get_by_role('button', name='الخطوة الجاية').click(); pg.wait_for_timeout(1000)
-    ok(pg.evaluate('location.hash') == '#rd' and 'مكالمة شكوى عميل' in pg.inner_text('#main'), 'deep link opens the exact reading passage')
+    pg.get_by_role('button', name='الجاية').click(); pg.wait_for_timeout(800)
+    ok(pg.evaluate("JSON.parse(sessionStorage.getItem('yw.trk.step')).k") == 'les:email' and 'مساري' in pg.inner_text('.pghead .back'), 'then the next path step, header back to the path')
+    p.show('today', 500)
+    lk = pg.evaluate("[...document.querySelectorAll('.trk-s')].map(l=>l.className.replace('trk-s ',''))")
+    ok(lk[:2] == ['cur', 'lk'], 'later steps are locked', lk)
+    p.show('free', 400)
+    ok(pg.evaluate("document.querySelectorAll('#main .grow').length") == 5, 'free practice = 5 tools')
+    p.show('me', 600)
+    ok(pg.query_selector('#main .an-seg') is None and 'أيام متتالية' in pg.inner_text('#main'), 'progress is one screen without tabs')
+    pg.wait_for_timeout(5600)
+    ok(pg.evaluate("document.getElementById('cat-layer').classList.contains('calm-off')"), 'cat stays hidden unless celebrating')
+    p.show('lessons', 300); pg.evaluate("showWhatsNew()"); pg.wait_for_timeout(500)
+    ok(pg.query_selector('.modal') is None and pg.evaluate("ywBusy()"), "what's new / reload never interrupt a lesson")
     errs = [e[1] for e in p.errs]
     ok(not errs, 'no JS errors (track)', errs[:3])
+
+# 11) learning loop: why on mistakes, mastery schedules echoes after 1/3/7 days
+with P('loop', {'viewport': {'width': 390, 'height': 844}}) as p:
+    p.go(); pg = p.pg; p.ai('ok')
+    open_lesson(p, 0)
+    btns = pg.locator('#main button.btn.ghost.en')
+    right = pg.evaluate("(()=>{const t=document.querySelector('#main h3').textContent;const q=LESSONS[0].q.find(x=>x[1]===t);return q?q[2][q[3]]:''})()")
+    for i in range(btns.count()):
+        if btns.nth(i).inner_text().strip() != right: btns.nth(i).click(); break
+    pg.wait_for_timeout(300)
+    ok('لأن' in pg.inner_text('#main'), 'wrong answer explains why', pg.inner_text('#main')[-120:])
+    open_lesson(p, 0); solve_right(p); pg.wait_for_timeout(400)
+    e = pg.evaluate("ywEcho.all().tobe")
+    ok(e and e['n'] == 0 and e['due'] > pg.evaluate('today'), 'mastery schedules the first echo for tomorrow', e)
+    pg.evaluate("LS.set('yw.level',{lvl:'A1',date:today});const e=ywEcho.all();e.tobe.due=today;localStorage.setItem('yw.echo.v1',JSON.stringify(e));entries.unshift({id:'t',date:today,kind:'journal',text:'x'})")
+    ok(pg.evaluate("ywTrack.where().step") == 'echo:tobe', 'due echo shows up in today\'s plan')
+    r = pg.evaluate("(()=>{const a=ywEcho.result('tobe',true),b=ywEcho.result('tobe',true),c=ywEcho.result('tobe',true);return [a.n,b.n,c.n,c.due]})()")
+    ok(r[:3] == [1, 2, 3] and r[3] is None, 'echoes run 1 → 3 → 7 days then stop', r)
+    errs = [e[1] for e in p.errs]
+    ok(not errs, 'no JS errors (loop)', errs[:3])
 
 print('BUGS', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')

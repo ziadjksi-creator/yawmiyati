@@ -342,7 +342,9 @@
   var myVer = null;
   function ywBusy() {
     try {
-      if (document.querySelector(".vc-st,.modal,#coachBar")) return true;
+      if (document.querySelector(".vc-st,.modal,#coachBar,#trkBar")) return true;
+      /* التحديث بيتطبق في الرئيسية بس — عمره ما يقطع درس أو تمرين */
+      if (((location.hash || "#today").slice(1) || "today") !== "today") return true;
       var main = document.getElementById("main"); if (main && /⏳|بقيّم|بيحلّل|بحلّل|بيسمعك|بيتكلم/.test(main.innerText.slice(0, 4000))) return true;
       return Array.prototype.some.call(document.querySelectorAll("textarea,input[type=text],input:not([type])"), function (x) { return x.value && x.value.trim(); });
     } catch (e) { return false; }

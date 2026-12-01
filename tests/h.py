@@ -42,7 +42,7 @@ AUDIT = r"""()=>{const out=[],vw=innerWidth;const vis=e=>{const r=e.getBoundingC
   let c=0;document.querySelectorAll('#main *').forEach(e=>{if(!vis(e)||e.children.length||!e.textContent.trim())return;if(e.scrollWidth>e.clientWidth+4&&getComputedStyle(e).overflow==='hidden'&&c++<3)out.push('clipped: '+e.textContent.trim().slice(0,24))});
   return out}"""
 
-TRK='if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":1,"intro":"t"}\');'
+TRK='if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":2,"intro":"t","goalAsked":"t"}\');'
 class P:
     def __init__(self, name, ctx_opts=None, fresh=False, init='', seen=True):
         self.name=name; self.ctx_opts=ctx_opts or {'viewport':{'width':390,'height':844}}; self.fresh=fresh; self.init=init; self.seen=seen

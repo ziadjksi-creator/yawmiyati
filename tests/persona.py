@@ -8,7 +8,7 @@ def step(n,f):
 with sync_playwright() as p:
     br=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     c=br.new_context(viewport={'width':360,'height':740},has_touch=True)
-    c.add_init_script(f"localStorage.setItem('yw.seen','{bn}')");c.add_init_script('if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":1,"intro":"t"}\');')
+    c.add_init_script(f"localStorage.setItem('yw.seen','{bn}')");c.add_init_script('if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":2,"intro":"t","goalAsked":"t"}\');')
     pg=c.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route('https://text.pollinations.ai/**',lambda r:r.fulfill(status=500,body='x'))
     pg.goto('http://localhost:8123/index.html');pg.wait_for_timeout(2500)
@@ -18,6 +18,12 @@ with sync_playwright() as p:
         for k in range(18):
             if pg.locator('button.btn.ghost.en').count()==0:break
             pg.locator('button.btn.ghost.en').first.click();pg.wait_for_timeout(60)
+        for k in range(3):
+            if pg.locator('.modal .lopt').count()==0:break
+            pg.locator('.modal .lopt').first.click();pg.wait_for_timeout(80)
+        for k in range(2):
+            b=pg.locator('.modal button',has_text='تخطّي')
+            if b.count():b.first.click();pg.wait_for_timeout(150)
         pg.wait_for_timeout(300);pg.screenshot(path='/tmp/ps_place.png')
         pg.get_by_role('button',name='تمام').click(timeout=3000)
     step('placement',placement)
@@ -27,9 +33,9 @@ with sync_playwright() as p:
         pg.get_by_role('button',name='ابدأ الخطة').click();pg.wait_for_timeout(500)
     step('goal',goal)
     def lesson():
-        pg.evaluate("show('lessons')");pg.wait_for_timeout(400)
-        pg.evaluate("(document.querySelector('#main button.grow')||document.querySelectorAll('button.card')[0]).click()");pg.wait_for_timeout(300)
-        pg.get_by_role('button',name='ابدأ التمارين').click()
+        pg.evaluate("sessionStorage.setItem('yw.openLesson','0');show('lessons')");pg.wait_for_timeout(400)
+        pg.get_by_role('button',name='قولها بصوتك').click();pg.wait_for_timeout(200)
+        pg.get_by_role('button',name='تخطّي للتمارين').click();pg.wait_for_timeout(200)
         Q=pg.evaluate("LESSONS[0].q")
         for q in Q:
             t=q[0]

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="66">
+<meta name="build" content="67">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>يومياتي — تعلّم الإنجليزي</title>
+<title>يومياتي — إنجليزي الشغل</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=66">
+<link rel="stylesheet" href="style.css?v=67">
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v66</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v67</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -31,30 +31,31 @@
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
-<script src="guard.js?v=66"></script>
-<script src="icons.js?v=66"></script>
+<script src="guard.js?v=67"></script>
+<script src="icons.js?v=67"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
-<script src="cat.js?v=66"></script>
-<script src="app-shim.js?v=66"></script>
-<script src="lessons.js?v=66"></script>
-<script src="lessons2.js?v=66"></script>
-<script src="lessons3.js?v=66"></script>
-<script src="lint.js?v=66"></script>
-<script src="words2.js?v=66"></script>
-<script src="dict.js?v=66"></script>
-<script src="words3.js?v=66"></script>
-<script src="goal.js?v=66"></script>
-<script src="interview.js?v=66"></script>
-<script src="writing.js?v=66"></script>
-<script src="talk.js?v=66"></script>
-<script src="chitchat.js?v=66"></script>
-<script src="workfluency.js?v=66"></script>
-<script src="reading.js?v=66"></script>
-<script src="path.js?v=66"></script>
-<script src="coach.js?v=66"></script>
-<script src="pron.js?v=66"></script>
-<script src="diag.js?v=66"></script>
+<script src="cat.js?v=67"></script>
+<script src="app-shim.js?v=67"></script>
+<script src="lessons.js?v=67"></script>
+<script src="lessons2.js?v=67"></script>
+<script src="lessons3.js?v=67"></script>
+<script src="lint.js?v=67"></script>
+<script src="why.js?v=67"></script>
+<script src="words2.js?v=67"></script>
+<script src="dict.js?v=67"></script>
+<script src="words3.js?v=67"></script>
+<script src="goal.js?v=67"></script>
+<script src="interview.js?v=67"></script>
+<script src="writing.js?v=67"></script>
+<script src="talk.js?v=67"></script>
+<script src="chitchat.js?v=67"></script>
+<script src="workfluency.js?v=67"></script>
+<script src="reading.js?v=67"></script>
+<script src="path.js?v=67"></script>
+<script src="coach.js?v=67"></script>
+<script src="pron.js?v=67"></script>
+<script src="diag.js?v=67"></script>
 
 <script>
 "use strict";
@@ -190,7 +191,7 @@ const l1b=m=>{const r=m&&m.l1?ARB.find(x=>x.id===m.l1):null;return r?h('span',{c
 const SUBS={learn:[['plan','🎯 خطتي',m=>viewPlan(m)],['diag','🩺 تشخيص',m=>viewDiag(m)],['lessons','📘 الدروس',m=>viewLessons(m)],['rd','📰 قراءة وسمع',m=>viewReading(m)],['work','🎯 مسار الشغل',m=>viewPractice(m)],['words','📖 كلمات',m=>viewWords(m)],['challenge','🏆 تحدي 90',m=>viewChallenge(m)],['mistakes','🧠 مراجعة',m=>viewReview(m)],['games','🎮 ألعاب',m=>viewGames(m)],['test','⏱️ اختبار',m=>viewTest(m)]],
   talk:[['wf','🎙️ عن شغلي',m=>viewWorkTalk(m)],['vc','📞 مكالمة صوتية',m=>viewVoiceCall(m)],['dr','🗨️ دردشة',m=>viewDarsha(m)],['job','🎯 تحضير وظيفة',m=>viewJobPrep(m)],['iv','💼 مقابلات',m=>viewInterview(m)],['call','📞 تدريب حر',m=>viewCall(m)],['wr','✍️ كتابة شغل',m=>viewWriting(m)],['speak','🗣️ نطق',m=>{viewPron(m);viewSpeak(m)}],['chat','💬 محادثة',m=>viewChat(m)]]};
 const ROUTE={iv:['talk','iv'],wr:['talk','wr'],dr:['talk','dr'],wf:['talk','wf'],vc:['talk','vc'],job:['talk','job'],call:['talk','call'],plan:['learn','plan'],diag:['learn','diag'],lessons:['learn','lessons'],rd:['learn','rd'],games:['learn','games'],work:['learn','work'],words:['learn','words'],challenge:['learn','challenge'],mistakes:['learn','mistakes'],test:['learn','test'],learn:['learn',null],speak:['talk','speak'],chat:['talk','chat'],talk:['talk',null]};
-SUBS.free=[...SUBS.learn,...SUBS.talk.filter(x=>!SUBS.learn.some(y=>y[0]===x[0])),['write','📓 يومياتي',m=>viewWrite(m)]];ROUTE.free=['free',null];
+SUBS.free=['vc','dr','job','mistakes','speak'].map(id=>[...SUBS.learn,...SUBS.talk].find(x=>x[0]===id)).filter(Boolean);ROUTE.free=['free',null];
 function viewGroup(m,g,sub){
   const subs=SUBS[g];let cur=sub||sessionStorage.getItem('sub.'+g)||subs[0][0];if(!subs.some(x=>x[0]===cur))cur=subs[0][0];
   const bar=h('div',{class:'seg'}),body=h('div');m.append(bar,body);
@@ -1544,7 +1545,7 @@ window.__ywRefresh=async()=>{try{await reload();const typing=[...document.queryS
 
 /* ---------- version + what's new ---------- */
 const BUILD=Number(document.querySelector('meta[name=build]').content)||0;
-async function showWhatsNew(){if(document.querySelector('.modal')){setTimeout(showWhatsNew,8000);return}
+async function showWhatsNew(){if(document.querySelector('.modal')||((location.hash||'#today').slice(1)||'today')!=='today'||sessionStorage.getItem('yw.trk.step')){setTimeout(showWhatsNew,8000);return}
   let v={};try{v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){}
   const latest=Number(v.n)||BUILD,seen=LS.get('yw.seen',0);LS.set('yw.seen',BUILD);
   const ov=h('div',{class:'modal'},h('div',{class:'card',style:'max-height:85vh;overflow:auto'},h('h2',{text:'🆕 الإصدار '+BUILD}),
@@ -1588,17 +1589,17 @@ const Notif=(()=>{
       opts.push({t:'🧠 صحّح الغلطة دي',b:'"'+m.wrong+'" — إيه الصح؟ افتح وجاوب',route:'mistakes'});
       opts.push({t:'💡 فاكر الغلطة دي؟',b:'قلت "'+m.wrong+'" والصح "'+m.correct+'". كررها بصوت عالي مرة!',route:'mistakes'})}
     if(due.length){const c=rnd(due);opts.push({t:'❓ يعني إيه '+clean(c.front)+'؟',b:'فكّر 5 ثواني… وافتح اتأكد من إجابتك',route:'mistakes'})}
-    opts.push({t:'💼 كلمة شغل: '+clean(w[0]),b:w[1]+' — مثال: '+w[2],route:'work'});
-    opts.push({t:'⚡ اختبار مفاجئ!',b:'3 دقايق: 10 أسئلة من مجال شغلك. شوف هتجيب كام؟',route:'work'});
+    opts.push({t:'💼 كلمة شغل: '+clean(w[0]),b:w[1]+' — مثال: '+w[2],route:'today'});
+    opts.push({t:'⚡ اختبار مفاجئ!',b:'3 دقايق: 10 أسئلة من مجال شغلك. شوف هتجيب كام؟',route:'today'});
     opts.push({t:'🎤 تحدي نطق',b:'قول جملة واحدة بصوتك دلوقتي واخد تقييم',route:'speak'});
     opts.push({t:'📓 يوميتك النهارده',b:'اكتب 3 جمل بس وأنا أصحّحلك 🐱',route:'write'});
-    try{const s=goalStats();if(s)opts.push({t:s.status==='behind'?'⚠️ متأخر عن خطتك':'🎯 باقي '+s.left+' يوم على هدفك',b:'حصة النهارده: '+s.perDay+' كلمة جديدة + درس. '+(s.status==='behind'?'لحّق نفسك قبل ما الفجوة تكبر!':'كمّل بنفس الحماس!'),route:'plan'})}catch(e){}
-    opts.push({t:'💼 تمرين مقابلة',b:'سؤال حقيقي من مقابلات الشركات الدولية. جاوب بصوتك في دقيقة!',route:'iv'});
-    opts.push({t:'📘 درس جديد مستنيك',b:'درس قصير بالعربي + 6 تمارين. 5 دقايق وتتقن قاعدة جديدة!',route:'lessons'});
-    opts.push({t:'🎮 لعبة حروف سريعة',b:'رتّب الحروف أو خمّن الكلمة. دقيقة واحدة وتاخد XP!',route:'games'});
-    opts.push({t:'🟩 ووردل الشغل',b:'كلمة من 5 حروف من مجالك. تقدر تحلّها في 6 محاولات؟',route:'games'});
+    try{const s=goalStats();if(s)opts.push({t:s.status==='behind'?'⚠️ متأخر عن خطتك':'🎯 باقي '+s.left+' يوم على هدفك',b:'حصة النهارده: '+s.perDay+' كلمة جديدة + درس. '+(s.status==='behind'?'لحّق نفسك قبل ما الفجوة تكبر!':'كمّل بنفس الحماس!'),route:'today'})}catch(e){}
+    opts.push({t:'💼 تمرين مقابلة',b:'سؤال حقيقي من مقابلات الشركات الدولية. جاوب بصوتك في دقيقة!',route:'job'});
+    opts.push({t:'📘 درس جديد مستنيك',b:'درس قصير بالعربي + 6 تمارين. 5 دقايق وتتقن قاعدة جديدة!',route:'today'});
+    opts.push({t:'🎮 لعبة حروف سريعة',b:'رتّب الحروف أو خمّن الكلمة. دقيقة واحدة وتاخد XP!',route:'mistakes'});
+    opts.push({t:'🟩 ووردل الشغل',b:'كلمة من 5 حروف من مجالك. تقدر تحلّها في 6 محاولات؟',route:'mistakes'});
     try{const lp=learnerProfile();if(lp.pairs.length){const r=lp.pairs[0];opts.push({t:'🧠 عقلك التاني فاكر',b:'غلطتك الأكتر: "'+r.wrong+'" والصح "'+r.correct+'". جرّب تكتبها صح دلوقتي!',route:'today'});opts.push({t:'🎯 درّب ضعفك',b:'جهزتلك 5 أسئلة على أكتر حاجة بتغلط فيها',route:'today'})}}catch(e){}
-    opts.push({t:'🔥 حافظ على الستريك',b:'دقيقتين تدريب قبل نص الليل وما تقطعش السلسلة',route:'work'});
+    opts.push({t:'🔥 حافظ على الستريك',b:'دقيقتين تدريب قبل نص الليل وما تقطعش السلسلة',route:'today'});
     if(kind==='night')return opts.filter(o=>/ستريك|يوميتك/.test(o.t)).concat(opts.slice(-1))[0]||rnd(opts);
     return rnd(opts)}
   async function plan(){
@@ -1658,9 +1659,11 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
-<script src="ux.js?v=66"></script>
-<script src="analytics.js?v=66"></script>
-<script src="home.js?v=66"></script>
-<script src="track.js?v=66"></script>
+<script src="ux.js?v=67"></script>
+<script src="analytics.js?v=67"></script>
+<script src="home.js?v=67"></script>
+<script src="loop.js?v=67"></script>
+<script src="progress.js?v=67"></script>
+<script src="track.js?v=67"></script>
 </body>
 </html>

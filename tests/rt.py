@@ -6,7 +6,7 @@ R=['today','learn','talk','plan','diag','lessons','rd','words','mistakes','work'
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     # 1) wrappers + nav stop
-    c=b.new_context(viewport={'width':390,'height':844});c.add_init_script("localStorage.setItem('yw.seen','"+__V+"')");c.add_init_script('if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":1,"intro":"t"}\');')
+    c=b.new_context(viewport={'width':390,'height':844});c.add_init_script("localStorage.setItem('yw.seen','"+__V+"')");c.add_init_script('if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":2,"intro":"t","goalAsked":"t"}\');')
     pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:160]))
     pg.goto('http://localhost:8123/');pg.wait_for_timeout(2000)
     pg.evaluate("""()=>{window.__stops=0;window.__starts=0;dict={onPartial(){},onFinal(){},onState(){},start(){window.__starts++;return Promise.resolve()},stop(){window.__stops++;return Promise.resolve()}}}""")
@@ -21,7 +21,7 @@ with sync_playwright() as p:
     for poison in ['"garbage"','123','{}','[]','null','{"x":1}']:
         c=b.new_context(viewport={'width':390,'height':844})
         keys=['yw.call.v1','yw.wr.v1','yw.iv.v1','yw.lsn.v1','yw.read.v1','yw.lessons.v1','yw.wf.v1','yw.goal.v1','yw.diag.v1','yw.job.v1','yw.coach.v1','yw.adapt','yw.time.v1','yw.ev.v1','yw.pron.v1','yw.place.v1','yw.drasha.v1','yw.level','yw.vc.ctx','yw.path.v1']
-        init="localStorage.setItem('yw.seen','"+__V+"');"+'if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":1,"intro":"t"}\');'+''.join(f"localStorage.setItem('{k}',{json.dumps(poison)});" for k in keys)
+        init="localStorage.setItem('yw.seen','"+__V+"');"+'if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":2,"intro":"t","goalAsked":"t"}\');'+''.join(f"localStorage.setItem('{k}',{json.dumps(poison)});" for k in keys)
         c.add_init_script(init)
         pg=c.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:140]))
         pg.goto('http://localhost:8123/');pg.wait_for_timeout(1800)

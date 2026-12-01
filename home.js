@@ -11,29 +11,29 @@ const META={
  lessons:['📘','الدروس','35 درس من الأساسيات لحد C1',()=>{const n=safe(()=>LESSONS.filter((_,i)=>lessonDone(i)).length)||0;return{t:n+'/'+(safe(()=>LESSONS.length)||35)}}],
  rd:['📰','قراءة وسمع حقيقي','نصوص شغل بسرعة طبيعية ولهجات',()=>{const n=new Set((G('yw.read.v1',[])||[]).map(x=>x.id)).size;return n?{t:n+' نص'}:null}],
  words:['🔤','الكلمات','كلمات جديدة من بنك الشغل',()=>{const n=safe(()=>srs.filter(c=>c.kind==='vocab'&&(c.reps||0)>=1).length)||0;return n?{t:n+' كلمة'}:null}],
- mistakes:['🧠','المراجعة','غلطاتك وكلماتك في ميعادها',()=>{const d=due();return d?{t:d+' مستحقة',c:d>=5?'hot':''}:{t:'مفيش مستحق',c:'ok'}}],
+ mistakes:['🧠','مراجعة الكلمات والغلطات','كل اللي غلطت فيه بيرجعلك في ميعاده',()=>{const d=due();return d?{t:d+' مستحقة',c:d>=5?'hot':''}:{t:'مفيش مستحق',c:'ok'}}],
  work:['🧩','مسار الشغل','وحدات أسئلة تفاعلية عن الشغل',null],
  games:['🎮','ألعاب الحروف','wordle وhangman بكلمات شغلك',null],
  test:['⏱️','اختبار 10 دقايق','اختبار سريع بتقييم',null],
  challenge:['🏆','تحدي 90 يوم','درس صغير كل يوم',null],
  wf:['🎙️','عن نفسي وشغلي','تعريفك وشرح شغلك بسلّم 5 مراحل',()=>{const W=G('yw.wf.v1',null);if(!W||!W.profile)return{t:'جهّزه',c:'hot'};const ids=Object.keys(W.scripts||{}),p=Math.round(ids.reduce((a,id)=>a+((W.prog||{})[id]||{}).stage||0,0)/(ids.length*5||1)*100);const dd=window.wfDue?wfDue().length:0;return dd?{t:'كمين '+dd,c:'hot'}:{t:p+'%',c:'ok'}}],
- job:['🎯','تحضير وظيفة','الصق إعلان ← أسئلة وإجابات ومقابلة',()=>{const n=(G('yw.job.v1',[])||[]).length;return n?{t:n+' وظيفة'}:null}],
+ job:['🎯','تحضير إنترفيو','الصق إعلان الوظيفة ← أسئلة متوقعة وإجابات ومقابلة صوتية',()=>{const n=(G('yw.job.v1',[])||[]).length;return n?{t:n+' وظيفة'}:null}],
  iv:['💼','المقابلات','أسئلة مقابلات بتقييم وسمع بلهجات',()=>{const n=wkCount('yw.iv.v1');return n?{t:n+' الأسبوع ده'}:null}],
  wr:['✍️','كتابة شغل','إيميلات وتقارير وCV بتقييم',()=>{const n=(G('yw.wr.v1',[])||[]).length;return n?{t:n+' تمرين'}:null}],
  vc:['📞','مكالمة صوتية','كلام حر بصوتك — بيرد ويسمعك تاني',()=>{const n=safe(()=>(G('yw.call.v1',[])||[]).filter(x=>String(x.id||'').startsWith('vc')&&(Date.parse(today)-Date.parse(x.d))<7*864e5).length)||0;return n?{t:n+' الأسبوع ده'}:null}],
- dr:['🗨️','دردشة بالكتابة','أي موضوع وبيصحّح كل جملة',null],
+ dr:['🗨️','شات مكتوب','دردش في أي موضوع وبيصحّح كل جملة',null],
  call:['🌫️','تدريب حر','مدير مستعجل، مورد، تفاوض، كلام غامض',()=>{const n=wkCount('yw.call.v1');return n?{t:n+' الأسبوع ده'}:null}],
  chat:['💬','محادثة مواقف','مواقف يومية جاهزة',null],
  write:['📓','يومياتي','اكتب يومك بالإنجليزي وبيتصحّح',()=>{const n=safe(()=>entries.length)||0;return n?{t:n+' يومية'}:null}],
- speak:['🗣️','النطق','أصوات العرب، النبر، وتقييم النطق',()=>{const w=window.ywPronWeak&&ywPronWeak();return w?{t:w.p.t+' '+w.a+'%',c:w.a<70?'hot':''}:null}]};
+ speak:['🗣️','النطق','الأصوات اللي العرب بيغلطوا فيها + النبر',()=>{const w=window.ywPronWeak&&ywPronWeak();return w?{t:w.p.t+' '+w.a+'%',c:w.a<70?'hot':''}:null}]};
 const HUBS={
  learn:{t:'تعلّم',p:'القواعد والكلمات والسمع — مترتبة من الأساسي للمتقدم.',secs:[['مسارك',['plan','diag','lessons']],['الكلمات والمراجعة',['mistakes','words','work','games']],['قراءة وسمع',['rd']],['اختبارات',['test','challenge']]]},
- free:{t:'تمرين حر',p:'كل الأدوات بره المسار — لما تحب تركّز على حاجة معينة. المسار في «مساري» هو الأساس.',secs:[['اتكلم عن نفسك وشغلك',['wf','job','iv','vc']],['محادثة وكتابة',['dr','call','chat','wr','write']],['قواعد وكلمات',['lessons','mistakes','words','plan','work','games']],['سمع ونطق',['rd','speak']],['قياس',['diag','test','challenge']]]},
+ free:{t:'تمرين حر',p:'5 أدوات بس لما تحب تتمرن بره المسار. المسار في «مساري» هو الأساس.',secs:[['',['vc','dr','job','mistakes','speak']]]},
  talk:{t:'اتكلم',p:'هدفك الأساسي: تتكلم عن نفسك وشغلك بطلاقة.',secs:[['شغلك والمقابلات',['wf','job','iv','wr']],['محادثة',['vc','dr','call','chat']],['النطق',['speak']]]}};
 function row(id){const M=META[id];if(!M)return '';const st=M[3]?safe(M[3]):null;
   return h('button',{class:'grow',on:{click:()=>show(id)}},h('span',{class:'gi',text:M[0]}),h('span',{class:'gt'},h('b',{text:M[1]}),h('span',{text:M[2]})),st?h('span',{class:'gs '+(st.c||''),text:st.t}):'',h('span',{class:'chev',text:'‹'}))}
 function hub(m,g){const H=HUBS[g];if(!H)return false;const subs=SUBS[g]||[],ids=new Set(subs.map(x=>x[0]));
-  const used=new Set();const secs=H.secs.map(([t,list])=>{const L=list.filter(id=>ids.has(id));L.forEach(id=>used.add(id));return L.length?h('section',{class:'hub-sec'},h('h3',{text:t}),h('div',{class:'glist'},...L.map(row))):''});
+  const used=new Set();const secs=H.secs.map(([t,list])=>{const L=list.filter(id=>ids.has(id));L.forEach(id=>used.add(id));return L.length?h('section',{class:'hub-sec'},t?h('h3',{text:t}):'',h('div',{class:'glist'},...L.map(row))):''});
   const rest=subs.map(x=>x[0]).filter(id=>!used.has(id));
   m.append(h('div',{class:'hub-intro'},h('h2',{text:H.t}),h('p',{text:H.p})),...secs,rest.length?h('section',{class:'hub-sec'},h('h3',{text:'تاني'}),h('div',{class:'glist'},...rest.map(row))):'');return true}
 const _vg=window.viewGroup;

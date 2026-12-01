@@ -11,7 +11,7 @@ rep={'errors':[],'hangs':[],'blocked':[],'clicks':0}
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     c=b.new_context(viewport={'width':W,'height':H},has_touch=True,permissions=['microphone'])
-    c.add_init_script("localStorage.setItem('yw.seen','"+__V+"')");c.add_init_script('if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":1,"intro":"t"}\');')
+    c.add_init_script("localStorage.setItem('yw.seen','"+__V+"')");c.add_init_script('if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":2,"intro":"t","goalAsked":"t"}\');')
     c.route('**/text.pollinations.ai/**',lambda r:r.fulfill(status=200,content_type='application/json',body=CHAT))
     c.route('**/generativelanguage.googleapis.com/**',lambda r:r.abort())
     c.route('**/translate.google.com/**',lambda r:r.abort())

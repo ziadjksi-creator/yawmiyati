@@ -7,6 +7,8 @@
   try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   var on = true;
   try { on = localStorage.getItem("cat") !== "off"; } catch (e) {}
+  /* هادية: القطة بتظهر وقت الإنجاز بس، من غير لف ونكت فوق المحتوى */
+  var calm = true; try { calm = localStorage.getItem("catmode") !== "full"; } catch (e) {}
 
   var SVG = '' +
   '<svg viewBox="0 0 140 130" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
@@ -110,7 +112,7 @@
     "أنا عندي ٩ أرواح… و٨ منهم راحوا في حل الـ Grammar 😼"];
   var pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
 
-  var layer = document.createElement("div"); layer.id = "cat-layer"; if (!on) layer.className = "off";
+  var layer = document.createElement("div"); layer.id = "cat-layer"; if (!on) layer.className = "off"; if (calm) layer.classList.add("calm-off");
   var cat = document.createElement("div"); cat.className = "cat"; cat.setAttribute("data-act", "sit");
   cat.innerHTML = '<div class="flip"><div class="in">' + SVG + "</div></div>";
   var bubble = document.createElement("div"); bubble.className = "bubble"; bubble.setAttribute("dir", "rtl");
@@ -225,6 +227,7 @@
   }
 
   function next() {
+    if (calm) return;
     if (!on || busy) return;
     if (reduce) { setAct("sit"); return; }
     if (perch) { stay(true); return; }
@@ -299,6 +302,7 @@
   }
   var confetti = function (o) { try { if (!reduce && window.confetti) window.confetti(o); } catch (e) {} };
 
+  var popT = null;
   var Cat = {
     say: say,
     toggle: function () {
@@ -309,6 +313,7 @@
     isOn: function () { return on; },
     react: function (k) {
       if (!on) return;
+      if (calm) { if (k !== "cheer" && k !== "fresh") return; layer.classList.remove("calm-off"); clearTimeout(popT); popT = setTimeout(function () { layer.classList.add("calm-off"); try { hush(); } catch (e) {} }, 5200); }
       if (k === "think") { busy = true; mv = null; clearTimeout(tAct); setAct("think"); cat.classList.remove("run"); say(pick(PH.think), 0); }
       else if (k === "idle") { busy = false; hush(); setAct("sit"); later(next, 800); }
       else if (k === "cheer") { meow("laugh"); say(pick(PH.cheer), 4200); lock("cheer", 4500); confetti({ particleCount: 150, spread: 85, origin: { y: 0.75 } }); }
@@ -324,7 +329,7 @@
       say("بنركّز " + min + " دقايق لحد " + hh + ":" + mm + ". أنا هقرا جنبك 📖", 5000); lock("read", min * 60000, function () { focusUntil = 0; Cat.react("cheer"); return true; });
     },
     sound: function (v) { if (v === undefined) return snd; snd = !!v; try { localStorage.setItem("catsnd", snd ? "on" : "off"); } catch (e) {} if (snd) meow("squeak"); return snd; },
-    joke: function () { say(pick(JOKES), 7000); },
+    joke: function () { if (calm) return; say(pick(JOKES), 7000); },
     nudger: null, onGo: null, menuItems: []
   };
   window.Cat = Cat;
@@ -404,7 +409,7 @@
   document.addEventListener("pointerdown", function (e) { if (!menu.contains(e.target)) closeMenu(); }, true);
   /* gentle, useful nudges: what is still missing from today (click the bubble to go there) */
   setInterval(function () {
-    if (!on || reduce || busy || document.hidden || bubble.classList.contains("show") || focusUntil > Date.now()) return;
+    if (calm || !on || reduce || busy || document.hidden || bubble.classList.contains("show") || focusUntil > Date.now()) return;
     var n = null; try { n = Cat.nudger && Cat.nudger(); } catch (e) {}
     if (n && n.text) { say(n.text, 7000, n.go); meow("meow"); }
   }, 75000);
@@ -422,6 +427,6 @@
   window.addEventListener("resize", function () { fx = clampN(fx, CW * 0.45, VW() - CW * 0.45); fy = clampN(fy, minFY(), VH() - 2); });
 
   fx = 80; fy = VH() - 6; place();
-  setTimeout(function () { if (on) { var td = new Date().toDateString(), seen = false; try { seen = localStorage.getItem("yw.catHi") === td; localStorage.setItem("yw.catHi", td); } catch (e) {} if (!seen) { say("ميااو! أنا قطة المذاكرة 👓 لمسني من أي مكان وشوف هعمل إيه!", 3500); later(next, 4000); } else later(next, 6000); } }, 1200);
+  setTimeout(function () { if (on && !calm) { var td = new Date().toDateString(), seen = false; try { seen = localStorage.getItem("yw.catHi") === td; localStorage.setItem("yw.catHi", td); } catch (e) {} if (!seen) { say("ميااو! أنا قطة المذاكرة 👓 لمسني من أي مكان وشوف هعمل إيه!", 3500); later(next, 4000); } else later(next, 6000); } }, 1200);
   requestAnimationFrame(loop);
 })();
