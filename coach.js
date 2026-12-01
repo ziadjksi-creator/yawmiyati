@@ -27,7 +27,7 @@ function build(){
   let tot=0;const out=[];for(const b of B){if(tot+b.m>mins+4&&out.length>=3)break;out.push(b);tot+=b.m}
   return{date:today,mins:tot,blocks:out,i:0,done:[],start:null}}
 function state(){const s=G(CK,null);return s&&s.date===today?s:null}
-function bar(){let el=document.getElementById('coachBar');const s=state();
+function bar(){let el=document.getElementById('coachBar');if(window.__trackOn){if(el)el.remove();return}const s=state();
   if(!s||s.start==null||s.i>=s.blocks.length){if(el)el.remove();return}
   const b=s.blocks[s.i];if(!el){el=document.createElement('div');el.id='coachBar';document.body.append(el)}
   el.replaceChildren(h('div',{class:'cb-in'},h('div',{class:'cb-dots'},...s.blocks.map((x,k)=>h('i',{class:k<s.i?'d':k===s.i?'c':''}))),
@@ -54,7 +54,7 @@ setTimeout(bar,600);
 const VC_TOP=[['free','🎲 دردشة حرة','You are a friendly English-speaking friend. Chat naturally about anything.',"Hey! Good to hear from you. How's your day going?"],
  ['job','💼 مقابلة شغل','You are an interviewer at an international company hiring for a product data / supply chain role. Ask one question at a time and follow up on answers.',"Hi, thanks for joining. Let's start simple. Could you tell me a little about yourself?"],
  ['work','📦 زميل في الشغل','You are a busy colleague in a retail supply chain team. Talk about suppliers, stock, reports and deadlines.',"Hey, quick question. Did you get a chance to look at the supplier numbers?"],
- ['small','☕ كلام خفيف','You are a friendly new coworker making small talk at the coffee machine.',"Morning! Busy week so far?"]];
+ ['small','☕ كلام خفيف','You are a friendly new coworker making small talk at the coffee machine.',"Morning! Busy week so far?"]];window.ywVcTop=VC_TOP;
 function waitTTS(t,rate){return new Promise(res=>{const est=(String(t).split(/\s+/).length/(2.5*(rate||1)))*1000+700,s=window.speechSynthesis,nat=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
   if(nat&&window.__ttsP){let d=false;const fin=()=>{if(!d){d=true;setTimeout(res,450)}};window.__ttsP.then(fin,fin);setTimeout(fin,est*2+2000);return}
   if(nat||!s){setTimeout(res,est);return}let seen=false;const t0=Date.now();const iv=setInterval(()=>{if(s.speaking)seen=true;if((seen&&!s.speaking)||Date.now()-t0>est*2.2+1500||(!seen&&Date.now()-t0>est+1200)){clearInterval(iv);setTimeout(res,250)}},200)})}

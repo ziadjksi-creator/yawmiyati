@@ -7,7 +7,7 @@ CH='{"choices":[{"message":{"content":%s}}]}'%json.dumps(J)
 R={}
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
-    c=b.new_context(viewport={'width':360,'height':740},has_touch=True);c.add_init_script("localStorage.setItem('yw.seen','"+__V+"')")
+    c=b.new_context(viewport={'width':360,'height':740},has_touch=True);c.add_init_script("localStorage.setItem('yw.seen','"+__V+"')");c.add_init_script('if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":1,"intro":"t"}\');')
     c.route('**/text.pollinations.ai/**',lambda r:r.fulfill(status=200,content_type='application/json',body=CH))
     pg=c.new_page();E=[];pg.on('pageerror',lambda e:E.append(str(e)[:140]))
     pg.goto('http://localhost:8123/#write');pg.wait_for_timeout(1800)

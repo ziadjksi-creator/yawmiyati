@@ -66,4 +66,4 @@ function viewReading(m){
         this.disabled=true;this.textContent='⏳';const a=await ai('From this English text for a B1-C1 learner, write 4 multiple-choice comprehension questions (3 options each) and estimate its CEFR level. Text: """'+t.replace(/"/g,"'")+'""" Return ONLY JSON {"lv":"B1|B2|C1","title":"short English title","qs":[{"q":"","o":["","",""],"a":0}]}');
         const r={id:'u'+Date.now().toString(36),lv:(a&&a.lv)||'B2',t:'📋 '+((a&&a.title)||'نصي'),text:t,qs:a&&a.qs?a.qs.filter(x=>x&&x.q&&x.o&&x.o.length>=2).map(x=>[x.q,x.o,Math.max(0,Math.min(x.o.length-1,+x.a||0))]):null};
         if(!a)toast('من غير AI: هتشتغل سمع وقراءة وتقليد وإملاء، من غير أسئلة');open(r)}}},'ابدأ التمرين'),back())))}
-  menu()}
+  {const dl=window.ywDeep&&ywDeep('rd'),r=dl&&RD.find(x=>x.id===dl);if(r){open(r);return}}menu()}

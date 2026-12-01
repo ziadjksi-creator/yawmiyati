@@ -47,4 +47,4 @@ function viewWriting(root){
       h('b',{style:'display:block;margin-top:8px',text:ai&&ai.better?'نسخة أحسن:':'نموذج:'}),h('div',{class:'en box',style:'margin:6px 0;white-space:pre-wrap',text:better}),
       !ai?h('p',{class:'mute',style:'font-size:12px',text:'تقييم بسيط (هيكل وكلمات). فعّل Puter أو مفتاح من ⚙️ للتقييم الذكي.'}):'',
       h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:()=>ttsSay(better,0.9)}},'🔊 اسمعه'),h('button',{class:'btn',on:{click:menu}},'تمرين تاني'))))}
-  menu()}
+  {const dl=window.ywDeep&&ywDeep('wr'),k=dl&&WRT.find(x=>x.id===dl);if(k){task(k);return}}menu()}

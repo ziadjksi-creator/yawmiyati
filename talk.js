@@ -90,4 +90,4 @@ function viewCall(root){
       const cards=[...(a.words||[]).map(w=>({kind:'vocab',front:w.en,back:w.ar,note_en:w.ex||''})),...(a.sents||[]).map(s=>({kind:'vocab',front:s.en,back:s.ar}))].filter(c=>c.front&&c.back);
       const n=await addCards(cards);LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+n*3);
       root.replaceChildren(h('div',{class:'card'},h('h2',{text:'✅ اتضاف '+n+' للمراجعة'}),...cards.map(c=>h('div',{class:'mist en'},h('b',{text:c.front}),h('span',{class:'mute',text:'  —  '}),h('span',{text:c.back}))),h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn',on:{click:feed}},'نص تاني'),back)))}}},'حوّل'))}
-  menu()}
+  {const dl=window.ywDeep&&ywDeep('call'),k=dl&&CALLS.find(x=>x.id===dl);if(k){call(k);return}}menu()}

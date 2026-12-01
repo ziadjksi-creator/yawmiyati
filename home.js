@@ -24,9 +24,11 @@ const META={
  dr:['🗨️','دردشة بالكتابة','أي موضوع وبيصحّح كل جملة',null],
  call:['🌫️','تدريب حر','مدير مستعجل، مورد، تفاوض، كلام غامض',()=>{const n=wkCount('yw.call.v1');return n?{t:n+' الأسبوع ده'}:null}],
  chat:['💬','محادثة مواقف','مواقف يومية جاهزة',null],
+ write:['📓','يومياتي','اكتب يومك بالإنجليزي وبيتصحّح',()=>{const n=safe(()=>entries.length)||0;return n?{t:n+' يومية'}:null}],
  speak:['🗣️','النطق','أصوات العرب، النبر، وتقييم النطق',()=>{const w=window.ywPronWeak&&ywPronWeak();return w?{t:w.p.t+' '+w.a+'%',c:w.a<70?'hot':''}:null}]};
 const HUBS={
  learn:{t:'تعلّم',p:'القواعد والكلمات والسمع — مترتبة من الأساسي للمتقدم.',secs:[['مسارك',['plan','diag','lessons']],['الكلمات والمراجعة',['mistakes','words','work','games']],['قراءة وسمع',['rd']],['اختبارات',['test','challenge']]]},
+ free:{t:'تمرين حر',p:'كل الأدوات بره المسار — لما تحب تركّز على حاجة معينة. المسار في «مساري» هو الأساس.',secs:[['اتكلم عن نفسك وشغلك',['wf','job','iv','vc']],['محادثة وكتابة',['dr','call','chat','wr','write']],['قواعد وكلمات',['lessons','mistakes','words','plan','work','games']],['سمع ونطق',['rd','speak']],['قياس',['diag','test','challenge']]]},
  talk:{t:'اتكلم',p:'هدفك الأساسي: تتكلم عن نفسك وشغلك بطلاقة.',secs:[['شغلك والمقابلات',['wf','job','iv','wr']],['محادثة',['vc','dr','call','chat']],['النطق',['speak']]]}};
 function row(id){const M=META[id];if(!M)return '';const st=M[3]?safe(M[3]):null;
   return h('button',{class:'grow',on:{click:()=>show(id)}},h('span',{class:'gi',text:M[0]}),h('span',{class:'gt'},h('b',{text:M[1]}),h('span',{text:M[2]})),st?h('span',{class:'gs '+(st.c||''),text:st.t}):'',h('span',{class:'chev',text:'‹'}))}
@@ -38,7 +40,7 @@ const _vg=window.viewGroup;
 window.viewGroup=function(m,g,sub){
   if(!sub&&HUBS[g]){killCharts&&killCharts();return hub(m,g)}
   const subs=SUBS[g];if(!subs)return _vg(m,g,sub);const it=subs.find(x=>x[0]===sub)||subs[0];const M=META[it[0]]||[,it[1].replace(/^\S+\s/,''),''];
-  const body=h('div');m.append(h('div',{class:'pghead'},h('button',{class:'back',on:{click:()=>show(g)}},'› '+(HUBS[g]?HUBS[g].t:'رجوع')),h('div',{},h('h2',{text:M[1]||it[1]}))),body);
+  const body=h('div');m.append(h('div',{class:'pghead'},(()=>{const inT=!!sessionStorage.getItem('yw.trk.step');return h('button',{class:'back',on:{click:()=>{if(inT)sessionStorage.removeItem('yw.trk.step');show(inT?'today':window.__trackOn?'free':g)}}},'› '+(inT?'مساري':window.__trackOn?'تمرين حر':HUBS[g]?HUBS[g].t:'رجوع'))})(),h('div',{},h('h2',{text:M[1]||it[1]}))),body);
   try{it[2](body)}catch(e){body.append(h('div',{class:'err',text:'حصلت مشكلة في الشاشة دي: '+e.message}))}};
 
 /* ===== الرئيسية ===== */

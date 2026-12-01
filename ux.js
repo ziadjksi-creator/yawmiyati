@@ -1,6 +1,6 @@
 /* UX layer: tab transitions, sliding nav indicator, ripple, haptics, swipe, answer feedback */
 (function(){
-  var ORDER=["today","learn","write","talk","me"],ALIAS={work:"learn",words:"learn",challenge:"learn",mistakes:"learn",test:"learn",speak:"talk",chat:"talk",history:"me",progress:"me"};function norm(t){return ALIAS[t]||t}
+  var ORDER=["today","free","me"],ALIAS={learn:"free",talk:"free",write:"free",an:"me",history:"me",progress:"me"};function norm(t){if(ALIAS[t])return ALIAS[t];try{if(typeof ROUTE!=="undefined"&&ROUTE[t])return ALIAS[ROUTE[t][0]]||ROUTE[t][0]}catch(e){}return t}
   var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
   window.haptic=vib;

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="65">
+<meta name="build" content="66">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -15,48 +15,46 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=65">
+<link rel="stylesheet" href="style.css?v=66">
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v65</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v66</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
 <div class="today" id="today"></div>
 <nav id="nav">
-  <button data-t="today" class="on"><b>🏠</b><i>الرئيسية</i></button>
-  <button data-t="learn"><b>🎓</b><i>تعلّم</i></button>
-  <button data-t="write"><b>📓</b><i>اكتب</i></button>
-  <button data-t="talk"><b>🎤</b><i>اتكلم</i></button>
+  <button data-t="today" class="on"><b>🗺</b><i>مساري</i></button>
+  <button data-t="free"><b>🗂</b><i>تمرين حر</i></button>
   <button data-t="me"><b>📊</b><i>تقدّمي</i></button>
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
-<script src="guard.js?v=65"></script>
-<script src="icons.js?v=65"></script>
+<script src="guard.js?v=66"></script>
+<script src="icons.js?v=66"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
-<script src="cat.js?v=65"></script>
-<script src="app-shim.js?v=65"></script>
-<script src="lessons.js?v=65"></script>
-<script src="lessons2.js?v=65"></script>
-<script src="lessons3.js?v=65"></script>
-<script src="lint.js?v=65"></script>
-<script src="words2.js?v=65"></script>
-<script src="dict.js?v=65"></script>
-<script src="words3.js?v=65"></script>
-<script src="goal.js?v=65"></script>
-<script src="interview.js?v=65"></script>
-<script src="writing.js?v=65"></script>
-<script src="talk.js?v=65"></script>
-<script src="chitchat.js?v=65"></script>
-<script src="workfluency.js?v=65"></script>
-<script src="reading.js?v=65"></script>
-<script src="path.js?v=65"></script>
-<script src="coach.js?v=65"></script>
-<script src="pron.js?v=65"></script>
-<script src="diag.js?v=65"></script>
+<script src="cat.js?v=66"></script>
+<script src="app-shim.js?v=66"></script>
+<script src="lessons.js?v=66"></script>
+<script src="lessons2.js?v=66"></script>
+<script src="lessons3.js?v=66"></script>
+<script src="lint.js?v=66"></script>
+<script src="words2.js?v=66"></script>
+<script src="dict.js?v=66"></script>
+<script src="words3.js?v=66"></script>
+<script src="goal.js?v=66"></script>
+<script src="interview.js?v=66"></script>
+<script src="writing.js?v=66"></script>
+<script src="talk.js?v=66"></script>
+<script src="chitchat.js?v=66"></script>
+<script src="workfluency.js?v=66"></script>
+<script src="reading.js?v=66"></script>
+<script src="path.js?v=66"></script>
+<script src="coach.js?v=66"></script>
+<script src="pron.js?v=66"></script>
+<script src="diag.js?v=66"></script>
 
 <script>
 "use strict";
@@ -192,6 +190,7 @@ const l1b=m=>{const r=m&&m.l1?ARB.find(x=>x.id===m.l1):null;return r?h('span',{c
 const SUBS={learn:[['plan','🎯 خطتي',m=>viewPlan(m)],['diag','🩺 تشخيص',m=>viewDiag(m)],['lessons','📘 الدروس',m=>viewLessons(m)],['rd','📰 قراءة وسمع',m=>viewReading(m)],['work','🎯 مسار الشغل',m=>viewPractice(m)],['words','📖 كلمات',m=>viewWords(m)],['challenge','🏆 تحدي 90',m=>viewChallenge(m)],['mistakes','🧠 مراجعة',m=>viewReview(m)],['games','🎮 ألعاب',m=>viewGames(m)],['test','⏱️ اختبار',m=>viewTest(m)]],
   talk:[['wf','🎙️ عن شغلي',m=>viewWorkTalk(m)],['vc','📞 مكالمة صوتية',m=>viewVoiceCall(m)],['dr','🗨️ دردشة',m=>viewDarsha(m)],['job','🎯 تحضير وظيفة',m=>viewJobPrep(m)],['iv','💼 مقابلات',m=>viewInterview(m)],['call','📞 تدريب حر',m=>viewCall(m)],['wr','✍️ كتابة شغل',m=>viewWriting(m)],['speak','🗣️ نطق',m=>{viewPron(m);viewSpeak(m)}],['chat','💬 محادثة',m=>viewChat(m)]]};
 const ROUTE={iv:['talk','iv'],wr:['talk','wr'],dr:['talk','dr'],wf:['talk','wf'],vc:['talk','vc'],job:['talk','job'],call:['talk','call'],plan:['learn','plan'],diag:['learn','diag'],lessons:['learn','lessons'],rd:['learn','rd'],games:['learn','games'],work:['learn','work'],words:['learn','words'],challenge:['learn','challenge'],mistakes:['learn','mistakes'],test:['learn','test'],learn:['learn',null],speak:['talk','speak'],chat:['talk','chat'],talk:['talk',null]};
+SUBS.free=[...SUBS.learn,...SUBS.talk.filter(x=>!SUBS.learn.some(y=>y[0]===x[0])),['write','📓 يومياتي',m=>viewWrite(m)]];ROUTE.free=['free',null];
 function viewGroup(m,g,sub){
   const subs=SUBS[g];let cur=sub||sessionStorage.getItem('sub.'+g)||subs[0][0];if(!subs.some(x=>x[0]===cur))cur=subs[0][0];
   const bar=h('div',{class:'seg'}),body=h('div');m.append(bar,body);
@@ -201,7 +200,7 @@ function viewGroup(m,g,sub){
   draw()}
 function show(t){
   const R=ROUTE[t],tab=R?R[0]:t;
-  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.t===({history:'me',progress:'me',an:'me'}[tab]||tab));
+  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.t===({history:'me',progress:'me',an:'me',learn:'free',talk:'free',write:'free'}[tab]||tab));
   try{if(location.hash!=='#'+t){if(window.__navReady)history.pushState({t},'','#'+t);else history.replaceState({t},'','#'+t)}}catch(e){location.hash=t}
   window.__navReady=true;
   killCharts();const m=$('#main');m.replaceChildren();
@@ -1545,7 +1544,7 @@ window.__ywRefresh=async()=>{try{await reload();const typing=[...document.queryS
 
 /* ---------- version + what's new ---------- */
 const BUILD=Number(document.querySelector('meta[name=build]').content)||0;
-async function showWhatsNew(){
+async function showWhatsNew(){if(document.querySelector('.modal')){setTimeout(showWhatsNew,8000);return}
   let v={};try{v=await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){}
   const latest=Number(v.n)||BUILD,seen=LS.get('yw.seen',0);LS.set('yw.seen',BUILD);
   const ov=h('div',{class:'modal'},h('div',{class:'card',style:'max-height:85vh;overflow:auto'},h('h2',{text:'🆕 الإصدار '+BUILD}),
@@ -1659,8 +1658,9 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
-<script src="ux.js?v=65"></script>
-<script src="analytics.js?v=65"></script>
-<script src="home.js?v=65"></script>
+<script src="ux.js?v=66"></script>
+<script src="analytics.js?v=66"></script>
+<script src="home.js?v=66"></script>
+<script src="track.js?v=66"></script>
 </body>
 </html>

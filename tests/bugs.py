@@ -93,4 +93,28 @@ with P('bugsd', {'viewport': {'width': 390, 'height': 844}, 'color_scheme': 'dar
     errs = [e[1] for e in p.errs]
     ok(not errs, 'no JS errors (dark)', errs[:3])
 
+# 10) guided track: explain first, start by level, one step at a time
+with P('track', {'viewport': {'width': 390, 'height': 844}}, seen=False) as p:
+    pg = p.pg
+    pg.goto(URL); pg.evaluate("localStorage.removeItem('yw.track.v1')"); pg.reload(); pg.wait_for_timeout(1500)
+    ok(pg.evaluate("!!document.querySelector('.trk-intro')"), 'first open explains the track')
+    ok(pg.evaluate("document.querySelectorAll('nav button').length") == 3, 'three tabs only')
+    pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove());LS.set('yw.level',{lvl:'B1',date:today});show('today')"); pg.wait_for_timeout(600)
+    w = pg.evaluate("(()=>{const w=ywTrack.where();return [w.ui,w.step]})()")
+    ok(w == [7, 'les:email'], 'B1 starts at the first B1 unit', w)
+    lk = pg.evaluate("[...document.querySelectorAll('.coachp li')].map(l=>l.className)")
+    ok(lk[:2] == ['cur', 'lk'], 'later steps are locked', lk)
+    pg.click('.coachp .go'); pg.wait_for_timeout(700)
+    ok(pg.evaluate('location.hash') == '#lessons' and pg.query_selector('#trkBar') is not None, 'continue opens the step with the track bar')
+    ok('مساري' in pg.inner_text('.pghead .back'), 'step header goes back to the track')
+    pg.evaluate("const s=JSON.parse(localStorage.getItem('yw.lessons.v1')||'{}');s.email={best:6,runs:1,last:today};LS.set('yw.lessons.v1',s)"); pg.wait_for_timeout(1800)
+    ok('خلصت' in pg.inner_text('#trkBar'), 'step completion is detected')
+    pg.get_by_role('button', name='الخطوة الجاية').click(); pg.wait_for_timeout(700)
+    ok(pg.evaluate("JSON.parse(sessionStorage.getItem('yw.trk.step')).k") == 'les:gerund', 'next step opens in order')
+    pg.evaluate("LS.set('yw.wr.v1',[{d:today,id:'delay',s:4}]);const s=JSON.parse(localStorage.getItem('yw.lessons.v1'));s.gerund={best:5,runs:1,last:today};LS.set('yw.lessons.v1',s)"); pg.wait_for_timeout(1800)
+    pg.get_by_role('button', name='الخطوة الجاية').click(); pg.wait_for_timeout(1000)
+    ok(pg.evaluate('location.hash') == '#rd' and 'مكالمة شكوى عميل' in pg.inner_text('#main'), 'deep link opens the exact reading passage')
+    errs = [e[1] for e in p.errs]
+    ok(not errs, 'no JS errors (track)', errs[:3])
+
 print('BUGS', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')

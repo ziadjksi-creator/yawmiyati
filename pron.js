@@ -55,6 +55,6 @@ function viewPron(m){
     const one=()=>{if(i>=qs.length){box.replaceChildren(h('h3',{text:'ed: '+Math.round(ok/qs.length*100)+'%'}),h('button',{class:'btn',on:{click:edq}},'↺ تاني'));return}const [w,a]=qs[i];
       box.replaceChildren(h('span',{class:'pill',text:(i+1)+'/'+qs.length}),h('div',{class:'en',style:'font-size:28px;font-weight:800;margin:10px 0',text:w}),h('button',{class:'btn ghost',on:{click:()=>ttsSay(w,0.8)}},'🔊 اسمع'),
         h('div',{class:'row',style:'margin-top:8px'},...['t','d','id'].map(x=>h('button',{class:'btn ghost en',style:'flex:1;font-size:20px',on:{click:function(){const g=x===a;if(g)ok++;rec('ed',g);this.classList.add((g)?'good':'bad');toast(g?'✅':'❌ /'+a+'/');setTimeout(()=>{i++;one()},800)}}},'/'+x+'/'))));setTimeout(()=>ttsSay(w,0.8),300)};one()}
-  menu()}
+  {const dl=window.ywDeep&&ywDeep('speak'),p=dl&&PRON.find(x=>x.id===dl);if(p){drill(p);return}}menu()}
 window.viewPron=viewPron;
 window.ywPronWeak=function(){const s=LS.get('yw.pron.v1',{})||{};const r=PRON.map(p=>{const o=s[p.id];return{p,a:o&&o.hist&&o.hist.length>=3?Math.round(o.hist.reduce((x,y)=>x+y,0)/o.hist.length*100):null}}).filter(x=>x.a!=null).sort((a,b)=>a.a-b.a);return r[0]||null};

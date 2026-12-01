@@ -8,7 +8,7 @@ def step(n,f):
 with sync_playwright() as p:
     br=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     c=br.new_context(viewport={'width':360,'height':740},has_touch=True)
-    c.add_init_script(f"localStorage.setItem('yw.seen','{bn}')")
+    c.add_init_script(f"localStorage.setItem('yw.seen','{bn}')");c.add_init_script('if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":1,"intro":"t"}\');')
     pg=c.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.route('https://text.pollinations.ai/**',lambda r:r.fulfill(status=500,body='x'))
     pg.goto('http://localhost:8123/index.html');pg.wait_for_timeout(2500)
