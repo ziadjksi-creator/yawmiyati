@@ -1,0 +1,14 @@
+#!/bin/sh
+# بوابة قبل النشر: لو أي اختبار فشل، النشر بيتلغي
+cd "$(dirname "$0")" || exit 1
+(curl -s -o /dev/null localhost:8123 || (setsid nohup python3 -m http.server 8123 --directory .. >/dev/null 2>&1 &)); sleep 1
+fail=0
+for f in ../*.js; do node -e "new Function(require('fs').readFileSync('$f','utf8'))" 2>/dev/null || { echo "SYNTAX FAIL $f"; fail=1; }; done
+timeout 300 python3 flows.py > /tmp/t_flows.txt 2>&1; grep -q '"errors": \[\]' /tmp/t_flows.txt || { echo "FLOWS FAIL"; tail -5 /tmp/t_flows.txt; fail=1; }
+timeout 240 python3 monkey.py > /tmp/t_monkey.txt 2>&1; python3 -c "import json;d=json.load(open('/tmp/t_monkey.txt'));exit(1 if d['errors'] else 0)" || { echo "MONKEY FAIL"; fail=1; }
+timeout 240 python3 persona.py > /tmp/t_persona.txt 2>&1; grep -qi fail /tmp/t_persona.txt && { echo "PERSONA FAIL"; grep -i fail /tmp/t_persona.txt | head -3; fail=1; }
+timeout 500 python3 rt.py > /tmp/t_rt.txt 2>&1; [ "$(grep -c 'bad routes: \[\] errs: \[\]' /tmp/t_rt.txt)" = "6" ] || { echo "DATA-GUARD FAIL"; grep poison /tmp/t_rt.txt; fail=1; }
+if [ "$FULL" = "1" ]; then rm -f /tmp/yw_personas.json; timeout 1500 python3 personas.py >/dev/null 2>&1
+  python3 -c "import json;R=json.load(open('/tmp/yw_personas.json'));bad=[k for k,v in R.items() if 'CRASH' in k or [e for e in v['js_errors'] if 'Access is denied' not in e]];print('20 personas:',len(R),'bad:',bad);exit(1 if bad else 0)" || fail=1; fi
+[ $fail = 0 ] && echo "ALL TESTS PASSED" || echo "TESTS FAILED"
+exit $fail
