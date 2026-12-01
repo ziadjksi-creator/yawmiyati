@@ -340,18 +340,33 @@
 
   /* ================= auto-update ================= */
   var myVer = null;
+  function ywBusy() {
+    try {
+      if (document.querySelector(".vc-st,.modal,#coachBar")) return true;
+      var main = document.getElementById("main"); if (main && /⏳|بقيّم|بيحلّل|بحلّل|بيسمعك|بيتكلم/.test(main.innerText.slice(0, 4000))) return true;
+      return Array.prototype.some.call(document.querySelectorAll("textarea,input[type=text],input:not([type])"), function (x) { return x.value && x.value.trim(); });
+    } catch (e) { return false; }
+  }
+  window.ywBusy = ywBusy;
+  function applyUpdate(msg) {
+    if (ywBusy()) {
+      if (!window.__ywPendingReload) { window.__ywPendingReload = true; toast("فيه تحديث جديد — هيتطبق أول ما تخلّص اللي بتعمله"); }
+      return;
+    }
+    toast(msg); setTimeout(function () { location.reload(); }, 900);
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden && window.__ywPendingReload) location.reload(); });
+  setInterval(function () { if (window.__ywPendingReload && !ywBusy()) { window.__ywPendingReload = false; toast("بحمّل التحديث…"); setTimeout(function () { location.reload(); }, 900); } }, 15000);
   function checkVersion() {
     fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
       if (!v || !v.v) return;
       var bm = document.querySelector('meta[name=build]'), mb = bm ? Number(bm.content) : 0;
       if (v.n && mb && Number(v.n) !== mb && !sessionStorage.getItem("yw.rl" + v.n)) {
         sessionStorage.setItem("yw.rl" + v.n, "1");
-        (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve()).then(function () { toast("إصدار جديد " + v.n + "… بحمّله"); setTimeout(function () { location.reload(); }, 800); }); return; }
+        (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : Promise.resolve()).then(function () { applyUpdate("إصدار جديد " + v.n + "… بحمّله"); }); return; }
       if (myVer === null) { myVer = v.v; return; }
       if (v.v !== myVer) {
-        var typing = Array.prototype.some.call(document.querySelectorAll("textarea,input"), function (x) { return x.value && x.value.trim(); });
-        if (typing) { toast("فيه تحديث جديد. هيتطبق أول ما تخلّص كتابة وتفتح الصفحة تاني"); return; }
-        toast("تحديث جديد… بحمّله"); setTimeout(function () { location.reload(); }, 900);
+        applyUpdate("تحديث جديد… بحمّله");
       }
     }).catch(function () {});
   }
