@@ -71,7 +71,7 @@ function insights(apply){
   if(hr.length>=2){const best=hr.slice().sort((x,y)=>y.avg-x.avg)[0],worst=hr.slice().sort((x,y)=>x.avg-y.avg)[0];if(best.avg-worst.avg>=8)out.push({ic:'⏰',t:'نتايجك أحسن '+best.l+' ('+best.avg+'%) من '+worst.l+' ('+worst.avg+'%). خلّي التذكير في الوقت ده.',go:'notif',gl:'ظبّط التذكير'})}
   // وقت الأسبوع
   const M=minutesByDay();let w1=0,w0=0;for(let i=0;i<7;i++){w1+=M[dstr(now-i*864e5)]||0;w0+=M[dstr(now-(i+7)*864e5)]||0}
-  const g=G('yw.goal.v1',null),tgt=g?g.mins*7:210;
+  const tg=G('yw.track.v1',{})||{},tgt=(tg.mins||30)*7;
   if(w1+w0>0)out.push({ic:w1>=tgt?'🔥':'⏳',t:'اتمرنت '+w1+' '+(w1>=3&&w1<=10?'دقايق':'دقيقة')+' الأسبوع ده (اللي فات '+w0+'). '+(w1>=tgt?'فوق هدفك ('+tgt+').':'هدفك '+tgt+' — ناقصك '+(tgt-w1)+' دقيقة.')});
   // مهارة مهملة
   const stale=SKO.filter(s=>S[s]&&S[s].v!=null&&S[s].last&&S[s].age>=5&&S[s].age<90);if(stale.length)out.push({ic:'💤',t:'بقالك '+S[stale[0]].age+' يوم ماتمرنتش على '+SKN[stale[0]][1]+' — المهارة دي بتضعف لو اتسابت.',go:{grammar:'lessons',vocab:'mistakes',speaking:'dr',writing:'wr',listening:'rd',interview:'iv',worktalk:'wf',reading:'rd'}[stale[0]],gl:'رجّعها'});
@@ -107,7 +107,7 @@ function spark(vals,c){const W=110,H=32,pts=vals.map((v,i)=>v==null?null:[4+i*(W
   if(pts.length>1)svg.append(S('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));pts.forEach(p=>svg.append(S('circle',{cx:p[0],cy:p[1],r:pts.length===1?4:2.5,fill:c})));return svg}
 function hbars(items,max){const box=document.createElement('div');items.forEach(([l,v,c])=>{const r=h('div',{style:'margin:6px 0'},h('div',{class:'row',style:'justify-content:space-between;font-size:13px'},h('span',{text:l}),h('b',{text:String(v)})),h('div',{class:'bar'},h('i',{style:'width:'+Math.round(v/max*100)+'%;background:'+(c||col(0))})));box.append(r)});return box}
 function growth(){const cards=(typeof srs!=='undefined'?srs:[]).filter(c=>c.kind==='vocab'&&c.createdAt).map(c=>c.createdAt).sort((a,b)=>a-b);if(cards.length<3)return null;
-  const W=320,H=150,pl=40,pb=18,t0=cards[0],t1=Date.now(),g=G('yw.goal.v1',null),goalW=g&&typeof GOAL_LV!=='undefined'?GOAL_LV[g.lvl].words:null,gEnd=g?Date.parse(g.start)+g.days*864e5:null;const tmax=gEnd&&gEnd>t1?gEnd:t1,ymax=Math.max(cards.length*1.2,goalW||0,10);
+  const W=320,H=150,pl=40,pb=18,t0=cards[0],t1=Date.now(),g=(typeof goalCfg==='function'?goalCfg():null),goalW=g&&typeof GOAL_LV!=='undefined'?GOAL_LV[g.lvl].words:null,gEnd=g?Date.parse(g.start)+g.days*864e5:null;const tmax=gEnd&&gEnd>t1?gEnd:t1,ymax=Math.max(cards.length*1.2,goalW||0,10);
   const X=t=>pl+(W-pl-6)*(t-t0)/Math.max(1,tmax-t0),Y=v=>H-pb-(H-pb-8)*v/ymax;const svg=S('svg',{viewBox:'0 0 '+W+' '+H,class:'vz',role:'img','aria-label':'نمو المفردات'});
   [0,.5,1].forEach(f=>{const y=Y(ymax*f);svg.append(S('line',{x1:pl,x2:W,y1:y,y2:y,stroke:'var(--line)'}));const t=S('text',{x:pl-4,y:y+3,'text-anchor':'end','font-size':'9',fill:'var(--mute)'});t.textContent=Math.round(ymax*f);svg.append(t)});
   const step=Math.max(1,Math.floor(cards.length/60)),pts=[];for(let i=0;i<cards.length;i+=step)pts.push([X(cards[i]),Y(i+1)]);pts.push([X(t1),Y(cards.length)]);

@@ -12,15 +12,20 @@ window.ywWhy=q=>WHY.get(q)||'';
 /* ---------- صندوق «قولها بصوتك» (مع الكتابة كبديل لو المايك مش متاح) ---------- */
 window.ywSayBox=function(box,ph,cb,opts){opts=opts||{};
   const ta=h('textarea',{class:'en',style:'width:100%;min-height:64px;padding:10px;border-radius:12px;border:1px solid var(--line);direction:ltr;font-size:16px',placeholder:ph||'🎤 اتكلم أو اكتب'});
-  let lst=false,got='',t0=0,t1=0,tmr=null;
+  let lst=false,got='',t0=0,t1=0,tmr=null,spoke=false;
   const hasMic=typeof dict!=='undefined'&&!!dict;
   const mic=h('button',{class:'btn',on:{click:()=>{if(!hasMic){toast('المايك مش متاح — اكتبها');ta.focus();return}if(lst){dict.stop().catch(()=>{});return}
-    got=ta.value?ta.value+' ':'';t0=Date.now();dict.onPartial(({text})=>{ta.value=got+(text||'')});dict.onFinal(({text})=>{got+=(text||'')+' ';ta.value=got.trim();t1=Date.now()});
+    got=ta.value?ta.value+' ':'';t0=Date.now();dict.onPartial(({text})=>{ta.value=got+(text||'')});dict.onFinal(({text})=>{if(text)spoke=true;got+=(text||'')+' ';ta.value=got.trim();t1=Date.now()});
     dict.onState(({state})=>{lst=state==='listening';mic.textContent=lst?'⏹️ وقّف':'🎤 قولها';if(!lst)t1=t1||Date.now()});dict.start().catch(()=>toast('المايك مش شغال — اكتبها'));
     clearTimeout(tmr);tmr=setTimeout(()=>{if(lst)dict.stop().catch(()=>{})},(opts.limit||20)*1000)}}},'🎤 قولها');
-  const ok=h('button',{class:'btn ghost',on:{click:()=>{clearTimeout(tmr);if(lst)dict.stop().catch(()=>{});const v=ta.value.trim();if(!v&&!opts.allowEmpty)return toast('قولها أو اكتبها الأول');cb(v,t0&&t1>t0?(t1-t0)/1000:0)}}},opts.okText||'تأكيد');
+  const ok=h('button',{class:'btn ghost',on:{click:()=>{clearTimeout(tmr);if(lst)dict.stop().catch(()=>{});const v=ta.value.trim();if(!v&&!opts.allowEmpty)return toast('قولها أو اكتبها الأول');cb(v,t0&&t1>t0?(t1-t0)/1000:0,!spoke)}}},opts.okText||'تأكيد');
   box.append(ta,h('div',{class:'row',style:'margin-top:8px;gap:8px'},mic,ok));return ta};
 /* مقارنة كلامك بالجملة: النسبة + الكلمات اللي ناقصة */
+/* تقييم «قولها بصوتك»: لو مكتوبة = تشابه نصي بس (حد أقصى 70%) + فحص نحوي، وأي غلطة نحوية تروح للمراجعة */
+window.ywJudgeSay=function(target,said,typed){const r=ywSayCheck(target,said),L=(window.ywCheck?ywCheck(said):[]),acc=typed?Math.min(70,r.acc):r.acc,good=r.acc>=75&&!L.length;
+  if(L.length){try{addCards([{kind:'mistake',front:said,back:ywFixText(said,L),note_ar:L.map(x=>x.ar).join(' • ')}])}catch(e){}}
+  const label=L.length?'🟡 فيه غلطة نحوية: '+L[0].ar:typed?(good?'👍 كويس — '+acc+'% (ده تشابه نصي مش نطق — جرّب المايك)':'🟡 '+acc+'% تشابه نصي'):(good?'✅ ممتاز — '+acc+'%':'🟡 '+acc+'%');
+  return{acc,miss:r.miss,good,typed:!!typed,lint:L,label,fixed:L.length?ywFixText(said,L):''}};
 window.ywSayCheck=function(target,said){const acc=Math.round(lcsAcc(target,said)),T=_iv(target),S=new Set(_iv(said));return{acc,miss:T.filter(w=>!S.has(w)).slice(0,5)}};
 
 /* ---------- الرجعات المتباعدة: بعد يوم ← 3 أيام ← أسبوع ---------- */
@@ -83,7 +88,7 @@ window.openPlacement=function(){
   function speak(){const box=h('div');
     card.replaceChildren(dots(2),head('كلام',1,2),h('p',{class:'mute',text:'اقرا الجملة دي بصوت عالي وبسرعتك الطبيعية:'}),h('div',{class:'en box',style:'font-size:18px',text:READ}),box,
       h('button',{class:'btn ghost',style:'margin-top:8px',on:{click:()=>speak2()}},'تخطّي (مفيش مايك)'));
-    ywSayBox(box,'🎤 اقراها',v=>{R.ra=ywSayCheck(READ,v).acc;speak2()},{okText:'التالي'})}
+    ywSayBox(box,'🎤 اقراها',(v,sec,typed)=>{R.ra=typed?null:ywSayCheck(READ,v).acc;speak2()},{okText:'التالي'})}
   function speak2(){const box=h('div');
     card.replaceChildren(dots(2),head('كلام',2,2),h('p',{class:'mute',text:'جاوب بصوتك في 2–3 جمل:'}),h('h3',{class:'en',text:'Tell me about your job.'}),box,
       h('button',{class:'btn ghost',style:'margin-top:8px',on:{click:()=>end()}},'تخطّي (مفيش مايك)'));

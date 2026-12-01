@@ -78,8 +78,8 @@ function viewLessons(m){
       root.replaceChildren(h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:'🎤 قولها بصوتك'}),h('span',{class:'pill',text:(k+1)+' / '+ex.length})),
         h('h3',{class:'en',style:'margin:12px 0 4px',text:e}),h('div',{class:'mute',text:a}),h('button',{class:'btn ghost',style:'margin:8px 0',on:{click:()=>ttsSay(e,0.9)}},'🔊 اسمعها الأول'),box,fb,
         h('button',{class:'btn ghost',style:'margin-top:10px;font-size:13px',on:{click:()=>quiz(i,L.q.slice(),false)}},'تخطّي للتمارين')));
-      ywSayBox(box,'🎤 قولها أو اكتبها',v=>{const r=ywSayCheck(e,v),good=r.acc>=75;box.querySelectorAll('button,textarea').forEach(x=>x.disabled=true);
-        fb.replaceChildren(h('div',{class:'mist',style:'margin-top:10px;border-inline-start:4px solid '+(good?'#16a34a':'#dc2626')},h('b',{text:good?'✅ ممتاز — '+r.acc+'%':'🟡 '+r.acc+'% — '+(r.miss.length?'ناقصك: ':'قرّب أكتر')}),r.miss.length&&!good?h('span',{class:'en',text:' '+r.miss.join(', ')}):''),
+      ywSayBox(box,'🎤 قولها أو اكتبها',(v,sec,typed)=>{const r=ywJudgeSay(e,v,typed),good=r.good;box.querySelectorAll('button,textarea').forEach(x=>x.disabled=true);
+        fb.replaceChildren(h('div',{class:'mist',style:'margin-top:10px;border-inline-start:4px solid '+(good?'#16a34a':'#dc2626')},h('b',{text:r.label+(!good&&!r.lint.length&&r.miss.length?' — ناقصك: ':'')}),!good&&!r.lint.length&&r.miss.length?h('span',{class:'en',text:' '+r.miss.join(', ')}):'',r.fixed?h('div',{class:'en',style:'margin-top:4px',text:'✏️ '+r.fixed}):''),
           h('div',{class:'row',style:'margin-top:8px'},!good?h('button',{class:'btn ghost',on:{click:one}},'↺ قولها تاني'):'',h('button',{class:'btn',on:{click:()=>{k++;one()}}},'التالي')));
         if(good){try{window.haptic&&haptic(15)}catch(e){}}},{okText:'اتأكد'})};
     const ready=()=>root.replaceChildren(h('div',{class:'card'},h('h2',{text:'🎯 دلوقتي اتمرن'}),h('p',{class:'mute',text:'6 أسئلة على نفس القاعدة. لو غلطت هتعرف ليه، والغلطة هترجعلك في المراجعة.'}),h('button',{class:'btn',on:{click:()=>quiz(i,L.q.slice(),false)}},'▶ ابدأ التمارين')));
@@ -122,7 +122,7 @@ function viewLessons(m){
     const step=()=>{if(k<Q.length){const q=Q[k];quizOne(q,good=>{if(good)ok++;else miss.push(q);k++;step()});return}
       const e=L.ex[Math.floor(Math.random()*L.ex.length)],box=h('div'),fb=h('div');
       root.replaceChildren(h('div',{class:'card'},h('span',{class:'pill',text:'🔁 رجعة سريعة • قولها بصوتك'}),h('h3',{class:'en',style:'margin:12px 0 4px',text:e[0]}),h('div',{class:'mute',text:e[1]}),box,fb));
-      ywSayBox(box,'🎤 قولها',v=>{const r=ywSayCheck(e[0],v);if(r.acc>=70)ok++;fin(r)},{okText:'اتأكد'})};
+      ywSayBox(box,'🎤 قولها',(v,sec,typed)=>{const r=ywJudgeSay(e[0],v,typed);if(r.good)ok++;fin(r)},{okText:'اتأكد'})};
     const fin=r=>{const pass=ok>=3,o=ywEcho.result(id,pass),left=o.due?('الرجعة الجاية: '+o.due):'خلاص — الدرس ده ثبت 💪';if(pass&&window.Cat)Cat.react('cheer');
       root.replaceChildren(h('div',{class:'card'},h('h2',{text:(pass?'✅ ':'🟡 ')+ok+' / 4'}),h('p',{class:'mute',text:pass?'فاكره كويس. '+left:'محتاج تثبيت — هيرجعلك بكرة تاني.'}),
         ...miss.map(q=>h('div',{class:'mist'},h('div',{class:'en',text:q[1]}),h('div',{},h('span',{class:'mute',text:'الصح: '}),h('b',{class:'en',text:String(q[0]==='m'?q[2][q[3]]:Array.isArray(q[2])?q[2][0]:q[2])})),window.ywWhy&&ywWhy(q)?h('div',{class:'mute',style:'font-size:13px',text:'💡 '+ywWhy(q)}):'')),

@@ -28,9 +28,11 @@ with sync_playwright() as p:
         pg.get_by_role('button',name='تمام').click(timeout=3000)
     step('placement',placement)
     def goal():
-        pg.evaluate("show('plan')");pg.wait_for_timeout(400)
-        pg.get_by_role('button',name='حدّد هدفي').click();pg.wait_for_timeout(300)
-        pg.get_by_role('button',name='ابدأ الخطة').click();pg.wait_for_timeout(500)
+        pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove());ywGoalSetup()");pg.wait_for_timeout(300)
+        pg.locator('.modal .trk-opt').first.click();pg.locator('.modal button',has_text='التالي').click();pg.wait_for_timeout(150)
+        pg.locator('.modal button',has_text='التالي').click();pg.wait_for_timeout(150)
+        pg.locator('.modal button',has_text=re.compile('يلا نبدأ|ابدأ الاختبار')).click();pg.wait_for_timeout(500)
+        pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove())")
     step('goal',goal)
     def lesson():
         pg.evaluate("sessionStorage.setItem('yw.openLesson','0');show('lessons')");pg.wait_for_timeout(400)

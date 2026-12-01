@@ -32,6 +32,7 @@ window.viewMe=function(m){
   /* أكتر غلطات بتتكرر */
   const lp=safe(()=>learnerProfile());if(lp&&lp.pairs&&lp.pairs.length){root.append(h('div',{class:'sec-t'},h('h3',{text:'غلطات بتتكرر'}),h('button',{on:{click:()=>show('mistakes')}},'راجعها')),
     h('div',{class:'card',style:'padding:4px 16px'},...lp.pairs.slice(0,3).map(p=>h('div',{class:'note'},h('span',{class:'en',style:'text-decoration:line-through;opacity:.7',text:p.wrong}),h('span',{text:' ← '}),h('b',{class:'en',text:p.correct})))))}
+  root.append(h('button',{class:'card trk-free',on:{click:()=>show('res')}},h('b',{text:'📺 مصادر مختارة'}),h('span',{class:'mute',text:'يوتيوب وبودكاست منتقاة لكل وحدة — 5 دقايق بعد الدرس.'})));
   /* الاختبار الشهري الاختياري */
   const DG=(G('yw.diag.v1',[])||[]),last=DG[DG.length-1],age=last?Math.floor((Date.parse(today)-Date.parse(last.d))/864e5):null;
   root.append(h('button',{class:'card trk-free',on:{click:()=>show('diag')}},h('b',{text:'🩺 اختبار شهري (اختياري)'}),h('span',{class:'mute',text:last?('آخر مرة: '+last.d+' — '+last.cefr+(age>=30?' • مستحق':'')):'بيقيس كل مهاراتك في 10 دقايق — مرة في الشهر كفاية.'})));

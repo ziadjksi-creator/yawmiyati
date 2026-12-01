@@ -1,5 +1,5 @@
 /* يومياتي — الهدف الزمني: اختار المستوى والمدة ووقتك اليومي، والتطبيق يحسب حصة كل يوم ويقولك ماشي ولا متأخر */
-const GOAL_KEY='yw.goal.v1';
+/* (yw.goal.v1 اتشال — الهدف من track.js) */
 const GOAL_LV={A2:{n:'A2 أساسي',words:600,lessons:8},B1:{n:'B1 متوسط',words:1500,lessons:16},B2:{n:'B2 فوق المتوسط',words:3000,lessons:24},C1:{n:'C1 احترافي',words:5000,lessons:33}};
 const CORE=`time|وقت;day|يوم;week|أسبوع;month|شهر;year|سنة;morning|الصبح;evening|المساء;night|ليل;today|النهارده;tomorrow|بكرة;yesterday|امبارح;always|دايماً;often|كتير;sometimes|أحياناً;never|أبداً;soon|قريب;late|متأخر;early|بدري;now|دلوقتي;again|تاني;
 people|ناس;family|عيلة;friend|صاحب;boss|مدير;customer|عميل;neighbor|جار;child|طفل;man|راجل;woman|ست;
@@ -9,8 +9,9 @@ eat|ياكل;drink|يشرب;sleep|ينام;walk|يمشي;run|يجري;drive|يس
 big|كبير;small|صغير;new|جديد;old|قديم;good|كويس;bad|وحش;easy|سهل;difficult|صعب;fast|سريع;slow|بطيء;cheap|رخيص;expensive|غالي;hot|سخن;cold|برد;happy|مبسوط;sad|زعلان;tired|تعبان;busy|مشغول;ready|جاهز;free|فاضي;important|مهم;possible|ممكن;different|مختلف;same|نفس;full|مليان;empty|فاضي;clean|نضيف;dirty|وسخ;
 money|فلوس;price|سعر;job|وظيفة;company|شركة;office|مكتب;meeting|اجتماع;email|إيميل;phone|تليفون;problem|مشكلة;solution|حل;question|سؤال;idea|فكرة;plan|خطة;result|نتيجة;reason|سبب;example|مثال;story|حكاية;news|أخبار;weather|جو;health|صحة;doctor|دكتور;school|مدرسة;lesson|درس;exam|امتحان;
 because|عشان;but|لكن;and|و;or|أو;if|لو;when|لما;before|قبل;after|بعد;with|مع;without|من غير;between|بين;about|عن;also|كمان;maybe|يمكن;really|فعلاً;very|قوي;too|زيادة عن اللزوم;enough|كفاية`.split(';').map(s=>s.trim().split('|')).filter(a=>a.length===2);
-const BANK=()=>{const a=CORE.map(([e,x])=>[e,x,'']);const all=a.concat((typeof CORE2!=='undefined'?CORE2:[]).filter(w=>w[0]!=='ganerate'),(typeof CORE3!=='undefined'?CORE3:[]),(typeof CORE4!=='undefined'?CORE4:[]));const seen=new Set();return all.filter(w=>{const k=w[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
-const goalCfg=()=>LS.get(GOAL_KEY,null);
+const BANK=()=>{const a=CORE.map(([e,x])=>[e,x,'']);const all=a.concat((typeof CORE2!=='undefined'?CORE2:[]),(typeof CORE3!=='undefined'?CORE3:[]),(typeof CORE4!=='undefined'?CORE4:[]));const seen=new Set();return all.filter(w=>{const k=w[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
+/* هدف واحد بس: من المسار (track.js) — مفيش yw.goal.v1 تاني */
+const goalCfg=()=>{try{const g=window.ywTrack&&ywTrack.goal();if(!g)return null;const L=(typeof myLevel==='function'&&myLevel())||{};const lvl={A1:'A2',A2:'B1',B1:'B2',B2:'C1',C1:'C1',C2:'C1'}[L.lvl]||'B2';const t=JSON.parse(localStorage.getItem('yw.track.v1')||'{}');return{lvl,days:g.weeks*7,start:g.start,mins:t.mins||30}}catch(e){return null}};
 const _dd=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
 function goalStats(){
   const g=goalCfg();if(!g)return null;const T=GOAL_LV[g.lvl],day=Math.max(1,_dd(g.start,today)+1),left=Math.max(0,g.days-day+1),f=Math.min(1,day/g.days);
@@ -25,16 +26,7 @@ function goalStats(){
   const wLeft=Math.max(0,T.words-words),perDay=Math.max(3,Math.round((left?Math.ceil(wLeft/left):wLeft)*((LS.get('yw.adapt',{})||{}).wf||1)));
   const newToday=srs.filter(c=>c.createdAt&&dstr(new Date(c.createdAt))===today&&c.kind==='vocab').length;
   return {g,T,day,left,f,words,les,sp,en:en_,tSp,tEn,done,exp,gap,perDay,newToday,expLes,pct:Math.round(done*100),status:gap>=3?'ahead':gap>=-5?'on':'behind'}}
-function goalSetup(cb){
-  let lvl='B1',days=90,mins=30;const ov=h('div',{class:'modal'}),c=h('div',{class:'card',style:'max-width:460px;width:100%'});ov.append(c);document.body.append(ov);
-  const opt=(arr,get,set,fmt)=>h('div',{class:'row',style:'flex-wrap:wrap;gap:8px;margin:8px 0'},...arr.map(v=>{const b=h('button',{class:'btn'+(get()===v?'':' ghost'),on:{click:()=>{set(v);draw()}}},fmt(v));return b}));
-  function draw(){const T=GOAL_LV[lvl],perDay=Math.ceil(T.words/days),hrs=Math.round(days*mins/60);
-    c.replaceChildren(h('h2',{text:'🎯 حدّد هدفك الزمني'}),h('b',{text:'عايز توصل لأنهي مستوى؟'}),opt(['A2','B1','B2','C1'],()=>lvl,v=>lvl=v,v=>GOAL_LV[v].n),
-      h('b',{text:'في كام يوم؟'}),opt([30,60,90,180,365],()=>days,v=>days=v,v=>v+' يوم'),
-      h('b',{text:'كام دقيقة في اليوم؟'}),opt([15,30,45,60],()=>mins,v=>mins=v,v=>v+' د'),
-      h('div',{class:'card',style:'background:var(--brand-soft);margin-top:8px'},h('div',{text:'الخطة: '+T.lessons+' دروس + '+T.words+' كلمة (حوالي '+perDay+' كلمة جديدة كل يوم) + '+Math.round(days*0.5)+' جلسة كلام + '+Math.round(days*0.5)+' كتابة.'}),h('div',{class:'mute',style:'margin-top:4px',text:'إجمالي وقتك: حوالي '+hrs+' ساعة.'+(perDay*1.5>mins?' ⚠️ ممكن الوقت ضيق على الكلمات، زوّد الدقايق أو الأيام.':'')}),(()=>{const ix=['A1','A2','B1','B2','C1'],cur=(myLevel()||{}).lvl,si=cur?ix.indexOf(cur):1,ti=ix.indexOf(lvl),need=Math.max(0,ti-si)*160,pct=need?Math.min(100,Math.round(hrs/need*100)):100,rec=need?Math.ceil(need*60/mins):0;return h('div',{style:'margin-top:6px;font-weight:600;color:'+(pct>=100?'#16a34a':pct>=60?'#b45309':'#dc2626'),text:(cur?'مستواك الحالي '+cur+'. ':'لسه معملتش تحديد مستوى (افترضت A2). ')+(need?'الانتقال لـ '+lvl+' بياخد عادةً حوالي '+need+' ساعة تعلّم موجّه. خطتك بتغطي '+pct+'% منها'+(pct<100?'، يعني هتوصل لمرحلة قريبة من '+lvl+' مش مضمون تكملها. للمستوى كامل محتاج حوالي '+rec+' يوم بنفس الدقايق.':' ✅'):'هدفك مستواك الحالي أو أقل.')})})()),
-      h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>{LS.set(GOAL_KEY,{lvl,days,mins,startLvl:(myLevel()||{}).lvl||null,start:today,baseWords:srs.filter(c=>(c.reps||0)>=1).length});ov.remove();toast('الخطة اتسجلت. أول يوم يبدأ دلوقتي 💪');if(cb)cb()}}},'ابدأ الخطة'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إلغاء')))}
-  draw()}
+function goalSetup(cb){if(window.ywGoalSetup)ywGoalSetup();else show('today')}
 function newWordsSession(root,back){
   const have=new Set(srs.map(c=>c.front.toLowerCase()));
   const pool=BANK().filter(([e])=>!have.has(e.toLowerCase()));
@@ -57,7 +49,7 @@ function viewPlan(m){
   const root=h('div');m.append(root);
   function menu(){
     const s=goalStats();
-    if(!s){root.replaceChildren(h('div',{class:'card hero2'},h('h2',{text:'🎯 خطتي'}),h('p',{class:'mute',text:'حدّد المستوى اللي عايزه، وفي كام يوم، وكام دقيقة يومياً. التطبيق هيحسب حصتك كل يوم ويقولك ماشي ولا متأخر.'}),h('button',{class:'btn',on:{click:()=>goalSetup(menu)}},'🎯 حدّد هدفي')),window.ywPath?ywPath.pathCard(false):'');return}
+    if(!s){root.replaceChildren(h('div',{class:'card hero2'},h('h2',{text:'🎯 خطتي'}),h('p',{class:'mute',text:'هدفك واحد بس وبيتحدد من «مساري»: إنت بتتعلم ليه ولحد إمتى.'}),h('button',{class:'btn',on:{click:()=>goalSetup(menu)}},'🎯 حدّد هدفك')),window.ywPath?ywPath.pathCard(false):'');return}
     const col=s.status==='behind'?'#dc2626':s.status==='ahead'?'#16a34a':'#4f46e5';
     const row=(t,a,b,go)=>h('button',{class:'card',style:'display:block;width:100%;text-align:start;cursor:pointer;border:1px solid var(--line)',on:{click:go}},h('div',{class:'row',style:'justify-content:space-between'},h('b',{text:t}),h('span',{class:'mute',text:a+' / '+b})),h('div',{class:'bar'},h('i',{style:'width:'+Math.min(100,Math.round(a/Math.max(1,b)*100))+'%'})));
     root.replaceChildren(h('div',{class:'card hero2'},h('h2',{text:'🎯 '+s.T.n+' في '+s.g.days+' يوم'}),h('div',{style:'font-size:15px;margin:4px 0',text:'يوم '+s.day+' من '+s.g.days+' • باقي '+s.left+' يوم'}),h('div',{class:'bar'},h('i',{style:'width:'+s.pct+'%;background:'+col})),
@@ -69,7 +61,7 @@ function viewPlan(m){
         h('div',{class:'step',role:'button',tabindex:'0',on:{click:()=>show('mistakes')}},h('span',{class:'ck',text:'🧠'}),h('div',{style:'flex:1'},h('b',{text:'راجع بطاقاتك'}),h('div',{class:'mute',style:'font-size:13px',text:'المراجعة هي اللي بتثبّت الكلمات'})),h('span',{class:'mute',text:'◀'})),
         h('div',{class:'step',role:'button',tabindex:'0',on:{click:()=>show('speak')}},h('span',{class:'ck',text:'🎤'}),h('div',{style:'flex:1'},h('b',{text:'دقيقتين كلام'}),h('div',{class:'mute',style:'font-size:13px',text:'نطق أو محادثة'})),h('span',{class:'mute',text:'◀'}))),
       row('🔤 كلمات اتعلّمتها',s.words,s.T.words,()=>newWordsSession(root,menu)),row('📘 دروس',s.les,s.T.lessons,()=>show('lessons')),row('🎤 جلسات كلام',s.sp,s.tSp,()=>show('speak')),row('✍️ كتابة',s.en,s.tEn,()=>show('write')),
-      h('div',{class:'row'},h('button',{class:'btn',on:{click:()=>gradTest(root,menu)}},'🎓 اختبار التخرج'),h('button',{class:'btn ghost',on:{click:()=>goalSetup(menu)}},'✏️ غيّر الهدف'),h('button',{class:'btn ghost',on:{click:()=>{if(confirm('تمسح الخطة؟')){localStorage.removeItem(GOAL_KEY);menu()}}}},'🗑 امسح الخطة')))}
+      h('div',{class:'row'},h('button',{class:'btn',on:{click:()=>gradTest(root,menu)}},'🎓 اختبار التخرج'),h('button',{class:'btn ghost',on:{click:()=>goalSetup(menu)}},'✏️ غيّر الهدف')))}
   menu()}
 /* اختبار التخرج: كل أسئلة تحديد المستوى (بدون توقف) + 4 جمل سمع، وتقرير قبل/بعد */
 function gradTest(root,back){

@@ -125,7 +125,7 @@ with P('track', {'viewport': {'width': 390, 'height': 844}}, seen=False) as p:
       return [...document.querySelectorAll('.modal h3')].map(h=>h.textContent).concat(['My manager ___ from Jordan.']).filter(t=>L.has(n(t)))})()""")
     ok(not over, 'placement never repeats lesson questions', over)
     for lv, want in (('A1', 'les:tobe'), ('A2', 'les:past'), ('B1', 'les:email'), ('B2', 'les:pastperf'), ('C1', 'les:repair')):
-        got = pg.evaluate("l=>{const t=JSON.parse(localStorage.getItem('yw.track.v1'));delete t.start;localStorage.setItem('yw.track.v1',JSON.stringify(t));LS.set('yw.level',{lvl:l,date:today});return ywTrack.where().pstep}", lv)
+        got = pg.evaluate("l=>{const t=JSON.parse(localStorage.getItem('yw.track.v1'));delete t.start;localStorage.setItem('yw.track.v1',JSON.stringify(t));LS.set('yw.level',{lvl:l,date:today});return ywTrack.pathUnits().find(u=>/^u\\d+$/.test(u[0])&&u[0]!=='u0')[6][0]}", lv)
         ok(got == want, 'level %s starts at its own unit' % lv, got)
     pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove());const t=JSON.parse(localStorage.getItem('yw.track.v1'));delete t.start;localStorage.setItem('yw.track.v1',JSON.stringify(t));LS.set('yw.level',{lvl:'B1',date:today});show('today')"); pg.wait_for_timeout(700)
     ok('الأسبوع 1 من 8' in pg.inner_text('.goalc'), 'home shows the goal and week X of Y', pg.inner_text('.goalc')[:80])
@@ -135,7 +135,7 @@ with P('track', {'viewport': {'width': 390, 'height': 844}}, seen=False) as p:
     pg.evaluate("entries.unshift({id:'t',date:today,kind:'journal',text:'x'})"); pg.wait_for_timeout(1800)
     ok('خلصت' in pg.inner_text('#trkBar'), 'step completion is detected')
     pg.get_by_role('button', name='الجاية').click(); pg.wait_for_timeout(800)
-    ok(pg.evaluate("JSON.parse(sessionStorage.getItem('yw.trk.step')).k") == 'les:email' and 'مساري' in pg.inner_text('.pghead .back'), 'then the next path step, header back to the path')
+    ok(pg.evaluate("JSON.parse(sessionStorage.getItem('yw.trk.step')).k") == 'wf:intro30:1' and 'مساري' in pg.inner_text('.pghead .back'), 'then the next path step, header back to the path')
     p.show('today', 500)
     lk = pg.evaluate("[...document.querySelectorAll('.trk-s')].map(l=>l.className.replace('trk-s ',''))")
     ok(lk[:2] == ['cur', 'lk'], 'later steps are locked', lk)
@@ -169,5 +169,93 @@ with P('loop', {'viewport': {'width': 390, 'height': 844}}) as p:
     ok(r[:3] == [1, 2, 3] and r[3] is None, 'echoes run 1 → 3 → 7 days then stop', r)
     errs = [e[1] for e in p.errs]
     ok(not errs, 'no JS errors (loop)', errs[:3])
+
+# 12) v68 changes — one test each
+with P('v68', {'viewport': {'width': 390, 'height': 844}}) as p:
+    p.go(); pg = p.pg; p.ai('ok')
+    pg.evaluate("LS.set('yw.level',{lvl:'B1',date:today});const t=JSON.parse(localStorage.getItem('yw.track.v1'));t.goal={k:'general',weeks:12,start:today};localStorage.setItem('yw.track.v1',JSON.stringify(t));show('today')"); pg.wait_for_timeout(700)
+    # (1) curated resources
+    r = pg.evaluate("ywTrack.pathUnits().map(u=>ywRes.list(u[0])).map(L=>L.length>=2&&L.length<=5&&L.every(x=>x.why&&/^https:\\/\\//.test(x.url)))")
+    ok(all(r), '1: every unit has curated links with a why line', r)
+    ok(pg.evaluate("[...document.querySelectorAll('.blk[data-b=b3] li b')].some(b=>/اتفرج 5 دقايق/.test(b.textContent))"), '1: one resource is in today\'s plan')
+    pg.evaluate("window.open=()=>null;ywRes.open(ywRes.pickToday('u0'))")
+    ok(pg.evaluate("ywTrack.isDone('res')"), '1: watching marks the resource done for today')
+    p.show('res', 400)
+    ok(pg.locator('#main a.resc').count() >= 7, '1: general resources screen')
+    # (2) no false success in chat when the engine is down
+    pg.evaluate("window.askJSON=async()=>{throw new Error('down')};LS.set('yw.drasha.v1',[{who:'bot',text:'Hi!'}]);LS.set('yw.drasha.topic','')")
+    p.show('dr', 500)
+    pg.fill('#main textarea', 'Yesterday I go to work early.'); pg.get_by_role('button', name='ابعت').click(); pg.wait_for_timeout(700)
+    t1 = pg.inner_text('#main .chatlog')
+    pg.fill('#main textarea', 'I like tea very much.'); pg.get_by_role('button', name='ابعت').click(); pg.wait_for_timeout(700)
+    t2 = pg.inner_text('#main .chatlog')
+    ok('سليمة' not in t2 and 'went' in t1 and 'مش متاحة' in t2, '2: engine down → no ✅, local grammar correction or "review unavailable"', t2[-200:])
+    p.ai('ok')
+    # (3) typed answer in "say it": lint + capped praise + mistake to review
+    pg.evaluate("srs.length=0;sessionStorage.setItem('yw.openLesson',String(LESSONS.findIndex(L=>L.id==='email')))"); p.show('lessons', 400); p.click_text('قولها بصوتك', 400)
+    pg.fill('#main textarea', 'I am write to apply for the Supply Planner position.'); pg.locator('#main button', has_text='اتأكد').click(); pg.wait_for_timeout(600)
+    fb = pg.inner_text('#main')
+    ok('ممتاز' not in fb and 'نحوية' in fb, '3: typed "I am write" is not praised', fb[-160:])
+    ok(pg.evaluate("srs.some(c=>c.kind==='mistake'&&/I am writing/.test(c.back))"), '3: the grammar mistake goes to review')
+    pg.locator('#main button', has_text='قولها تاني').click(); pg.wait_for_timeout(200)
+    pg.fill('#main textarea', 'I am writing to apply for the Supply Planner position.'); pg.locator('#main button', has_text='اتأكد').click(); pg.wait_for_timeout(500)
+    fb = pg.inner_text('#main')
+    ok('تشابه نصي' in fb and 'ممتاز' not in fb and '100%' not in fb, '3: correct typed text is capped at 70% "text similarity, not pronunciation"', fb[-160:])
+    # (4) one goal only
+    ok(pg.evaluate("localStorage.getItem('yw.goal.v1')") is None and pg.evaluate("!BANK().some(w=>w[0]==='ganerate')"), '4: no old goal key, dead filter gone')
+    p.show('plan', 400)
+    ok('امسح الخطة' not in pg.inner_text('#main'), '4: plan screen has no second goal system')
+    pg.evaluate("goalSetup()"); pg.wait_for_timeout(300)
+    ok(pg.query_selector('.trk-intro') is not None, '4: goal setup = the path goal')
+    pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove())")
+    # (5) boss fight without a mic
+    pg.evaluate("dict=null"); pg.evaluate("ywTrack.open('boss:u0a','u0')"); pg.wait_for_timeout(1200)
+    ok(pg.locator('#main .vc-typed textarea').is_visible(), '5: no mic → written roleplay')
+    for t in ['Hi, I am Ziad, a demand planner at a retail company.', 'My team handles sales forecasts and supplier claims.']:
+        pg.fill('#main .vc-typed textarea', t); pg.locator('#main .vc-typed button', has_text='ابعت').click(); pg.wait_for_timeout(900)
+    pg.locator('#main button', has_text='إنهاء').click(); pg.wait_for_timeout(1500)
+    ok(pg.evaluate("ywTrack.isDone('boss:u0a','u0')"), '5: boss can be completed by writing')
+    # (6) AI reliability
+    pg.evaluate("ywSetAI('free',true)")
+    ok('Pollinations' in pg.inner_text('#aiChip'), '6: one engine indicator with a unified name', pg.inner_text('#aiChip'))
+    pg.evaluate("ywSetAI('free',false,new Error('x'))")
+    ok('واقف' in pg.inner_text('#aiChip'), '6: indicator shows when the engine is down')
+    n = {'c': 0}
+    def fl(route):
+        n['c'] += 1
+        if n['c'] < 3: route.fulfill(status=503, body='busy')
+        else: route.fulfill(status=200, content_type='application/json', body=json.dumps({'choices': [{'message': {'content': '{"ok":true}'}}]}))
+    pg.route('**/text.pollinations.ai/**', fl)
+    res = pg.evaluate("__ywFreeCall('test').then(r=>r.ok)")
+    ok(res is True and n['c'] == 3, '6: Pollinations retries with backoff', n)
+    m = pg.evaluate("JSON.parse(localStorage.getItem('yw.settings.v1')||'{}').model||''")
+    ok('2.5-flash' not in m, '6: Gemini model is not the retired 2.5-flash', m)
+    # (7) supervising coach
+    sysp = pg.evaluate("drCoachSys()")
+    ctx = pg.evaluate("ywCoachCtx()")
+    ok('كوتش الإنجليزي' in sysp and 'تمرين واحد مشابه' in sysp and set(['level', 'unit', 'last_mistakes', 'streak', 'days_left']) <= set(ctx.keys()), '7: fixed coach prompt + progress JSON', ctx)
+    pg.evaluate("LS.set('yw.drasha.topic','coach')"); p.show('dr', 500)
+    pg.fill('#main textarea', 'I want practice for interview'); pg.get_by_role('button', name='ابعت').click(); pg.wait_for_timeout(700)
+    ok('Progress (JSON' in (pg.evaluate("window.__drLastPrompt") or ''), '7: progress JSON is sent with the request')
+    # (8) intro-at-work unit from any level
+    u0 = pg.evaluate("['A1','C1'].map(l=>{const t=JSON.parse(localStorage.getItem('yw.track.v1'));delete t.start;localStorage.setItem('yw.track.v1',JSON.stringify(t));LS.set('yw.level',{lvl:l,date:today});return ywTrack.pathUnits()[0][0]})")
+    st = pg.evaluate("ywTrack.pathUnits()[0][6]")
+    ok(u0 == ['u0', 'u0'] and 'boss:u0a' in st and 'boss:u0b' in st, '8: "introduce yourself at work" first for every level, with 30s + 60s bosses', st)
+    # (9) work-domain units
+    ids = pg.evaluate("ywTrack.pathUnits().map(u=>u[0])")
+    ok(all(x in ids for x in ['dsales', 'dclaim', 'dfin']), '9: sales / claims / finance units in the path', ids)
+    ok(pg.evaluate("['pitch','claim','invq'].every(i=>WRT.some(w=>w.id===i))&&['cust','clm','pay'].every(i=>CALLS.some(c=>c.id===i))&&['r9','r10','r11'].every(i=>RD.some(r=>r.id===i))"), '9: domain writing, calls and listening exist')
+    pg.evaluate("sessionStorage.setItem('yw.deep',JSON.stringify({r:'voc',id:'sales'}));show('voc')"); pg.wait_for_timeout(400)
+    pg.get_by_role('button', name='ضيف الـ10 للمراجعة').click(); pg.wait_for_timeout(600)
+    ok(pg.evaluate("ywTrack.isDone('voc:sales')"), '9: domain vocabulary step completes')
+    # (10) three ~10-minute sessions, notification opens the block's task and ticks it
+    p.show('today', 600)
+    ok(pg.evaluate("[...document.querySelectorAll('.coachp .blk')].map(b=>b.dataset.b).join()") == 'b1,b2,b3', '10: three labelled sessions')
+    pg.evaluate("ywOpenBlock('b1')"); pg.wait_for_timeout(600)
+    ok(pg.evaluate("JSON.parse(sessionStorage.getItem('yw.trk.step')).blk") == 'b1' and pg.evaluate('location.hash') == '#write', '10: notification → the session\'s quick task')
+    pg.evaluate("entries.unshift({id:'n',date:today,kind:'journal',text:'x'})"); pg.wait_for_timeout(1800)
+    ok(pg.evaluate("(JSON.parse(localStorage.getItem('yw.blocks.v1')||'{}')[today]||{}).b1") is True, '10: finishing it ticks the morning session')
+    errs = [e[1] for e in p.errs]
+    ok(not errs, 'no JS errors (v68)', errs[:3])
 
 print('BUGS', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')

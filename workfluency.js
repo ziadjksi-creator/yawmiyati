@@ -1,6 +1,6 @@
 /* يومياتي — عن نفسي وشغلي: تعريف بنفسك + شرح طريقة شغلك، بسلّم 5 مراحل لحد الطلاقة */
 const WF_KEY='yw.wf.v1';
-const WF_TASKS=['classify new products into categories','clean and enrich product data','match Arabic and English product names','follow up on supplier fill rate','plan stock distribution to branches','build automated Excel reports','reconcile receipts with purchase orders','analyze sales and stock levels'];
+const WF_TASKS=['classify new products into categories','clean and enrich product data','match Arabic and English product names','follow up on supplier fill rate','plan stock distribution to branches','build automated Excel reports','reconcile receipts with purchase orders','analyze sales and stock levels','forecast demand and plan orders','follow up with customers and track sales targets','handle supplier claims and compensation','check invoices and payment terms','prepare the weekly sales report'];
 const WF_TOOLS=['Excel','Power Query','Python','n8n','the ERP system','Power Automate'];
 const WF_PROC=[
  {id:'p_class',t:'إزاي بتصنّف منتج جديد',q:'How do you classify a new product?',steps:['First, I receive the product name and barcode from the supplier.','Then, I check the brand and translate the Arabic name into English.','After that, I choose the right category and sub-category.','Next, I add the missing details, like size and type.','Finally, I review the data and upload it to the system.']},

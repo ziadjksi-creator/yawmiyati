@@ -9,7 +9,7 @@
   try{
     ARR.forEach(k=>{const v=get(k);if(v===undefined)return;if(!Array.isArray(v))return drop(k);const c=v.filter(isObj);if(c.length!==v.length){localStorage.setItem(k,JSON.stringify(c));fixed.push(k)}});
     OBJ.forEach(k=>{const v=get(k);if(v===undefined)return;if(!isObj(v))drop(k)});
-    {const v=get('yw.goal.v1');if(v!==undefined&&!(isObj(v)&&typeof v.lvl==='string'&&/^(A2|B1|B2|C1)$/.test(v.lvl)&&+v.days>0&&typeof v.start==='string'))drop('yw.goal.v1')}
+    
     {const v=get('yw.wf.v1');if(v!==undefined){if(!isObj(v)||!isObj(v.scripts)||(v.prog!=null&&!isObj(v.prog)))drop('yw.wf.v1');else{let ch=false;if(!v.prog){v.prog={};ch=true}Object.keys(v.scripts).forEach(id=>{const s=v.scripts[id];if(!isObj(s)||typeof s.text!=='string'){delete v.scripts[id];ch=true}});Object.keys(v.prog).forEach(id=>{if(!isObj(v.prog[id])){delete v.prog[id];ch=true}});if(ch){localStorage.setItem('yw.wf.v1',JSON.stringify(v));fixed.push('yw.wf.v1')}}}}
     {const v=get('yw.coach.v1');if(v!==undefined&&!(isObj(v)&&Array.isArray(v.blocks)&&typeof v.date==='string'))drop('yw.coach.v1')}
     {const v=get('yw.level');if(v!==undefined&&!(isObj(v)&&typeof v.lvl==='string'))drop('yw.level')}

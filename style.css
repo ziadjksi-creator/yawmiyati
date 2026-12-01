@@ -735,3 +735,20 @@ body:has(.modal) #trkBar{display:none}
 .wk7c i.full{background:var(--brand)}
 .wk7c .v{font-size:11px;color:var(--mute);min-height:14px}
 .wk7c .l{font-size:11px;color:var(--mute)}
+
+.aichip{border:0;cursor:pointer;font:inherit;font-size:12px}
+.aichip.bad{background:#fde8e8;color:#9b1c1c}
+@media(prefers-color-scheme:dark){.aichip.bad{background:#3a1515;color:#fca5a5}}
+.fx.unav{background:rgba(242,166,0,.14);border-radius:8px;padding:6px 8px;font-size:13px}
+
+/* ===== v68: 3 جلسات × 10 د + مصادر ===== */
+.coachp .blk{border-top:1px solid rgba(255,255,255,.14);padding:8px 0 2px}
+.coachp .blk-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:rgba(255,255,255,.8)}
+.coachp .blk-h span{font-size:12px}
+.coachp .blk.now .blk-h b{color:var(--marker)}
+.coachp .blk.dn .blk-h span{color:#7ee2c9}
+.coachp .blk ol{margin:4px 0 6px}
+.coachp .blk li{padding:5px 0;border-top:0}
+.resc{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit;padding:12px 14px}
+.resc b{font-size:14px}
+.resc span{font-size:12px}

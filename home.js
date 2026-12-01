@@ -40,7 +40,7 @@ const _vg=window.viewGroup;
 window.viewGroup=function(m,g,sub){
   if(!sub&&HUBS[g]){killCharts&&killCharts();return hub(m,g)}
   const subs=SUBS[g];if(!subs)return _vg(m,g,sub);const it=subs.find(x=>x[0]===sub)||subs[0];const M=META[it[0]]||[,it[1].replace(/^\S+\s/,''),''];
-  const body=h('div');m.append(h('div',{class:'pghead'},(()=>{const inT=!!sessionStorage.getItem('yw.trk.step');return h('button',{class:'back',on:{click:()=>{if(inT)sessionStorage.removeItem('yw.trk.step');show(inT?'today':window.__trackOn?'free':g)}}},'› '+(inT?'مساري':window.__trackOn?'تمرين حر':HUBS[g]?HUBS[g].t:'رجوع'))})(),h('div',{},h('h2',{text:M[1]||it[1]}))),body);
+  const body=h('div');m.append(h('div',{class:'pghead'},(()=>{const inT=!!sessionStorage.getItem('yw.trk.step')||it[0]==='res';return h('button',{class:'back',on:{click:()=>{if(inT)sessionStorage.removeItem('yw.trk.step');show(inT?'today':window.__trackOn?'free':g)}}},'› '+(inT?'مساري':window.__trackOn?'تمرين حر':HUBS[g]?HUBS[g].t:'رجوع'))})(),h('div',{},h('h2',{text:M[1]||it[1]}))),body);
   try{it[2](body)}catch(e){body.append(h('div',{class:'err',text:'حصلت مشكلة في الشاشة دي: '+e.message}))}};
 
 /* ===== الرئيسية ===== */

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="67">
+<meta name="build" content="68">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — إنجليزي الشغل</title>
@@ -15,12 +15,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v67</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
-  <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v68</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
+  <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><button class="pill aichip" id="aiChip" title="محرك الذكاء">🤖 —</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
 <div class="today" id="today"></div>
@@ -31,31 +31,31 @@
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
-<script src="guard.js?v=67"></script>
-<script src="icons.js?v=67"></script>
+<script src="guard.js?v=68"></script>
+<script src="icons.js?v=68"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
-<script src="cat.js?v=67"></script>
-<script src="app-shim.js?v=67"></script>
-<script src="lessons.js?v=67"></script>
-<script src="lessons2.js?v=67"></script>
-<script src="lessons3.js?v=67"></script>
-<script src="lint.js?v=67"></script>
-<script src="why.js?v=67"></script>
-<script src="words2.js?v=67"></script>
-<script src="dict.js?v=67"></script>
-<script src="words3.js?v=67"></script>
-<script src="goal.js?v=67"></script>
-<script src="interview.js?v=67"></script>
-<script src="writing.js?v=67"></script>
-<script src="talk.js?v=67"></script>
-<script src="chitchat.js?v=67"></script>
-<script src="workfluency.js?v=67"></script>
-<script src="reading.js?v=67"></script>
-<script src="path.js?v=67"></script>
-<script src="coach.js?v=67"></script>
-<script src="pron.js?v=67"></script>
-<script src="diag.js?v=67"></script>
+<script src="cat.js?v=68"></script>
+<script src="app-shim.js?v=68"></script>
+<script src="lessons.js?v=68"></script>
+<script src="lessons2.js?v=68"></script>
+<script src="lessons3.js?v=68"></script>
+<script src="lint.js?v=68"></script>
+<script src="why.js?v=68"></script>
+<script src="words2.js?v=68"></script>
+<script src="dict.js?v=68"></script>
+<script src="words3.js?v=68"></script>
+<script src="goal.js?v=68"></script>
+<script src="interview.js?v=68"></script>
+<script src="writing.js?v=68"></script>
+<script src="talk.js?v=68"></script>
+<script src="chitchat.js?v=68"></script>
+<script src="workfluency.js?v=68"></script>
+<script src="reading.js?v=68"></script>
+<script src="path.js?v=68"></script>
+<script src="coach.js?v=68"></script>
+<script src="pron.js?v=68"></script>
+<script src="diag.js?v=68"></script>
 
 <script>
 "use strict";
@@ -191,6 +191,7 @@ const l1b=m=>{const r=m&&m.l1?ARB.find(x=>x.id===m.l1):null;return r?h('span',{c
 const SUBS={learn:[['plan','🎯 خطتي',m=>viewPlan(m)],['diag','🩺 تشخيص',m=>viewDiag(m)],['lessons','📘 الدروس',m=>viewLessons(m)],['rd','📰 قراءة وسمع',m=>viewReading(m)],['work','🎯 مسار الشغل',m=>viewPractice(m)],['words','📖 كلمات',m=>viewWords(m)],['challenge','🏆 تحدي 90',m=>viewChallenge(m)],['mistakes','🧠 مراجعة',m=>viewReview(m)],['games','🎮 ألعاب',m=>viewGames(m)],['test','⏱️ اختبار',m=>viewTest(m)]],
   talk:[['wf','🎙️ عن شغلي',m=>viewWorkTalk(m)],['vc','📞 مكالمة صوتية',m=>viewVoiceCall(m)],['dr','🗨️ دردشة',m=>viewDarsha(m)],['job','🎯 تحضير وظيفة',m=>viewJobPrep(m)],['iv','💼 مقابلات',m=>viewInterview(m)],['call','📞 تدريب حر',m=>viewCall(m)],['wr','✍️ كتابة شغل',m=>viewWriting(m)],['speak','🗣️ نطق',m=>{viewPron(m);viewSpeak(m)}],['chat','💬 محادثة',m=>viewChat(m)]]};
 const ROUTE={iv:['talk','iv'],wr:['talk','wr'],dr:['talk','dr'],wf:['talk','wf'],vc:['talk','vc'],job:['talk','job'],call:['talk','call'],plan:['learn','plan'],diag:['learn','diag'],lessons:['learn','lessons'],rd:['learn','rd'],games:['learn','games'],work:['learn','work'],words:['learn','words'],challenge:['learn','challenge'],mistakes:['learn','mistakes'],test:['learn','test'],learn:['learn',null],speak:['talk','speak'],chat:['talk','chat'],talk:['talk',null]};
+SUBS.learn.push(['voc','🔤 كلمات المجال',m=>viewVoc(m)],['res','📺 مصادر مختارة',m=>viewRes(m)]);ROUTE.voc=['learn','voc'];ROUTE.res=['learn','res'];
 SUBS.free=['vc','dr','job','mistakes','speak'].map(id=>[...SUBS.learn,...SUBS.talk].find(x=>x[0]===id)).filter(Boolean);ROUTE.free=['free',null];
 function viewGroup(m,g,sub){
   const subs=SUBS[g];let cur=sub||sessionStorage.getItem('sub.'+g)||subs[0][0];if(!subs.some(x=>x[0]===cur))cur=subs[0][0];
@@ -1573,9 +1574,9 @@ if(BUILD&&LS.get('yw.seen',0)!==BUILD)setTimeout(showWhatsNew,9000);
 /* ---------- smart notifications (native local notifications in the APK) ---------- */
 const Notif=(()=>{
   const KEY='yw.notif.v1';
-  const DEF=['09:00','11:00','13:30','15:30','17:30','19:00','20:30','22:00'];
+  const OLD=['09:00','11:00','13:30','15:30','17:30','19:00','20:30','22:00'],DEF=['09:00','14:00','20:30']; /* 3 جلسات × 10 د: الصبح / نص اليوم / بالليل */
   const cfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-    if(!c.times||(c.times.length===4&&c.times[0]==='09:30'))c.times=DEF;if(c.on===undefined)c.on=true;return c};
+    if(!c.times||(c.times.length===4&&c.times[0]==='09:30')||c.times.join()===OLD.join())c.times=DEF;if(c.on===undefined)c.on=true;return c};
   const save=c=>{try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
   const LN=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications};
   const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -1615,15 +1616,15 @@ const Notif=(()=>{
         const [H,M]=tm.split(':').map(Number),at=new Date();at.setDate(at.getDate()+d);at.setHours(H,M+Math.floor(Math.random()*20),0,0);
         if(at.getTime()<=now+60000)continue;
         if(d===0&&H>=21&&doneToday)continue; /* already practised today: no "don't break your streak" nag tonight */
-        const n=content(H>=21?'night':'day');
-        list.push({id:id++,title:n.t,body:n.b,schedule:{at,allowWhileIdle:true},extra:{route:n.route}})}
+        const blk=H<12?'b1':H<18?'b2':'b3',bn=window.ywBlockNote?ywBlockNote(blk):null,n=bn?{t:bn.t,b:bn.b,route:'today'}:content(H>=21?'night':'day');
+        list.push({id:id++,title:n.t,body:n.b,schedule:{at,allowWhileIdle:true},extra:{route:n.route,block:blk}})}
       if(list.length)await ln.schedule({notifications:list});
     }catch(e){}
   }
   function init(){
     const ln=LN();if(!ln)return;
     let lastPlan=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden&&Date.now()-lastPlan>15*60000){lastPlan=Date.now();plan()}});
-    try{ln.addListener('localNotificationActionPerformed',a=>{const r=a&&a.notification&&a.notification.extra&&a.notification.extra.route;if(r)show(r)})}catch(e){}
+    try{ln.addListener('localNotificationActionPerformed',a=>{const x=a&&a.notification&&a.notification.extra||{};if(x.block&&window.ywOpenBlock)ywOpenBlock(x.block);else if(x.route)show(x.route)})}catch(e){}
     plan()}
   async function status(){const ln=LN();if(!ln)return 'web';try{return (await ln.checkPermissions()).display}catch(e){return 'unknown'}}
   async function ask(){const ln=LN();if(!ln)return 'web';try{const r=await ln.requestPermissions();return r.display}catch(e){return 'error:'+(e.message||e)}}
@@ -1659,11 +1660,12 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
-<script src="ux.js?v=67"></script>
-<script src="analytics.js?v=67"></script>
-<script src="home.js?v=67"></script>
-<script src="loop.js?v=67"></script>
-<script src="progress.js?v=67"></script>
-<script src="track.js?v=67"></script>
+<script src="ux.js?v=68"></script>
+<script src="analytics.js?v=68"></script>
+<script src="home.js?v=68"></script>
+<script src="res.js?v=68"></script>
+<script src="loop.js?v=68"></script>
+<script src="progress.js?v=68"></script>
+<script src="track.js?v=68"></script>
 </body>
 </html>

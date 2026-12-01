@@ -62,3 +62,37 @@ LESSONS.push({id:'colloc',lv:'C1',t:'فخ الترجمة الحرفية من ا�
  ar:['في B2/C1 المشكلة مش القواعد؛ المشكلة جمل صحيحة بس بتفضح إنك بتترجم من العربي.','"افتح موضوع" مش open a topic، دي bring up. "نتابع" مش make a follow-up، دي follow up. "أراجع الملف" = review the file (revise معناها يعدّل).','التطبيق دلوقتي بيصطاد التركيبات دي في الدردشة والكتابة والمكالمات ويقولك البديل.'],
  ex:[['I\'d like to bring up one point.','عايز أفتح نقطة.'],['I will follow up with the supplier.','هتابع مع المورد.'],['We ran out of stock.','المخزون خلص.'],['Sorry, I didn\'t quite catch that.','آسف، ماسمعتش كويس.']],
  q:[['m','"هتابع مع المورد" =',['I will make a follow-up with the supplier','I will follow up with the supplier','I will follow the supplier'],1],['m','"عايز أفتح موضوع" =',['I want to open a topic','I want to bring up something','I want to start a subject'],1],['m','"أراجع الملف" =',['revise the file','review the file','repeat the file'],1],['m','"بقالي 3 سنين هنا" =',['I am here since 3 years','I have been here for 3 years','I am here from 3 years'],1],['f','We ___ out of stock yesterday. (ran)',['ran']],['t','لازم نلحق الديدلاين',['we must meet the deadline','we need to meet the deadline','we have to meet the deadline']]]});
+/* ===== قواعد محلية للنحو (بتشتغل حتى لو الذكاء الاصطناعي واقع) ===== */
+(function(){
+const IRR={go:'went',do:'did',send:'sent',make:'made',get:'got',have:'had',see:'saw',take:'took',come:'came',buy:'bought',write:'wrote',meet:'met',give:'gave',tell:'told',say:'said',pay:'paid',find:'found',leave:'left',speak:'spoke',think:'thought',know:'knew',begin:'began',lose:'lost',sell:'sold',bring:'brought'};
+const past=v=>IRR[v]||(/e$/.test(v)?v+'d':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ied':v+'ed');
+const BASE='go|do|send|make|get|have|see|take|come|buy|write|meet|give|tell|say|pay|find|leave|speak|think|know|begin|lose|sell|bring|check|work|call|talk|finish|start|visit|order|ask|help|plan|prepare|deliver|receive|update|study|try|need|want|like';
+const ING='write|go|work|send|make|do|call|check|meet|apply|talk|finish|start|wait|prepare|plan|deliver|look|try|study|come|run|follow';
+const STATE='want|need|like|know|agree|understand|believe|have';
+function ywGrammar(t){const s=' '+String(t||'').replace(/\s+/g,' ')+' ',low=s.toLowerCase(),out=[];
+  const add=(bad,good,ar)=>{if(!out.some(o=>o.bad===bad))out.push({bad,good,ar})};
+  /* 1) وقت ماضي + فعل مضارع: yesterday I go */
+  if(/\b(yesterday|last (week|month|year|night|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\d+ (days?|weeks?|months?|years?) ago|ago)\b/.test(low)){
+    const re=new RegExp('\\b(i|we|you|they|he|she|it)\\s+('+BASE+')\\b','ig');let m;
+    while((m=re.exec(s))){const pre=low.slice(Math.max(0,m.index-12),m.index);if(/\b(did|will|to|can|could|would|should|must|didn't|don't)\s*$/.test(pre))continue;const v=m[2].toLowerCase();add(m[0].trim(),m[1]+' '+past(v),'مع yesterday / last / ago الفعل بيبقى ماضي: '+v+' ← '+past(v))}}
+  /* 2) am/is/are + فعل في أصله: I am write */
+  {const re=new RegExp('\\b(i am|i\'m|he is|she is|it is|we are|they are|you are|am|is|are)\\s+('+ING+'|'+STATE+')\\b','ig');let m;
+   while((m=re.exec(s))){const v=m[2].toLowerCase(),sub=m[1];if(/^(am|is|are)$/i.test(sub)&&/\b(what|where|how|this|that|there)\s*$/i.test(low.slice(0,m.index)))continue;
+     if(STATE.split('|').includes(v)){const p=sub.split(/\s|'/)[0];add(m[0],(p.toLowerCase()==='am'||p.toLowerCase()==='i'?'I':p)+' '+v,'"'+v+'" فعل حالة: من غير am/is/are — I '+v)}
+     else add(m[0],sub+' '+(v==='run'?'running':v.replace(/e$/,'')+'ing').replace(/^(writ|com|tak|mak)ing$/,'$1ing'),'بعد am / is / are الفعل بياخد ing: '+v+'ing — أو شيل am')}}
+  /* 3) did + ماضي: did you went */
+  {const m=low.match(/\bdid(n't| not)?\s+(\w+\s+)?(went|sent|made|got|saw|took|came|bought|wrote|met|told|said|paid|\w+ed)\b/);if(m&&!/\b(need|used)\b/.test(m[3]))add(m[0].trim(),m[0].trim().replace(m[3],Object.keys(IRR).find(k=>IRR[k]===m[3])||m[3].replace(/ed$/,'')),'بعد did الفعل بيرجع لأصله: did + '+(Object.keys(IRR).find(k=>IRR[k]===m[3])||m[3].replace(/ed$/,'')))}
+  /* 4) can/must/should/will + to */
+  {const m=low.match(/\b(can|must|should|will|could|would)\s+to\s+\w+/);if(m)add(m[0],m[0].replace(' to ',' '),'بعد '+m[1]+' الفعل في أصله من غير to')}
+  /* 5) he/she/it + فعل من غير s */
+  {const re=/\b(he|she|it)\s+(work|go|have|do|need|want|like|make|send|check|call|live|know|think)\b/ig;let m;while((m=re.exec(s))){const pre=low.slice(Math.max(0,m.index-12),m.index);if(/\b(does|did|doesn't|didn't|will|can|could|should|must|would|to|let|make|help)\s*$/.test(pre))continue;const v=m[2].toLowerCase(),f={have:'has',go:'goes',do:'does'}[v]||v+'s';add(m[0],m[1]+' '+f,'مع he/she/it في المضارع الفعل بياخد s: '+f)}}
+  /* 6) more + er */
+  {const m=low.match(/\bmore (better|worse|easier|faster|bigger|cheaper|higher|lower)\b/);if(m)add(m[0],m[1],'مفيش more مع الصفة اللي فيها er')}
+  /* 7) a + صوت متحرك */
+  {const m=low.match(/\ba (apple|email|order|invoice|offer|update|issue|answer|hour|idea|item|account|update|error|example)\b/);if(m)add(m[0],'an '+m[1],'an قبل الكلمة اللي بتبدأ بصوت متحرك')}
+  return out.slice(0,4)}
+window.ywGrammar=ywGrammar;
+/* فحص كامل: ترجمة حرفية + نحو */
+window.ywCheck=t=>{let a=[];try{a=a.concat(ywLint(t))}catch(e){}try{a=a.concat(ywGrammar(t))}catch(e){}return a.slice(0,5)};
+window.ywFixText=(t,L)=>(L||ywCheck(t)).reduce((s,x)=>{const g=String(x.good).split(' / ')[0];const i=s.toLowerCase().indexOf(String(x.bad).toLowerCase());return i>=0?s.slice(0,i)+g+s.slice(i+String(x.bad).length):s},String(t));
+})();
