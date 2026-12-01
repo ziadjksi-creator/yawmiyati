@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="47">
+<meta name="build" content="48">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v47</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v48</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -188,11 +188,11 @@ function viewGroup(m,g,sub){
   draw()}
 function show(t){
   const R=ROUTE[t],tab=R?R[0]:t;
-  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.t===({history:'me',progress:'me'}[tab]||tab));
+  for(const b of document.querySelectorAll('nav button'))b.classList.toggle('on',b.dataset.t===({history:'me',progress:'me',an:'me'}[tab]||tab));
   try{history.replaceState(null,'','#'+t)}catch(e){location.hash=t}
   killCharts();const m=$('#main');m.replaceChildren();
   if(R)return viewGroup(m,R[0],R[1]);
-  ({today:viewToday,write:viewWrite,me:m2=>viewMe(m2,'history'),history:m2=>viewMe(m2,'history'),progress:m2=>viewMe(m2,'progress')}[tab]||viewToday)(m);
+  ({today:viewToday,write:viewWrite,me:m2=>viewMe(m2,'an'),an:m2=>viewMe(m2,'an'),history:m2=>viewMe(m2,'history'),progress:m2=>viewMe(m2,'progress')}[tab]||viewToday)(m);
 }
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
 
@@ -292,7 +292,8 @@ function weeklyReport(){
   return h('div',{class:'card'},h('h2',{text:'📊 تقرير أسبوعك'}),...rows.map(([k,v])=>h('div',{class:'mist wrow'},h('span',{style:'flex:1',text:k}),h('b',{text:v}))),h('div',{class:'mute',style:'margin-top:8px',text:msg}))}
 function viewMe(m,sub){
   const seg=h('div',{class:'seg'}),body=h('div');
-  [['history','🗂️ السجل'],['progress','📈 التقدّم']].forEach(([k,l])=>seg.append(h('button',{class:'seg-b'+(k===sub?' on':''),on:{click:()=>{killCharts();m.replaceChildren();viewMe(m,k)}}},l)));
+  [['an','📊 تحليلاتي'],['history','🗂️ السجل'],['progress','📈 التقدّم']].forEach(([k,l])=>seg.append(h('button',{class:'seg-b'+(k===sub?' on':''),on:{click:()=>{killCharts();m.replaceChildren();viewMe(m,k)}}},l)));
+  if(sub==='an'){m.append(seg,body);try{viewAnalytics(body)}catch(e){body.append(h('div',{class:'err',text:'التحليلات: '+e.message}))}return}
   m.append(seg,weeklyReport(),body);(sub==='progress'?viewProgress:viewHistory)(body);
 }
 
@@ -1629,5 +1630,6 @@ init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
 <script src="ux.js"></script>
+<script src="analytics.js"></script>
 </body>
 </html>

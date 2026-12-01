@@ -511,3 +511,12 @@ nav button{flex:1 1 0;min-width:0}
 @media (prefers-color-scheme:dark){.streak{color:var(--accent)}}
 :root[data-theme=dark] .streak,[data-theme=dark] .streak{color:var(--accent)}
 details>summary{min-height:36px;display:flex;align-items:center}
+
+/* v48: analytics charts */
+.vz{width:100%;height:auto;display:block;overflow:visible}
+.vz text{font-family:inherit}
+.vz-tip{position:fixed;z-index:9999;display:none;pointer-events:none;background:var(--card);color:var(--ink,inherit);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;padding:6px 10px;font-size:13px;white-space:nowrap}
+.vz-sp{flex:0 0 auto;width:110px;height:32px;overflow:visible}
+.hero2 .vz-kpi{background:rgba(255,255,255,.16);color:#fff}
+.hero2 .vz-kpi .mute,.hero2 .vz-kpi span{color:rgba(255,255,255,.85)!important}
+.vz,.vz-sp{direction:ltr}

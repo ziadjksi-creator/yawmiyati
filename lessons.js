@@ -100,4 +100,4 @@ function viewLessons(m){
       box.append(h('div',{class:'row',style:'margin-top:10px'},li>=0?h('button',{class:'btn ghost',on:{click:()=>lesson(li)}},'↺ أعيد'):'',pass&&li>=0&&li+1<LESSONS.length?h('button',{class:'btn',on:{click:()=>lesson(li+1)}},'الدرس اللي بعده ▶'):'',h('button',{class:'btn ghost',on:{click:menu}},'← الدروس')));
       root.replaceChildren(box)}
     draw()}
-  menu()}
+  {const ol=sessionStorage.getItem('yw.openLesson');if(ol!=null){sessionStorage.removeItem('yw.openLesson');const k=+ol;if(LESSONS[k]){lesson(k);return}}}menu()}

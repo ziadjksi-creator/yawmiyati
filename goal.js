@@ -22,7 +22,7 @@ function goalStats(){
   const r=(a,b)=>Math.min(1,a/Math.max(1,b));
   const done=(r(words,T.words)*0.4+r(les,T.lessons)*0.3+r(sp,tSp)*0.15+r(en_,tEn)*0.15),exp=(Math.min(1,f)*0.4+r(expLes,T.lessons)*0.3+f*0.3);
   const gap=Math.round((done-exp)*100);
-  const wLeft=Math.max(0,T.words-words),perDay=left?Math.ceil(wLeft/left):wLeft;
+  const wLeft=Math.max(0,T.words-words),perDay=Math.max(3,Math.round((left?Math.ceil(wLeft/left):wLeft)*((LS.get('yw.adapt',{})||{}).wf||1)));
   const newToday=srs.filter(c=>c.createdAt&&new Date(c.createdAt).toISOString().slice(0,10)===today&&c.kind==='vocab').length;
   return {g,T,day,left,f,words,les,sp,en:en_,tSp,tEn,done,exp,gap,perDay,newToday,expLes,pct:Math.round(done*100),status:gap>=3?'ahead':gap>=-5?'on':'behind'}}
 function goalSetup(cb){
