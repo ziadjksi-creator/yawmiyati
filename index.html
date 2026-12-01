@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="48">
+<meta name="build" content="49">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v48</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v49</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -52,6 +52,7 @@
 <script src="workfluency.js"></script>
 <script src="reading.js"></script>
 <script src="path.js"></script>
+<script src="coach.js"></script>
 
 <script>
 "use strict";
@@ -177,8 +178,8 @@ const l1b=m=>{const r=m&&m.l1?ARB.find(x=>x.id===m.l1):null;return r?h('span',{c
 
 /* ---------- tabs ---------- */
 const SUBS={learn:[['plan','🎯 خطتي',m=>viewPlan(m)],['lessons','📘 الدروس',m=>viewLessons(m)],['rd','📰 قراءة وسمع',m=>viewReading(m)],['work','🎯 مسار الشغل',m=>viewPractice(m)],['words','📖 كلمات',m=>viewWords(m)],['challenge','🏆 تحدي 90',m=>viewChallenge(m)],['mistakes','🧠 مراجعة',m=>viewReview(m)],['games','🎮 ألعاب',m=>viewGames(m)],['test','⏱️ اختبار',m=>viewTest(m)]],
-  talk:[['wf','🎙️ عن شغلي',m=>viewWorkTalk(m)],['dr','🗨️ دردشة',m=>viewDarsha(m)],['speak','🎤 نطق',m=>{viewSpeak(m);viewSounds(m)}],['chat','💬 محادثة',m=>viewChat(m)],['iv','💼 مقابلات',m=>viewInterview(m)],['wr','✍️ كتابة شغل',m=>viewWriting(m)],['call','📞 تدريب حر',m=>viewCall(m)]]};
-const ROUTE={iv:['talk','iv'],wr:['talk','wr'],dr:['talk','dr'],wf:['talk','wf'],call:['talk','call'],plan:['learn','plan'],lessons:['learn','lessons'],rd:['learn','rd'],games:['learn','games'],work:['learn','work'],words:['learn','words'],challenge:['learn','challenge'],mistakes:['learn','mistakes'],test:['learn','test'],learn:['learn',null],speak:['talk','speak'],chat:['talk','chat'],talk:['talk',null]};
+  talk:[['wf','🎙️ عن شغلي',m=>viewWorkTalk(m)],['vc','📞 مكالمة صوتية',m=>viewVoiceCall(m)],['dr','🗨️ دردشة',m=>viewDarsha(m)],['job','🎯 تحضير وظيفة',m=>viewJobPrep(m)],['iv','💼 مقابلات',m=>viewInterview(m)],['call','📞 تدريب حر',m=>viewCall(m)],['wr','✍️ كتابة شغل',m=>viewWriting(m)],['speak','🎤 نطق',m=>{viewSpeak(m);viewSounds(m)}],['chat','💬 محادثة',m=>viewChat(m)]]};
+const ROUTE={iv:['talk','iv'],wr:['talk','wr'],dr:['talk','dr'],wf:['talk','wf'],vc:['talk','vc'],job:['talk','job'],call:['talk','call'],plan:['learn','plan'],lessons:['learn','lessons'],rd:['learn','rd'],games:['learn','games'],work:['learn','work'],words:['learn','words'],challenge:['learn','challenge'],mistakes:['learn','mistakes'],test:['learn','test'],learn:['learn',null],speak:['talk','speak'],chat:['talk','chat'],talk:['talk',null]};
 function viewGroup(m,g,sub){
   const subs=SUBS[g];let cur=sub||sessionStorage.getItem('sub.'+g)||subs[0][0];if(!subs.some(x=>x[0]===cur))cur=subs[0][0];
   const bar=h('div',{class:'seg'}),body=h('div');m.append(bar,body);
@@ -343,7 +344,7 @@ function viewToday(m){
       h('div',{class:'bar',title:X.hi?'باقي '+(X.hi-X.xp)+' XP للمستوى اللي بعده':'أعلى مستوى!'},h('i',{style:'width:'+Math.round(X.pct*100)+'%'})),
       h('div',{class:'mute',style:'font-size:12px',text:X.hi?'المستوى '+X.lvl+' ← باقي '+(X.hi-X.xp)+' XP للي بعده':'وصلت لأعلى مستوى 👑'})));
     root.append(h('button',{class:'card',style:'display:block;width:100%;text-align:start;cursor:pointer;border:1px solid var(--line)',on:{click:()=>show('plan')}},(()=>{const s=goalStats();if(!s)return h('div',{},h('b',{text:'🎯 حدّد هدفك الزمني'}),h('div',{class:'mute',style:'font-size:13px',text:'مستوى + عدد أيام، والتطبيق يحسبلك حصة كل يوم'}));const c=s.status==='behind'?'#dc2626':s.status==='ahead'?'#16a34a':'#4f46e5';return h('div',{},h('div',{class:'row',style:'justify-content:space-between'},h('b',{text:'🎯 '+s.T.n+' • يوم '+s.day+'/'+s.g.days}),h('b',{style:'color:'+c,text:s.pct+'%'})),h('div',{class:'bar'},h('i',{style:'width:'+s.pct+'%;background:'+c})),h('div',{style:'font-size:13px;color:'+c,text:(s.status==='behind'?'متأخر '+Math.abs(s.gap)+'% — ':s.status==='ahead'?'سابق الخطة — ':'ماشي صح — ')+'النهارده: '+s.perDay+' كلمة جديدة'}))})()));
-    root.append(cta);
+    root.append(window.ywCoach?ywCoach.card():cta);
     setTimeout(()=>{try{if(root.isConnected)root.append(mindCard())}catch(e){}},0);
     const plan=h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('h2',{text:'📅 خطة النهارده'}),h('span',{class:'pill',text:nDone+' / '+steps.length})));
     const mk=(x,big)=>h('div',{class:'step'+(x.done?' done':''),role:'button',tabindex:'0',on:{click:()=>{if(x.lsn)LS.set('yw.iv.go','listen');if(x.amb)LS.set('yw.wf.go','ambush');x.pl?openPlacement():show(x.go)},keydown:e=>{if(e.key==='Enter')x.pl?openPlacement():show(x.go)}}},
@@ -351,7 +352,7 @@ function viewToday(m){
     {const gs=(typeof goalStats==='function')?goalStats():null;if(gs){const li=steps.findIndex(x=>x.go==='lessons');steps.splice(li>=0?li+1:0,0,{i:'🔤',t:gs.perDay+' كلمة جديدة',d:'اتعلمت النهارده '+gs.newToday,done:gs.newToday>=gs.perDay,go:'plan'})}}
     try{const W=LS.get('yw.wf.v1',null),pr=W&&W.prog?Object.values(W.prog):[],dn=pr.some(p=>p.last===today);if(typeof wfDue==='function'&&wfDue().length)steps.push({i:'🎯',t:'كمين مفاجئ: سكربت قديم',d:wfDue().length+' سكربت محتاج يتسأل فيه من غير مراجعة',done:false,go:'wf',amb:true});steps.push({i:'🎙️',t:'اتكلم عن نفسك وشغلك',d:W&&W.profile?'سلّم الطلاقة: كمّل مرحلة واحدة النهارده':'جهّز تعريفك وشرح شغلك مرة واحدة',done:dn,go:'wf'})}catch(e){}
     const CORE_G=['lessons','plan','mistakes','speak','write','wf'],core=steps.filter(x=>x.pl||CORE_G.includes(x.go)),more=steps.filter(x=>!(x.pl||CORE_G.includes(x.go))).concat(bonus);
-    try{if(window.ywPath){const R=ywPath.pathRank(),pr={};R.forEach(r=>pr[r.k]=r.pr);const SK={rd:'reading',wf:'worktalk',lessons:'grammar',plan:'vocab',mistakes:'vocab',speak:'speaking',write:'writing',iv:'interview',dr:'speaking'};
+    try{if(window.ywPath){const R=ywPath.pathRank(),pr={};R.forEach(r=>pr[r.k]=r.pr);const SK={vc:'speaking',job:'interview',rd:'reading',wf:'worktalk',lessons:'grammar',plan:'vocab',mistakes:'vocab',speak:'speaking',write:'writing',iv:'interview',dr:'speaking'};
       const due=srs.filter(c=>c.due<=Date.now()).length;const P=x=>x.pl?-999:x.done?999:x.amb?-60:x.go==='mistakes'&&due>=15?-50:x.lsn?pr.listening:(pr[SK[x.go]]??60);
       const top=R[0];if(top&&top.k==='reading'&&!core.some(x=>x.go==='rd'))core.push({i:'📰',t:'نص حقيقي: سمع وقراءة',go:'rd',done:false});
       if(top&&(top.k==='listening'||top.k==='interview')&&!core.some(x=>x.go==='iv'))core.push({i:top.k==='listening'?'🎧':'💼',t:top.k==='listening'?'تمرين سمع بلهجات':'سؤال مقابلة',go:'iv',lsn:top.k==='listening',done:false});
