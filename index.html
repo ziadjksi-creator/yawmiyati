@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="51">
+<meta name="build" content="52">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v51</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v52</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -227,7 +227,7 @@ function ttsSay(t,rate,lang){
     try{NT.stop().catch(()=>{})}catch(e){}
     let ok=false;const tm=setTimeout(()=>{if(!ok){ok=true;viaBrowser()}},4000);
     const fin=()=>{ok=true;clearTimeout(tm)};
-    NT.speak({text:t,lang:lang,rate:Math.min(1.2,Math.max(0.4,rate)),pitch:1,volume:1}).then(fin).catch(e1=>{
+    window.__ttsP=NT.speak({text:t,lang:lang,rate:Math.min(1.2,Math.max(0.4,rate)),pitch:1,volume:1}).then(fin).catch(e1=>{
       window.__ttsErr=String(e1&&(e1.message||e1.errorMessage||e1)||'').slice(0,80);
       NT.speak({text:t}).then(fin).catch(e2=>{window.__ttsErr=String(e2&&(e2.message||e2)||window.__ttsErr).slice(0,80);if(!ok){fin();toast('محرك الصوت: '+window.__ttsErr);viaBrowser()}})});
     return}
