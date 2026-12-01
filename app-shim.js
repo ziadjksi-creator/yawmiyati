@@ -248,11 +248,33 @@
     var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
     try { return JSON.parse(text); } catch (e) { throw aiError("failed", "الرد جه بصيغة غلط، جرّب تاني"); }
   }
+  /* Puter.js — AI without any API key (user-pays, free starter allowance). github.com/HeyPuter/puter */
+  var puterP = null;
+  function puterLoad() {
+    if (window.puter) return Promise.resolve(window.puter);
+    if (puterP) return puterP;
+    puterP = new Promise(function (res, rej) { var sc = document.createElement("script"); sc.src = "https://js.puter.com/v2/"; sc.onload = function () { window.puter ? res(window.puter) : rej(new Error("no puter")); }; sc.onerror = function () { puterP = null; rej(new Error("load")); }; document.head.appendChild(sc); setTimeout(function () { rej(new Error("timeout")); }, 15000); });
+    return puterP;
+  }
+  async function puterSignedIn() { try { var p = await puterLoad(); return !!(p.auth && await p.auth.isSignedIn()); } catch (e) { return false; } }
+  async function puterSignIn() { var p = await puterLoad(); try { await p.auth.signIn({ attempt_temp_user_creation: true }); } catch (e) { await p.auth.signIn(); } return puterSignedIn(); }
+  async function puterCall(prompt) {
+    if (S.puter === false) throw aiError("not_granted", "Puter مقفول");
+    var p; try { p = await puterLoad(); } catch (e) { throw aiError("failed", "مقدرتش أحمّل Puter (النت؟)"); }
+    if (!(await puterSignedIn())) throw aiError("not_granted", "ادخل Puter الأول من ⚙️ الإعدادات (مجاني، من غير مفتاح).");
+    var r = await Promise.race([p.ai.chat("Reply with a single valid JSON object only, no markdown.\n\n" + prompt, { model: S.puterModel || "gemini-2.5-flash" }), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 60000); })]).catch(function (e) { throw aiError("failed", "Puter: " + ((e && (e.message || e.error && e.error.message)) || "فشل")); });
+    var text = typeof r === "string" ? r : (r && r.message && (typeof r.message.content === "string" ? r.message.content : (r.message.content || []).map(function (c) { return c.text || ""; }).join(""))) || (r && r.text) || "";
+    text = String(text).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+    var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
+    try { return JSON.parse(text); } catch (e) { throw aiError("failed", "رد Puter جه بصيغة غلط"); }
+  }
+  window.ywPuter = { signedIn: puterSignedIn, signIn: puterSignIn };
   async function gemini(prompt, tried) {
     var useFree = S.free !== false, firstErr = null;
     if (S.claude) { try { var rc = await claudeCall(prompt); lastEngine = "Claude"; return rc; } catch (e) { firstErr = e; if (!useFree) throw e; } }
     else if (S.gemini) { try { var rg = await geminiCall(prompt, tried); lastEngine = "Gemini"; return rg; } catch (e) { firstErr = e; if (!useFree) throw e; } }
     else if (!useFree) throw aiError("not_granted", "حط مفتاح Claude أو Gemini من ⚙️، أو فعّل الخدمة المجانية.");
+    if (!S.claude && !S.gemini) { try { var rp = await puterCall(prompt); lastEngine = "Puter"; return rp; } catch (ep) { if (!firstErr) firstErr = null; } }
     try { var rf = await freeCall(prompt); lastEngine = "مجاني"; return rf; } catch (e2) { throw firstErr || e2; }
   }
   var sampleShim = { json: function (prompt) { return gemini(prompt); } };
@@ -344,6 +366,7 @@
       mk("p", { class: "mute", text: "المفاتيح بتتخزن على الجهاز ده بس، مش بتتحط في الكود ولا بتترفع لأي مكان غير Google (للـAI) وGitHub (للمزامنة)." }),
       mk("h3", { text: "🤖 الذكاء الاصطناعي", style: "margin-top:14px" }),
       mk("label", { style: "display:flex;gap:8px;align-items:flex-start;margin-top:12px" }, [mk("input", { id: "set-f", type: "checkbox", style: "margin-top:4px", checked: S.free !== false ? "checked" : null }), mk("span", {}, [mk("b", { text: "الخدمة المجانية (بدون مفتاح)" }), mk("div", { class: "mute", style: "font-size:12px", text: "بتشتغل لوحدها لو مفيش مفتاح أو لو Gemini/Claude وقفوا. نص يوميتك بيتبعت لخدمة Pollinations المفتوحة. ماتكتبش بيانات شغل أو أسرار." })])]),
+      mk("div", { class: "card", style: "background:var(--brand-soft);margin-top:10px" }, [mk("b", { text: "🔓 بديل المفتاح: Puter (مجاني)" }), mk("div", { class: "mute", style: "font-size:13px;margin:4px 0", text: "تسجّل دخول مرة واحدة بحساب Puter مجاني، وبعدها التصحيح والمقابلات والكلمات الجديدة تشتغل من غير أي مفتاح. (بيستخدم Gemini عن طريق Puter.)" }), mk("div", { id: "puter-st", class: "mute", text: "الحالة: بشيّك…" }), mk("button", { class: "btn", style: "margin-top:6px", on: { click: async function () { var st = $("#puter-st"); st.textContent = "بفتح تسجيل الدخول…"; try { var ok = await puterSignIn(); st.textContent = ok ? "✅ داخل. الذكاء الاصطناعي شغال من غير مفتاح" : "❌ ماتسجلش. جرّب تاني"; } catch (e) { st.textContent = "❌ " + (e && e.message || "فشل. لو على التطبيق، افتح الموقع من متصفح Chrome وسجّل دخول مرة."); } } } }, ["🔑 ادخل Puter"])]),
       inp("set-c", "Claude API key (لو اتحط، هو اللي بيصحّح)", S.claude, "password", "sk-ant-…", "من console.anthropic.com ← API Keys (محتاج رصيد). اشتراك Claude العادي مش بيفتح API"),
       inp("set-cm", "موديل Claude", S.claudeModel || "claude-sonnet-5-5", "text", "claude-sonnet-5-5", "الأرخص: claude-haiku-5-5"),
       inp("set-g", "Gemini API key", S.gemini, "password", "AIza…", "من aistudio.google.com ← Get API key"),
@@ -370,6 +393,7 @@
           out.textContent = L.join("\n");
         } } }, ["تشخيص"]),
         mk("button", { class: "btn ghost", on: { click: function () { m.remove(); } } }, ["إغلاق"])]));
+    setTimeout(function () { var st = $("#puter-st"); if (st) puterSignedIn().then(function (ok) { st.textContent = ok ? "الحالة: ✅ داخل" : "الحالة: مش داخل (دوس ادخل)"; }); }, 600);
     function apply() { S.free = !!($("#set-f") && $("#set-f").checked); S.claude = $("#set-c").value.trim(); S.claudeModel = $("#set-cm").value.trim() || "claude-sonnet-5-5"; S.gemini = $("#set-g").value.trim(); S.model = $("#set-m").value.trim() || "gemini-3.6-flash"; S.repo = $("#set-r").value.trim(); S.ghToken = $("#set-t").value.trim(); saveSettings(); chip(syncOn() ? "ok" : "off"); }
     m.append(card); m.addEventListener("click", function (e) { if (e.target === m) m.remove(); }); document.body.append(m);
   }
