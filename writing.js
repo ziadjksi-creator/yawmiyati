@@ -25,7 +25,8 @@ function wrLocal(t,task){
   const miss=task.must.filter(k=>!low.includes(k));if(miss.length){tips.push('ناقصك كلمات مفتاحية: '+miss.join(', '));sc--}
   if(/\bi\s/.test(String(t))&&/(^|[.!?]\s*)i\b/.test(String(t))){tips.push('الضمير I بحرف كبير دايمًا.');sc--}
   if(/\bi am agree|\bhe have\b|\bi have \d+ years old/i.test(t)){tips.push('فيه خطأ قواعد واضح (am agree / have years old).');sc--}
-  return{score:Math.max(1,sc),tips,n}}
+  try{ywLint(t).forEach(x=>{tips.push('🪤 '+x.bad+' ← '+x.good+' ('+x.ar+')');sc-=0.5})}catch(e){}
+  return{score:Math.max(1,Math.round(sc)),tips,n}}
 function viewWriting(root){
   const H=()=>{try{return LS.get('yw.wr.v1',[])||[]}catch(e){return[]}};
   function menu(){const hs=H();root.replaceChildren(h('div',{class:'card'},h('h2',{text:'✍️ كتابة الشغل'}),h('p',{class:'mute',text:'إيميلات و CV بالإنجليزي. تكتب، والتطبيق يقيّم ويديك نسخة أحسن. '+(hs.length?'خلّصت '+hs.length+' تمرين، متوسطك '+(hs.reduce((a,x)=>a+x.s,0)/hs.length).toFixed(1)+'/5.':'')}),
@@ -36,8 +37,8 @@ function viewWriting(root){
     root.replaceChildren(h('div',{class:'card'},h('h2',{text:k.t}),h('p',{text:k.ar}),ta,h('div',{class:'row',style:'margin-top:8px'},go,h('button',{class:'btn ghost',on:{click:menu}},'← رجوع'))))}
   async function result(k,t){
     const L=wrLocal(t,k);let ai=null;root.replaceChildren(h('div',{class:'card'},h('p',{text:'بقيّم كتابتك... ⏳'})));
-    if(typeof askJSON==='function'&&typeof sample!=='undefined'&&sample){try{ai=await askJSON('You are a business-English writing coach for an Egyptian Arabic speaker applying to international companies. Task: "'+k.ar.replace(/"/g,"'")+'" Student text: """'+t.replace(/"/g,"'")+'""" Return ONLY JSON {"score":1-5,"good":"one short Arabic sentence","fixes":["up to 3 short Arabic tips"],"grammar":[{"wrong":"","correct":""}],"better":"the improved full text, same length, natural professional"}')}catch(e){}}
-    const score=ai&&ai.score?Math.max(1,Math.min(5,Math.round(ai.score))):L.score,tips=ai&&ai.fixes&&ai.fixes.length?ai.fixes:L.tips,better=ai&&ai.better?ai.better:k.model;
+    if(typeof askJSON==='function'&&typeof sample!=='undefined'&&sample){try{ai=await askJSON('You are a business-English writing coach for an Egyptian Arabic speaker applying to international companies. Task: "'+k.ar.replace(/"/g,"'")+'" Student text: """'+t.replace(/"/g,"'")+'""" Return ONLY JSON {"score":1-5,"good":"one short Arabic sentence","fixes":["up to 3 short Arabic tips; flag literal translations from Arabic first"],"grammar":[{"wrong":"","correct":""}],"better":"the improved full text, same length, natural professional"}')}catch(e){}}
+    const score=ai&&ai.score?Math.max(1,Math.min(5,Math.round(ai.score))):L.score,tips=ai&&ai.fixes&&ai.fixes.length?[...L.tips.filter(x=>x.startsWith('🪤')),...ai.fixes].slice(0,5):L.tips,better=ai&&ai.better?ai.better:k.model;
     const hs=H();hs.push({d:today,id:k.id,s:score});LS.set('yw.wr.v1',hs.slice(-60));LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+score*4);
     if(ai&&ai.grammar&&typeof addCards==='function'){try{const g=ai.grammar.filter(x=>x&&x.wrong&&x.correct).slice(0,3);if(g.length)addCards(g.map(x=>({kind:'mistake',front:x.wrong,back:x.correct,note_ar:'غلطة كتابة'})))}catch(e){}}
     root.replaceChildren(h('div',{class:'card'},h('h2',{text:'التقييم: '+'⭐'.repeat(score)+' ('+score+'/5)'}),ai&&ai.good?h('p',{text:'👍 '+ai.good}):'',

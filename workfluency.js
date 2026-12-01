@@ -10,6 +10,8 @@ const WF_PROC=[
 const WF_FOLLOW={intro:['What do you enjoy most about your job?','Why do you want to leave your current company?','What is your biggest strength?','Where do you see yourself in five years?'],day:['What is the hardest part of your day?','How do you organize your priorities?','Who do you work with the most?'],star:['What would you do differently next time?','How did your manager react?','What did you learn from it?'],proc:['What tools do you use for this?','What is the most common mistake in this process?','How long does it usually take?','How do you check that the result is correct?']};
 const WF_STAGES=[['👂','اسمع واقرا','اسمع النص بصوت واضح واقراه'],['🗣️','قلّد','اقرا النص بصوتك — المطلوب دقة 85%'],['🔑','كلمات مفتاحية بس','النص مستخبي؛ عندك الكلمات المفتاحية بس — غطّي 70% من الأفكار'],['🎯','من دماغك','من غير أي نص — 70% أفكار، سرعة 90+ كلمة/دقيقة، حشو قليل'],['🔥','أسئلة متابعة','الطرف التاني بيسألك أسئلة مفاجئة عن نفس الموضوع']];
 const WF_STOP=new Set('the a an and to of in at for on with my i i\'m is are am it this that we our you your by as be from or so then first after next finally also like have has was were very more most can will just some any each every their them they looking thing things really usually want would could should there where which about other these those when what'.split(' '));
+const wfAdd=(d,n)=>{const x=new Date(Date.parse(d)+n*864e5);return x.toISOString().slice(0,10)};
+function wfDue(){const D=wfLoad();return Object.keys(D.scripts||{}).filter(id=>{const p=(D.prog||{})[id]||{};return (p.stage||0)>=5&&p.due&&p.due<=today})}
 const wfLoad=()=>LS.get(WF_KEY,{profile:null,scripts:{},prog:{}})||{profile:null,scripts:{},prog:{}};
 const wfSave=d=>LS.set(WF_KEY,d);
 function wfKeywords(t){return t.split(/(?<=[.!?])\s+/).map(s=>{const w=s.replace(/[^A-Za-z0-9' -]/g,' ').split(/\s+/).filter(x=>x.length>3&&!WF_STOP.has(x.toLowerCase()));return w.sort((a,b)=>b.length-a.length).slice(0,2)}).flat().filter((x,i,a)=>a.findIndex(y=>y.toLowerCase()===x.toLowerCase())===i).slice(0,14)}
@@ -41,10 +43,11 @@ function viewWorkTalk(m){
     if(!D.profile)return setup();
     const ids=Object.keys(D.scripts),tot=ids.length*5,done=ids.reduce((a,id)=>a+stageOf(id),0),pct=Math.round(done/tot*100);
     const lvl=pct<20?'بداية':pct<45?'B1 — بتقول المحفوظ':pct<70?'B1+ — بتتكلم من الكلمات المفتاحية':pct<90?'B2 — بتشرح من دماغك':'C1 — طلاقة في شغلك';
-    root.replaceChildren(h('div',{class:'card hero2'},h('h2',{text:'🎙️ عن نفسي وشغلي'}),h('div',{text:'طلاقتك في الكلام عن شغلك: '+pct+'% • '+lvl}),h('div',{class:'bar'},h('i',{style:'width:'+pct+'%'})),
+    const due=wfDue();
+    root.replaceChildren(due.length?h('button',{class:'card',style:'display:block;width:100%;text-align:start;cursor:pointer;border:2px solid #f59e0b',on:{click:()=>ambush(due[0])}},h('b',{text:'🎯 كمين مفاجئ: '+due.length+' سكربت قديم'}),h('div',{class:'mute',style:'font-size:13px',text:'من غير مراجعة: قول السكربت من دماغك وجاوب سؤالين. ده اللي بيضمن إنك متنساهوش قبل المقابلة.'})):'',h('div',{class:'card hero2'},h('h2',{text:'🎙️ عن نفسي وشغلي'}),h('div',{text:'طلاقتك في الكلام عن شغلك: '+pct+'% • '+lvl}),h('div',{class:'bar'},h('i',{style:'width:'+pct+'%'})),
         h('p',{class:'mute',style:'font-size:13px',text:'كل سكربت ليه 5 مراحل: اسمع ← قلّد ← كلمات مفتاحية ← من دماغك ← أسئلة مفاجئة. خلّص الخمسة = تقدر تتكلم عنه بطلاقة في أي مقابلة أو اجتماع.'})),
       ...ids.map(id=>{const s=D.scripts[id],st=stageOf(id);return h('button',{class:'card',style:'display:block;width:100%;text-align:start;cursor:pointer;border:1px solid var(--line)',on:{click:()=>open(id)}},
-        h('div',{class:'row',style:'justify-content:space-between'},h('b',{text:s.t}),h('span',{class:'pill',text:st>=5?'✅ طلاقة':WF_STAGES[st][0]+' مرحلة '+(st+1)+'/5'})),h('div',{class:'bar'},h('i',{style:'width:'+st*20+'%'})))}),
+        h('div',{class:'row',style:'justify-content:space-between'},h('b',{text:s.t}),h('span',{class:'pill',text:st>=5?'✅ طلاقة'+((D.prog[id]||{}).due?' • كمين '+(D.prog[id].due<=today?'النهارده':D.prog[id].due.slice(5)):''):WF_STAGES[st][0]+' مرحلة '+(st+1)+'/5'})),h('div',{class:'bar'},h('i',{style:'width:'+st*20+'%'})))}),
       h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:setup}},'✏️ عدّل بياناتي'),h('button',{class:'btn ghost',on:{click:upgrade}},'✨ ارفع مستوى السكربتات')))}
   async function upgrade(){
     const lv=prompt('عايز السكربتات بمستوى إيه؟ اكتب B1 أو B2 أو C1','B2');if(!lv||!/^(B1|B2|C1)$/i.test(lv.trim()))return;
@@ -53,6 +56,17 @@ function viewWorkTalk(m){
     const r=await ai('Rewrite each script for a non-native professional to speak aloud in an international job interview or meeting, at CEFR '+lv.toUpperCase()+' level. Keep all facts, first person, natural spoken English, similar length (C1 may be 20% longer with richer vocabulary and linking). Return ONLY JSON {"scripts":{"id":"text"}} for these: '+JSON.stringify(src));
     if(!r||!r.scripts){toast('محتاج AI (Puter أو مفتاح من ⚙️) عشان أرفع المستوى');return menu()}
     ids.forEach(id=>{if(r.scripts[id]&&String(r.scripts[id]).length>40){D.scripts[id].text=String(r.scripts[id]);D.scripts[id].lvl=lv.toUpperCase();D.prog[id]={stage:Math.min(stageOf(id),1),runs:(D.prog[id]||{}).runs||0}}});wfSave(D);toast('اتكتبت بمستوى '+lv.toUpperCase()+' — المراحل اتظبطت من الأول');menu()}
+  function ambush(id){
+    const s=D.scripts[id],kw=wfKeywords(s.text),box=h('div');let ok=0,n=0;
+    root.replaceChildren(h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('h2',{style:'margin:0',text:'🎯 كمين: '+s.t}),h('span',{class:'pill',text:'من غير مراجعة'})),s.q?h('p',{class:'en',style:'font-weight:700',text:'Q: '+s.q}):h('p',{class:'en',style:'font-weight:700',text:s.kind==='intro'?'Q: Tell me about yourself.':s.kind==='day'?'Q: What does a typical day look like for you?':'Q: Tell me about an achievement you are proud of.'}),box),h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:menu}},'← رجوع')));
+    const end=()=>{const p=D.prog[id]||{};const pass=ok>=2;if(pass){p.iv=Math.min(120,Math.round((p.iv||3)*2.3));p.due=wfAdd(today,p.iv)}else{p.stage=3;p.iv=3;p.due=null}p.last=today;p.runs=(p.runs||0)+1;D.prog[id]=p;wfSave(D);LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+(pass?25:5));
+      box.replaceChildren(h('h3',{text:pass?'🔥 نجحت في الكمين ('+ok+'/3). الكمين الجاي بعد '+p.iv+' يوم.':'💪 '+ok+'/3 — السكربت رجع لمرحلة "من دماغك" عشان تثبّته تاني.'}),h('div',{class:'row'},h('button',{class:'btn',on:{click:menu}},'تمام'),h('button',{class:'btn ghost',on:{click:()=>ttsSay(s.text,0.95)}},'🔊 النموذج')))};
+    const fq=(WF_FOLLOW[s.kind]||WF_FOLLOW.proc).slice().sort(()=>Math.random()-.5);
+    const follow=async()=>{if(n>=3)return end();let q=fq[n-1]||fq[0];const r=await ai('Interviewer follow-up. Candidate said: """'+s.text.replace(/"/g,"'")+'""" Ask ONE short unexpected follow-up question (max 15 words). Return ONLY JSON {"q":""}');if(r&&r.q)q=String(r.q);
+      box.replaceChildren(h('span',{class:'pill',text:'سؤال '+n+'/2'}),h('p',{class:'en',style:'font-weight:700',text:'❓ '+q}));ttsSay(q,1);
+      speakBox(box,async v=>{n++;const M=tkMetrics(v);let g=M.n>=18;const a=await ai('Question: "'+q+'" Answer: """'+v.replace(/"/g,"'")+'""" Clear relevant answer of 2+ sentences? Return ONLY JSON {"ok":true/false}');if(a&&typeof a.ok==='boolean')g=a.ok;if(g)ok++;toast(g?'✅':'⚠️ طوّلها وادّي سبب');follow()},'جاوب بـ 2–3 جمل')};
+    box.append(h('p',{class:'mute',text:'⏱️ جاوب من دماغك فورًا — زي المقابلة الحقيقية.'}));ttsSay(box.previousSibling?box.previousSibling.textContent.replace('Q: ',''):'Tell me about yourself.',1);
+    speakBox(box,(v,sec)=>{const c=Math.round(wfCover(kw,v));n=1;if(c>=60)ok++;toast((c>=60?'✅ ':'⚠️ ')+'غطيت '+c+'% من الأفكار');follow()},'اتكلم من غير نص')}
   function speakBox(box,onDone,ph){
     const ta=h('textarea',{class:'en',style:'width:100%;min-height:90px;padding:10px;border-radius:12px;border:1px solid var(--line);direction:ltr',placeholder:ph||'دوس 🎤 واتكلم، أو اكتب'});
     let lst=false,got='',t0=0,t1=0;
@@ -67,7 +81,7 @@ function viewWorkTalk(m){
     const back=h('button',{class:'btn ghost',on:{click:menu}},'← رجوع');
     const card=h('div',{class:'card'},head,h('p',{class:'mute',text:S[1]+': '+S[2]}),s.q?h('p',{class:'en',style:'font-weight:700',text:'Q: '+s.q}):'',box);
     root.replaceChildren(card,h('div',{class:'row'},back,h('button',{class:'btn ghost',on:{click:()=>{if(confirm('ترجع للمرحلة الأولى؟')){D.prog[id]={stage:0};wfSave(D);open(id)}}}},'↺ من الأول')));
-    const pass=(msg,extra)=>{const p=D.prog[id]||{stage:0,runs:0};p.runs=(p.runs||0)+1;p.last=today;p.stage=Math.max(p.stage||0,st+1);D.prog[id]=p;wfSave(D);LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+15);
+    const pass=(msg,extra)=>{const p=D.prog[id]||{stage:0,runs:0};p.runs=(p.runs||0)+1;p.last=today;p.stage=Math.max(p.stage||0,st+1);if(p.stage>=5&&!p.due){p.iv=3;p.due=wfAdd(today,3)}D.prog[id]=p;wfSave(D);LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+15);
       box.replaceChildren(h('h3',{text:'🎉 '+msg}),extra||'',h('div',{class:'row'},st<4?h('button',{class:'btn',on:{click:()=>open(id)}},'المرحلة الجاية ←'):h('button',{class:'btn',on:{click:menu}},'سكربت تاني'),h('button',{class:'btn ghost',on:{click:()=>ttsSay(s.text,0.95)}},'🔊 النموذج')))};
     const fail=(msg,extra)=>{const p=D.prog[id]||{stage:0};p.runs=(p.runs||0)+1;p.last=today;D.prog[id]=p;wfSave(D);
       box.replaceChildren(h('h3',{text:'💪 '+msg}),extra||'',h('div',{class:'row'},h('button',{class:'btn',on:{click:()=>open(id)}},'حاول تاني'),h('button',{class:'btn ghost',on:{click:()=>ttsSay(s.text,0.9)}},'🔊 اسمع النموذج')))};
@@ -77,7 +91,7 @@ function viewWorkTalk(m){
     if(st===2){box.append(h('div',{class:'row',style:'flex-wrap:wrap;gap:6px;margin:8px 0'},...kw.map(k=>h('span',{class:'pill en',text:k}))));speakBox(box,(v,sec)=>{const c=Math.round(wfCover(kw,v)),X=metr(v,sec),miss=kw.filter(k=>wfCover([k],v)===0);
       c>=70?pass('غطيت '+c+'% من الأفكار من غير ما تقرا!',X.chips):fail('غطيت '+c+'% — المطلوب 70%.',h('div',{},X.chips,h('p',{class:'mute',text:'نسيت: '+miss.join(', ')})))},'اتكلم من الكلمات دي بس');return}
     if(st===3){box.append(h('p',{class:'mute',text:'⏱️ اتكلم من غير ما تبص على أي حاجة. حاول توصل لكل الأفكار وبطلاقة.'}));speakBox(box,async(v,sec)=>{const c=Math.round(wfCover(kw,v)),X=metr(v,sec),tips=[];
-      if(c<70)tips.push('غطيت '+c+'% من الأفكار (المطلوب 70%).');if(X.wpm&&X.wpm<90)tips.push('السرعة '+X.wpm+' كلمة/دقيقة. الطبيعي 110–140؛ كرّرها لحد ما تسرع.');if(X.M.fill>2)tips.push('حشو كتير (um/like). اسكت ثانية بدلها.');if(X.M.conn<3)tips.push('اربط أكتر: first, then, because, so, as a result.');
+      if(c<70)tips.push('غطيت '+c+'% من الأفكار (المطلوب 70%).');if(X.wpm&&X.wpm<90)tips.push('السرعة '+X.wpm+' كلمة/دقيقة. الطبيعي 110–140؛ كرّرها لحد ما تسرع.');if(X.M.fill>2)tips.push('حشو كتير (um/like). اسكت ثانية بدلها.');if(X.M.conn<3)tips.push('اربط أكتر: first, then, because, so, as a result.');try{ywLint(v).forEach(x=>tips.push('🪤 '+x.bad+' ← '+x.good))}catch(e){}
       let a=null;box.replaceChildren(h('p',{text:'بقيّم... ⏳'}));a=await ai('Evaluate this spoken answer (STT) from a non-native professional describing their own work. Reference meaning: """'+s.text.replace(/"/g,"'")+'""" Spoken: """'+v.replace(/"/g,"'")+'""" Return ONLY JSON {"fluent":true/false,"good":"one short Arabic sentence","fixes":["up to 3 short Arabic tips"],"grammar":[{"wrong":"","correct":""}]}');
       if(a&&a.grammar){try{const g=a.grammar.filter(x=>x&&x.wrong&&x.correct).slice(0,3);if(g.length)addCards(g.map(x=>({kind:'mistake',front:x.wrong,back:x.correct,note_ar:'غلطة في الكلام عن شغلك'})))}catch(e){}}
       const ex=h('div',{},X.chips,a&&a.good?h('p',{text:'👍 '+a.good}):'',...[...tips,...(a&&a.fixes||[])].slice(0,4).map(x=>h('div',{class:'mist',text:'• '+x})));
@@ -89,4 +103,4 @@ function viewWorkTalk(m){
         speakBox(box,async(v,sec)=>{n++;const M=tkMetrics(v);let good=M.n>=18&&M.conn>=1;const a=await ai('Question: "'+q+'" Answer (STT, non-native): """'+v.replace(/"/g,"'")+'""" Is it a clear, relevant answer of at least 2 sentences? Return ONLY JSON {"ok":true/false,"tip_ar":"one short Arabic tip"}');
           if(a&&typeof a.ok==='boolean')good=a.ok;if(good)ok++;toast((good?'✅ ':'⚠️ ')+(a&&a.tip_ar||(good?'إجابة واضحة':'طوّلها شوية وادّي سبب أو مثال')));ask()},'جاوب بـ 2–3 جمل')};
       ask();return}}
-  menu()}
+  if(LS.get('yw.wf.go','')==='ambush'){LS.set('yw.wf.go','');const d=wfDue();if(d.length){ambush(d[0]);return}}menu()}
