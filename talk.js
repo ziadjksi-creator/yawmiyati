@@ -45,7 +45,7 @@ function viewCall(root){
       const mine=hist.filter(x=>x.r==='me').map(x=>x.t),all=mine.join(' '),M=tkMetrics(all);
       root.replaceChildren(h('div',{class:'card'},h('p',{text:'بقيّم المكالمة... ⏳'})));
       const tx=hist.map(x=>(x.r==='me'?'Candidate: ':'Caller: ')+x.t).join('\n');
-      const a=await ai('Coach an Egyptian Arabic speaker (target B1) after this work call:\n'+tx+'\nReturn ONLY JSON {"score":1-5,"good":"one short Arabic sentence","fixes":["up to 3 short Arabic tips"],"grammar":[{"wrong":"","correct":""}],"better":"one improved answer, max 40 words"}');
+      const a=await ai('Coach an Egyptian Arabic speaker (target B1) after this work call:\n'+tx+'\nReturn ONLY JSON {"score":1-5,"good":"one short Egyptian-colloquial Arabic sentence","fixes":["up to 3 short Egyptian-colloquial Arabic tips"],"grammar":[{"wrong":"","correct":""}],"better":"one improved answer, max 40 words"}');
       const avg=Math.round(M.n/Math.max(1,mine.length)),tips=[];
       const CLR=/\b(could you (clarify|repeat|explain|unpack|say that again)|just to (make sure|confirm|clarify)|do you mean|what do you mean|so you('re| are) saying|sorry,? i didn'?t (quite )?(catch|get)|could you (be more specific|give me an example)|if i understand correctly|are you saying)\b/i;
       const clr=mine.filter(x=>CLR.test(x)).length;if(k.clar){if(clr<2)tips.unshift('استوضحت '+clr+' مرة بس. الجمل كانت غامضة: استخدم Could you clarify…? / Just to make sure we\'re aligned, you mean…?');else tips.unshift('✅ استوضحت '+clr+' مرات بشياكة — دي مهارة C1.');if(/\bwhat\?|\bwhat\b\s*$/i.test(all))tips.push('متقولش What? لوحدها؛ قول Sorry, I didn\'t quite catch that.')}
@@ -71,7 +71,7 @@ function viewCall(root){
     root.replaceChildren(h('div',{class:'card'},h('h2',{text:'🗣️ دقيقة متصلة'}),h('p',{class:'en',text:topic}),h('p',{class:'mute',text:'اتكلم 4–6 جمل مربوطة (مش جملتين وتقف). اربط بـ because / so / however.'}),box,h('div',{style:'margin-top:8px'},back)));
     tkInput(box,async v=>{
       root.replaceChildren(h('div',{class:'card'},h('p',{text:'بقيّم الترابط... ⏳'})));
-      const M=tkMetrics(v),a=await ai('B1 speaking task: "'+topic+'". Student speech (STT): """'+v.replace(/"/g,"'")+'""" Return ONLY JSON {"score":1-5,"coherence":1-3,"good":"one short Arabic sentence","fixes":["up to 3 short Arabic tips"],"better":"improved version, same length"}');
+      const M=tkMetrics(v),a=await ai('B1 speaking task: "'+topic+'". Student speech (STT): """'+v.replace(/"/g,"'")+'""" Return ONLY JSON {"score":1-5,"coherence":1-3,"good":"one short Egyptian-colloquial Arabic sentence","fixes":["up to 3 short Egyptian-colloquial Arabic tips"],"better":"improved version, same length"}');
       const tips=[];try{ywLint(v).forEach(x=>tips.push('🪤 '+x.bad+' ← '+x.good))}catch(e){}if(M.s<3)tips.push('قليل ('+M.s+' جمل). اشرح الفكرة بـ 4–6 جمل.');if(M.conn<3)tips.push('ناقصك روابط (because, so, however, then).');if(M.n<40)tips.push('كلمات قليلة ('+M.n+'). B1 معناها شرح كامل ~60+ كلمة.');
       const score=a&&a.score?Math.max(1,Math.min(5,Math.round(a.score))):Math.max(1,1+(M.n>=40?1:0)+(M.n>=60?1:0)+(M.s>=3?1:0)+(M.conn>=3?1:0));
       const fx=a&&a.fixes&&a.fixes.length?[...tips.filter(x=>x.startsWith('🪤')),...a.fixes]:tips;LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+score*6);
