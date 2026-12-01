@@ -25,6 +25,10 @@ function localIvFeedback(t){
   const score=Math.max(1,Math.min(5,1+(n>=35&&n<=150?1:0)+(star[2]?1:0)+(star[3]?1:0)+(fill<=2?1:0)));return {score,tips,n}}
 function viewInterview(m){
   const root=h('div');m.append(root);let qi=Math.floor(Math.random()*IVQ.length);
+  let recs=[],t0=0,spokenMs=0,recorder=null,recChunks=[],recStream=null;
+  async function recStart(){try{if(!(navigator.mediaDevices&&window.MediaRecorder))return;recStream=await navigator.mediaDevices.getUserMedia({audio:true});recChunks=[];recorder=new MediaRecorder(recStream);recorder.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};recorder.onstop=()=>{try{recs.push(URL.createObjectURL(new Blob(recChunks,{type:recorder.mimeType||'audio/webm'})))}catch(e){}try{recStream.getTracks().forEach(t=>t.stop())}catch(e){}};recorder.start()}catch(e){recorder=null}}
+  function recStop(){try{if(recorder&&recorder.state!=='inactive')recorder.stop()}catch(e){}}
+  const tick=()=>{t0=t0||Date.now()};const tock=()=>{if(t0){spokenMs+=Date.now()-t0;t0=0}recStop()};
   const hist=()=>LS.get('yw.iv.v1',[]);
   function menu(){
     const hs=hist(),avg=hs.length?(hs.reduce((a,x)=>a+x.s,0)/hs.length).toFixed(1):'—';
@@ -34,10 +38,10 @@ function viewInterview(m){
       h('button',{class:'card',style:'display:block;width:100%;text-align:start;cursor:pointer;border:1px solid var(--line)',on:{click:()=>star()}},h('b',{text:'⭐ طريقة STAR للإجابة'}),h('div',{class:'mute',style:'font-size:13px',text:'القالب اللي أي مقابلة بتتبنى عليه'})))}
   function star(){root.replaceChildren(h('div',{class:'card'},h('h2',{text:'⭐ STAR'}),...['S — Situation: الموقف (جملة أو اتنين). When I worked on…','T — Task: مهمتك. I was responsible for…','A — Action: إنت عملت إيه إنت بالذات. I built / I decided…','R — Result: النتيجة بالأرقام. This reduced errors by 40%.'].map(x=>h('p',{class:'en',style:'line-height:1.8',text:x})),h('p',{class:'mute',text:'نصايح: ابدأ بالنتيجة لو الوقت ضيق • 60–90 ثانية للإجابة • متحفظش كلام، احفظ الهيكل.'}),h('button',{class:'btn ghost',on:{click:menu}},'← رجوع')))}
   function ask(){
-    const q=IVQ[qi];let finals='',listening=false;
+    recs=[];t0=0;spokenMs=0;const q=IVQ[qi];let finals='',listening=false;
     const box=h('textarea',{class:'en',style:'width:100%;min-height:110px;padding:10px;border-radius:12px;border:1px solid var(--line);direction:ltr',placeholder:'اتكلم بالمايك أو اكتب إجابتك هنا'});
-    const mic=h('button',{class:'btn',on:{click:()=>{if(!dict)return toast('المايك مش متاح. اكتب إجابتك.');if(listening){dict.stop().catch(()=>{});return}finals='';box.value='';dict.start().catch(()=>toast('ماقدرتش أشغّل المايك'))}}},'🎤 ابدأ الإجابة');
-    if(dict){try{dict.onPartial(({text})=>{box.value=(finals+' '+(text||'')).trim()});dict.onFinal(({text})=>{finals=(finals+' '+(text||'')).trim();box.value=finals});dict.onState(({state})=>{listening=state==='listening';mic.textContent=listening?'⏹️ وقّف':'🎤 ابدأ الإجابة'})}catch(e){}}
+    const mic=h('button',{class:'btn',on:{click:()=>{if(!dict)return toast('المايك مش متاح. اكتب إجابتك.');if(listening){dict.stop().catch(()=>{});return}finals='';box.value='';tick();recStart();dict.start().catch(()=>toast('ماقدرتش أشغّل المايك'))}}},'🎤 ابدأ الإجابة');
+    if(dict){try{dict.onPartial(({text})=>{box.value=(finals+' '+(text||'')).trim()});dict.onFinal(({text})=>{finals=(finals+' '+(text||'')).trim();box.value=finals});dict.onState(({state})=>{listening=state==='listening';if(!listening)tock();mic.textContent=listening?'⏹️ وقّف':'🎤 ابدأ الإجابة'})}catch(e){}}
     root.replaceChildren(h('div',{class:'card'},h('span',{class:'pill',text:'مقابلة تجريبية'}),h('h2',{class:'en',style:'margin:12px 0',text:q[0]}),h('div',{class:'mute',style:'margin-bottom:8px',text:'💡 '+q[1]}),
       h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:()=>ttsSay(q[0],0.95)}},'🔊 اسمع السؤال'),h('button',{class:'btn ghost',on:{click:()=>{qi=(qi+1)%IVQ.length;ask()}}},'سؤال تاني')),box,
       h('div',{class:'row',style:'margin-top:8px'},mic,h('button',{class:'btn',on:{click:()=>{if(listening&&dict)dict.stop().catch(()=>{});const t=box.value.trim();if(t.split(/\s+/).length<5)return toast('جاوب الأول (5 كلمات على الأقل)');followUp(q,t)}}},'قيّم إجابتي')),h('button',{class:'btn ghost',style:'margin-top:8px',on:{click:menu}},'← رجوع')));ttsSay(q[0],0.95)}
@@ -49,13 +53,13 @@ function viewInterview(m){
     let finals='',listening=false,left=45;
     const box=h('textarea',{class:'en',style:'width:100%;min-height:100px;padding:10px;border-radius:12px;border:1px solid var(--line);direction:ltr',placeholder:'جاوب بسرعة (45 ثانية)'});
     const tm=h('span',{class:'pill',text:'⏱ 45'});const iv=setInterval(()=>{left--;tm.textContent='⏱ '+Math.max(0,left);if(left<=0||!tm.isConnected)clearInterval(iv)},1000);
-    const mic=h('button',{class:'btn',on:{click:()=>{if(!dict)return toast('المايك مش متاح. اكتب.');if(listening){dict.stop().catch(()=>{});return}finals='';box.value='';dict.start().catch(()=>toast('ماقدرتش أشغّل المايك'))}}},'🎤 جاوب');
-    if(dict){try{dict.onPartial(({text})=>{box.value=(finals+' '+(text||'')).trim()});dict.onFinal(({text})=>{finals=(finals+' '+(text||'')).trim();box.value=finals});dict.onState(({state})=>{listening=state==='listening';mic.textContent=listening?'⏹️ وقّف':'🎤 جاوب'})}catch(e){}}
+    const mic=h('button',{class:'btn',on:{click:()=>{if(!dict)return toast('المايك مش متاح. اكتب.');if(listening){dict.stop().catch(()=>{});return}finals='';box.value='';tick();recStart();dict.start().catch(()=>toast('ماقدرتش أشغّل المايك'))}}},'🎤 جاوب');
+    if(dict){try{dict.onPartial(({text})=>{box.value=(finals+' '+(text||'')).trim()});dict.onFinal(({text})=>{finals=(finals+' '+(text||'')).trim();box.value=finals});dict.onState(({state})=>{listening=state==='listening';if(!listening)tock();mic.textContent=listening?'⏹️ وقّف':'🎤 جاوب'})}catch(e){}}
     root.replaceChildren(h('div',{class:'card'},h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:'سؤال متابعة 😬'}),tm),h('h2',{class:'en',style:'margin:12px 0',text:fq}),h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:()=>ttsSay(fq,1)}},'🔊 اسمع')),box,h('div',{class:'row',style:'margin-top:8px'},mic,h('button',{class:'btn',on:{click:()=>{clearInterval(iv);if(listening&&dict)dict.stop().catch(()=>{});result(q,t+' '+box.value.trim(),fq)}}},'خلّص وقيّم'))));ttsSay(fq,1)}
   async function result(q,t,fq){
     const L=localIvFeedback(t);let ai=null;
     root.replaceChildren(h('div',{class:'card'},h('p',{text:'بقيّم إجابتك... ⏳'})));
-    if(typeof askJSON==='function'&&typeof sample!=='undefined'&&sample){try{ai=await askJSON('You are a strict international-company interviewer coaching an Egyptian Arabic speaker. Question: "'+q[0]+'". Candidate answer (speech-to-text, ignore punctuation)'+(fq?' including a follow-up question ("'+fq.replace(/"/g,"'")+'") they also answered':'')+': "'+t.replace(/"/g,"'")+'". Return ONLY JSON {"score":1-5,"good":"one short Arabic sentence","fixes":["up to 3 short Arabic tips"],"grammar":[{"wrong":"","correct":""}],"better":"improved English version, 60-90 words, natural spoken"}')}catch(e){}}
+    if(typeof askJSON==='function'&&typeof sample!=='undefined'&&sample){try{ai=await askJSON('You are a strict international-company interviewer coaching an Egyptian Arabic speaker. Question: "'+q[0]+'". Candidate answer (speech-to-text, ignore punctuation)'+(fq?' including a follow-up question ("'+fq.replace(/"/g,"'")+'") they also answered':'')+': "'+t.replace(/"/g,"'")+'". Return ONLY JSON {"score":1-5,"clarity":1-3,"tone":1-3,"brevity":1-3,"good":"one short Arabic sentence","fixes":["up to 3 short Arabic tips"],"grammar":[{"wrong":"","correct":""}],"better":"improved English version, 60-90 words, natural spoken"}')}catch(e){}}
     const score=ai&&ai.score?Math.max(1,Math.min(5,Math.round(ai.score))):L.score;
     const hs=hist();hs.push({d:today,q:q[0],s:score,n:L.n});LS.set('yw.iv.v1',hs.slice(-60));LS.set('yw.pxp',(Number(LS.get('yw.pxp',0))||0)+score*5);
     const tips=ai&&ai.fixes&&ai.fixes.length?ai.fixes:L.tips;
@@ -64,6 +68,12 @@ function viewInterview(m){
       ai&&ai.grammar&&ai.grammar.length?h('div',{},h('b',{text:'قواعد:'}),...ai.grammar.filter(g=>g&&g.wrong&&g.correct).map(g=>h('div',{class:'mist'},en(g.wrong,'wrong'),h('span',{text:' → '}),en(g.correct,'right')))):'',
       h('b',{style:'display:block;margin-top:8px',text:ai&&ai.better?'نسخة أحسن:':'إجابة نموذجية:'}),h('div',{class:'en box',style:'margin:6px 0',text:ai&&ai.better?ai.better:q[2]}),
       h('div',{class:'row'},h('button',{class:'btn ghost',on:{click:()=>ttsSay(ai&&ai.better?ai.better:q[2],0.9)}},'🔊 اسمعها'),h('button',{class:'btn',on:{click:()=>{qi=(qi+1)%IVQ.length;ask()}}},'سؤال جديد'),h('button',{class:'btn ghost',on:{click:menu}},'← رجوع')));
+    {const w=_iv(t).length,mins=spokenMs/60000,wpm=mins>0.05?Math.round(w/mins):0,fl=(String(t).match(/\b(um+|uh+|you know|like)\b/gi)||[]).length;
+      const chips=[];if(wpm)chips.push('⏱ '+wpm+' كلمة/دقيقة'+(wpm<90?' (بطيء)':wpm>170?' (سريع)':' ✓'));chips.push('حشو: '+fl);
+      if(ai&&ai.clarity)chips.push('وضوح '+ai.clarity+'/3','نبرة مهنية '+ai.tone+'/3','اختصار '+ai.brevity+'/3');
+      card.insertBefore(h('div',{class:'row',style:'flex-wrap:wrap;gap:6px;margin:6px 0'},...chips.map(x=>h('span',{class:'pill',text:x}))),card.children[1]);
+      if(recs.length)card.insertBefore(h('div',{style:'margin:8px 0'},h('b',{text:'🎧 اسمع نفسك (وانتبه للتهتهة):'}),...recs.map(u=>h('audio',{src:u,controls:'controls',style:'width:100%;margin-top:6px'}))),card.children[2])}
+    {const target=ai&&ai.better?ai.better:q[2],acc=h('div',{class:'mute'});let lst=false;const mic2=h('button',{class:'btn',style:'margin-top:8px',on:{click:()=>{if(!dict)return toast('المايك مش متاح');if(lst){dict.stop().catch(()=>{});return}let got='';dict.onPartial(({text})=>{acc.textContent='...'+text});dict.onFinal(({text})=>{got=(got+' '+(text||'')).trim();const a=lcsAcc(target,got);acc.textContent='دقة نطقك للنسخة الأحسن: '+a+'%'+(a>=70?' 🎉 ممتاز، كرّرها تاني لحد ما تطلع بسلاسة':' — كرّر تاني ببطء')});dict.onState(({state})=>{lst=state==='listening';mic2.textContent=lst?'⏹️ وقّف':'🎤 كرّر النسخة الأحسن بصوتك'});dict.start().catch(()=>toast('ماقدرتش أشغّل المايك'))}}},'🎤 كرّر النسخة الأحسن بصوتك');card.append(h('div',{style:'margin-top:8px'},h('b',{text:'خطوة أخيرة: قولها إنت بصوتك'}),mic2,acc))}
     if(!ai)card.append(h('p',{class:'mute',style:'font-size:12px',text:'التقييم ده بسيط (طول وهيكل). فعّل مفتاح Gemini من ⚙️ للتقييم الذكي للقواعد والنسخة الأحسن.'}));
     if(window.Cat)Cat.react(score>=4?'ok':'idle');root.replaceChildren(card)}
   function listen(){
