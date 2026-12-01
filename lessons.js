@@ -64,8 +64,8 @@ function viewLessons(m){
       done>=2?h('button',{class:'btn',style:'width:100%;margin-top:6px',on:{click:()=>mixed()}},'🔀 مراجعة شاملة على اللي اتقنته'):'')}
   function lesson(i){
     const L=LESSONS[i];
-    root.replaceChildren(h('div',{class:'card'},h('h2',{class:'en',text:L.ic+' '+L.t}),...L.ar.map(x=>h('p',{style:'line-height:1.9',text:x})),h('b',{text:'أمثلة (دوس 🔊):'}),
-      ...L.ex.map(([e,a])=>h('div',{class:'row',style:'justify-content:space-between;gap:8px;margin:8px 0;align-items:center'},h('div',{},h('div',{class:'en',style:'font-weight:700',text:e}),h('div',{class:'mute',style:'font-size:13px',text:a})),h('button',{class:'btn ghost',on:{click:()=>ttsSay(e)}},'🔊')))),
+    const fade=i>=10,arP=L.ar.map(x=>h('p',{style:'line-height:1.9',text:x}));root.replaceChildren(h('div',{class:'card'},h('h2',{class:'en',text:L.ic+' '+L.t}),fade?h('details',{style:'margin:6px 0'},h('summary',{style:'cursor:pointer;font-weight:700',text:'📖 الشرح بالعربي (اختياري — حاول تفهم من الأمثلة الأول)'}),...arP):h('div',{},...arP),h('b',{text:'أمثلة (دوس 🔊):'}),
+      ...L.ex.map(([e,a])=>h('div',{class:'row',style:'justify-content:space-between;gap:8px;margin:8px 0;align-items:center'},h('div',{},h('div',{class:'en',style:'font-weight:700',text:e}),fade?h('details',{},h('summary',{class:'mute',style:'font-size:12px;cursor:pointer',text:'ترجمة'}),h('div',{class:'mute',style:'font-size:13px',text:a})):h('div',{class:'mute',style:'font-size:13px',text:a})),h('button',{class:'btn ghost',on:{click:()=>ttsSay(e)}},'🔊')))),
       h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>quiz(i,L.q.slice(),false)}},'▶ ابدأ التمارين'),h('button',{class:'btn ghost',on:{click:menu}},'← الدروس')))}
   function mixed(){const pool=[];LESSONS.forEach((L,i)=>{if(lessonDone(i))pool.push(...sh(L.q).slice(0,2))});quiz(-1,sh(pool).slice(0,10),true)}
   function quiz(li,Q,isMix){
