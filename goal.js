@@ -9,7 +9,7 @@ eat|ياكل;drink|يشرب;sleep|ينام;walk|يمشي;run|يجري;drive|يس
 big|كبير;small|صغير;new|جديد;old|قديم;good|كويس;bad|وحش;easy|سهل;difficult|صعب;fast|سريع;slow|بطيء;cheap|رخيص;expensive|غالي;hot|سخن;cold|برد;happy|مبسوط;sad|زعلان;tired|تعبان;busy|مشغول;ready|جاهز;free|فاضي;important|مهم;possible|ممكن;different|مختلف;same|نفس;full|مليان;empty|فاضي;clean|نضيف;dirty|وسخ;
 money|فلوس;price|سعر;job|وظيفة;company|شركة;office|مكتب;meeting|اجتماع;email|إيميل;phone|تليفون;problem|مشكلة;solution|حل;question|سؤال;idea|فكرة;plan|خطة;result|نتيجة;reason|سبب;example|مثال;story|حكاية;news|أخبار;weather|جو;health|صحة;doctor|دكتور;school|مدرسة;lesson|درس;exam|امتحان;
 because|عشان;but|لكن;and|و;or|أو;if|لو;when|لما;before|قبل;after|بعد;with|مع;without|من غير;between|بين;about|عن;also|كمان;maybe|يمكن;really|فعلاً;very|قوي;too|زيادة عن اللزوم;enough|كفاية`.split(';').map(s=>s.trim().split('|')).filter(a=>a.length===2);
-const BANK=()=>{const a=CORE.map(([e,x])=>[e,x,'']);return a.concat((typeof CORE2!=='undefined'?CORE2:[]).filter(w=>w[0]!=='ganerate'))};
+const BANK=()=>{const a=CORE.map(([e,x])=>[e,x,'']);const all=a.concat((typeof CORE2!=='undefined'?CORE2:[]).filter(w=>w[0]!=='ganerate'),(typeof CORE3!=='undefined'?CORE3:[]));const seen=new Set();return all.filter(w=>{const k=w[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return true})};
 const goalCfg=()=>LS.get(GOAL_KEY,null);
 const _dd=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5);
 function goalStats(){

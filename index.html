@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="31">
+<meta name="build" content="32">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,7 +19,7 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v31</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v32</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -199,15 +199,15 @@ function webTts(t,rate){ /* last-resort fallback: streamed voice (needs internet
     const next=()=>{if(tried>=urls.length){toast('مفيش صوت: '+(window.__ttsErr||'تعذّر تشغيل الصوت من النت')+'. جرّب 🩺 فحص الصوت في تبويب الكلام');return}
       a.src=urls[tried++];const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})};
     a.onerror=next;next();return true}catch(e){return false}}
-function ttsSay(t,rate){
-  t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;rate=rate||0.9;
+function ttsSay(t,rate,lang){
+  t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;rate=rate||0.9;lang=lang||'en-US';
   const C=window.Capacitor,NT=C&&C.Plugins&&C.Plugins.TextToSpeech,nat=!!(NT&&C.isNativePlatform&&C.isNativePlatform());
   const viaWeb=()=>{if(!webTts(t,rate))toast('الصوت مش متاح على الجهاز ده')};
   const viaBrowser=()=>{
     const s=window.speechSynthesis;if(!s||typeof SpeechSynthesisUtterance==='undefined')return viaWeb();
     let spoke=false;
-    const go=()=>{try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;
-      const vs=s.getVoices(),v=vs.find(x=>/^en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
+    const go=()=>{try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;
+      const vs=s.getVoices(),lr=new RegExp('^'+lang.replace('-','[-_]'),'i'),v=vs.find(x=>lr.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
       u.onstart=()=>{spoke=true};u.onerror=ev=>{if(!spoke&&ev&&ev.error!=='interrupted'&&ev.error!=='canceled'){spoke=true;viaWeb()}};
       s.speak(u);setTimeout(()=>{if(!spoke&&!s.speaking){spoke=true;viaWeb()}},1500)}catch(e){viaWeb()}};
     if(s.getVoices().length)go();else{let d=false;const once=()=>{if(d)return;d=true;go()};s.addEventListener('voiceschanged',once,{once:true});setTimeout(once,700)}};
@@ -215,7 +215,7 @@ function ttsSay(t,rate){
     try{NT.stop().catch(()=>{})}catch(e){}
     let ok=false;const tm=setTimeout(()=>{if(!ok){ok=true;viaBrowser()}},4000);
     const fin=()=>{ok=true;clearTimeout(tm)};
-    NT.speak({text:t,lang:'en-US',rate:Math.min(1.2,Math.max(0.4,rate)),pitch:1,volume:1}).then(fin).catch(e1=>{
+    NT.speak({text:t,lang:lang,rate:Math.min(1.2,Math.max(0.4,rate)),pitch:1,volume:1}).then(fin).catch(e1=>{
       window.__ttsErr=String(e1&&(e1.message||e1.errorMessage||e1)||'').slice(0,80);
       NT.speak({text:t}).then(fin).catch(e2=>{window.__ttsErr=String(e2&&(e2.message||e2)||window.__ttsErr).slice(0,80);if(!ok){fin();toast('محرك الصوت: '+window.__ttsErr);viaBrowser()}})});
     return}
