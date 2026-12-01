@@ -644,3 +644,5 @@ nav button.on{background:transparent!important;color:#fff!important}
 @media(prefers-color-scheme:dark){nav .nav-ind{background:var(--brand-soft)}nav button.on{color:var(--brand)!important}}
 .hero2.metrics .mute,.hero2.metrics span{color:var(--mute)!important}
 .hero2.metrics b{color:var(--ink)}
+.modal{overflow-y:auto;align-items:safe center;overscroll-behavior:contain}
+.modal>.card{margin:auto 0;max-height:none}

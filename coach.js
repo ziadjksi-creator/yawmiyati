@@ -41,12 +41,13 @@ function finish(){const s=state();if(!s)return;const min=Math.max(1,Math.round((
   const ov=h('div',{class:'modal'}),c=h('div',{class:'card',style:'max-width:460px;width:100%'},h('h2',{text:'🎉 خلّصت جلسة المدرب!'}),h('p',{text:s.blocks.length+' خطوات في حوالي '+min+' دقيقة.'}),
     ins.length?h('div',{},h('b',{text:'🧠 المدرب لاحظ:'}),...ins.map(x=>h('div',{class:'mist',style:'font-size:14px',text:x.ic+' '+x.t}))):'',
     h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:()=>{ov.remove();show('an')}}},'📊 شوف تحليلاتك'),h('button',{class:'btn ghost',on:{click:()=>{ov.remove();show('today')}}},'تمام')));ov.append(c);document.body.append(ov)}
+function startAt(k){let s=state();if(!s||s.finished)s=build();if(!s.blocks[k])return;s.i=k;s.start=s.start||Date.now();P(CK,s);go()}
 function startCoach(fresh){let s=state();if(!s||fresh||s.finished){s=build()}if(!s.blocks.length){toast('مفيش حاجة مستحقة دلوقتي — جرّب مكالمة صوتية');show('vc');return}s.start=s.start||Date.now();P(CK,s);go()}
 function coachCard(){const s=state(),b=s&&!s.finished?s:build();
   if(s&&s.finished)return h('div',{class:'cta done',style:'display:block'},h('b',{text:'🎉 خلّصت جلسة المدرب النهارده ('+(s.realMin||s.mins)+' د)'}),h('div',{class:'row',style:'margin-top:8px;justify-content:center'},h('button',{class:'btn ghost',on:{click:()=>startCoach(true)}},'➕ جلسة إضافية'),h('button',{class:'btn ghost',on:{click:()=>show('an')}},'📊 تحليلاتي')));
   return h('button',{class:'cta',on:{click:()=>startCoach(false)}},h('span',{class:'cta-i',text:'🧑‍🏫'}),h('span',{style:'flex:1;text-align:start'},h('b',{text:(s&&s.start&&s.i>0?'▶ كمّل جلسة المدرب':'▶ ابدأ جلسة المدرب')+' • '+b.mins+' د'}),
     h('div',{style:'font-size:13px;opacity:.92',text:b.blocks.map(x=>x.i).join(' ')+'  '+(b.blocks[s&&s.i?s.i:0]||{t:''}).t}),h('div',{style:'font-size:12px;opacity:.8',text:'متركبة لوحدها من نقط ضعفك — إنت بس ابدأ'})))}
-window.ywCoach={card:coachCard,start:startCoach,bar,build};
+window.ywCoach={card:coachCard,start:startCoach,startAt,bar,build};
 setTimeout(bar,600);
 
 /* ================= 2) مكالمة صوتية حرة ================= */

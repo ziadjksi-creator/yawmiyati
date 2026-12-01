@@ -52,7 +52,7 @@ window.viewHome=function(m){
   if(window.ywCoach){const st=G('yw.coach.v1',null),cur=st&&st.date===today?st:null,S=cur&&!cur.finished?cur:ywCoach.build();
     if(cur&&cur.finished){root.append(h('div',{class:'coachp'},h('h3',{text:'جلسة النهارده'}),h('div',{class:'big',text:'✅ خلّصتها في '+(cur.realMin||cur.mins)+' دقيقة'}),h('p',{style:'margin:0 0 12px;color:rgba(255,255,255,.75)',text:'التكرار بكرة أهم من جلسة زيادة النهارده. ولو عندك وقت:'}),h('button',{class:'go',on:{click:()=>ywCoach.start(true)}},'جلسة إضافية')))}
     else{const i0=cur&&cur.start?cur.i:-1;root.append(h('div',{class:'coachp'},h('h3',{text:'جلسة المدرب النهارده'}),h('div',{class:'big',text:S.mins+' دقيقة • '+S.blocks.length+' خطوات'}),
-      h('ol',{},...S.blocks.map((b,k)=>h('li',{class:k<i0?'dn':k===Math.max(0,i0)?'cur':''},h('div',{},h('b',{text:b.t}),h('span',{text:b.d||''}))))),
+      h('ol',{},...S.blocks.map((b,k)=>h('li',{class:k<i0?'dn':k===Math.max(0,i0)?'cur':'',role:'button',tabindex:'0',style:'cursor:pointer',title:'ابدأ من هنا',on:{click:()=>ywCoach.startAt(k),keydown:e=>{if(e.key==='Enter')ywCoach.startAt(k)}}},h('div',{},h('b',{text:b.t}),h('span',{text:b.d||''}))))),
       h('button',{class:'go',on:{click:()=>ywCoach.start(false)}},i0>0?'كمّل من الخطوة '+(i0+1):'ابدأ الجلسة')))}}
   /* مؤشرات */
   const wk=A?(()=>{const M=A.minutesByDay();let s=0;for(let i=0;i<7;i++){const x=new Date(Date.now()-i*864e5);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());s+=M[x.toISOString().slice(0,10)]||0}return s})():0;
