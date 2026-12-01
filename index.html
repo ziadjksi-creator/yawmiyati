@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="37">
+<meta name="build" content="38">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — تعلّم الإنجليزي</title>
@@ -19,9 +19,9 @@
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v37</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v38</button></h1><p>إنجليزي كل يوم، خطوة خطوة</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
-  <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
+  <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
 <div class="today" id="today"></div>
 <nav id="nav">
@@ -1520,6 +1520,8 @@ async function showWhatsNew(){
     ...(Array.isArray(v.notes)?v.notes:[]).map(n=>h('div',{class:'mist',text:'• '+n})),
     h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:async()=>{try{for(const k of await caches.keys())await caches.delete(k);const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(e){}location.reload()}}},'🔄 تحديث دلوقتي'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إغلاق'))));
   document.body.append(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})}
+$('#bkExp').addEventListener('click',async()=>{try{const txt=await ywBackup.exp(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='yawmiyati-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();toast('تم حفظ النسخة الاحتياطية 💾')}catch(e){toast('معرفتش أعمل نسخة')}});
+$('#bkImp').addEventListener('click',()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const n=await ywBackup.imp(await i.files[0].text());toast('رجّعت '+n+' عنصر. بحمّل من جديد...');setTimeout(()=>location.reload(),1200)}catch(e){toast('الملف مش نسخة صحيحة')}};i.click()});
 $('#bellBtn').addEventListener('click',()=>openNotifSettings());$('#moreBtn').addEventListener('click',()=>{const m=$('#hdMore');m.hidden=!m.hidden});document.addEventListener('click',e=>{const m=$('#hdMore');if(m&&!m.hidden&&!e.target.closest('#hdMore,#moreBtn'))m.hidden=true},true);$('#verChip').textContent='v'+BUILD;$('#verChip').addEventListener('click',showWhatsNew);
 if(BUILD&&LS.get('yw.seen',0)!==BUILD)setTimeout(showWhatsNew,9000);
 /* ---------- smart notifications (native local notifications in the APK) ---------- */

@@ -262,12 +262,16 @@
     if (S.puter === false) throw aiError("not_granted", "Puter مقفول");
     var p; try { p = await puterLoad(); } catch (e) { throw aiError("failed", "مقدرتش أحمّل Puter (النت؟)"); }
     if (!(await puterSignedIn())) throw aiError("not_granted", "ادخل Puter الأول من ⚙️ الإعدادات (مجاني، من غير مفتاح).");
-    var r = await Promise.race([p.ai.chat("Reply with a single valid JSON object only, no markdown.\n\n" + prompt, { model: S.puterModel || "gemini-2.5-flash" }), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 60000); })]).catch(function (e) { throw aiError("failed", "Puter: " + ((e && (e.message || e.error && e.error.message)) || "فشل")); });
+    var r = await Promise.race([p.ai.chat("Reply with a single valid JSON object only, no markdown.\n\n" + prompt, { model: S.puterModel || "gemini-2.5-flash" }), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, 20000); })]).catch(function (e) { throw aiError("failed", "Puter: " + ((e && (e.message || e.error && e.error.message)) || "فشل")); });
     var text = typeof r === "string" ? r : (r && r.message && (typeof r.message.content === "string" ? r.message.content : (r.message.content || []).map(function (c) { return c.text || ""; }).join(""))) || (r && r.text) || "";
     text = String(text).trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
     var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
     try { return JSON.parse(text); } catch (e) { throw aiError("failed", "رد Puter جه بصيغة غلط"); }
   }
+  window.ywBackup = {
+    exp: function () { return load().then(function () { var ls = {}; for (var i = 0; i < localStorage.length; i++) { var key = localStorage.key(i); if (/^yw\./.test(key) && !/key|token|secret/i.test(key)) ls[key] = localStorage.getItem(key); } return JSON.stringify({ app: "yawmiyati", v: 1, at: Date.now(), docs: docs, ls: ls }); }); },
+    imp: function (txt) { return load().then(function () { var o = JSON.parse(txt); if (!o || o.app !== "yawmiyati" || !o.docs) throw new Error("bad"); Object.keys(o.docs).forEach(function (p) { var a = docs[p], b = o.docs[p]; if (!a || (b.u || 0) > (a.u || 0)) { docs[p] = b; dirty[shardOf(p)] = true; } }); Object.keys(o.ls || {}).forEach(function (key) { if (/^yw\./.test(key) && !/key|token|secret/i.test(key) && localStorage.getItem(key) == null) localStorage.setItem(key, o.ls[key]); }); persist(); return Object.keys(o.docs).length; }); }
+  };
   window.ywPuter = { signedIn: puterSignedIn, signIn: puterSignIn };
   async function gemini(prompt, tried) {
     var useFree = S.free !== false, firstErr = null;
