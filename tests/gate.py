@@ -57,6 +57,26 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
     # A1: session plan sanity — no step twice in one day, post-path never empty
     plan = pg.evaluate("""()=>{const w=ywTrack.where();const B=ywTrack.blocks(w);const all=B.flatMap(b=>b.items);return [all.length,new Set(all).size,B.map(b=>b.items.length)]}""")
     ok(plan[0] == plan[1], 'A1: no step repeated across the three sessions', plan)
+
+    # music: no autoplay before first touch; mute persists; ducking with TTS / mic
+    pg.evaluate("localStorage.removeItem('yw.music.v1')"); p.go(); pg = p.pg; pg.wait_for_timeout(600)
+    m0 = pg.evaluate("ywMusic.state()")
+    ok(m0['started'] is False, 'music: no autoplay before first interaction', m0)
+    pg.mouse.click(200, 400); pg.wait_for_timeout(2500)
+    m1 = pg.evaluate("ywMusic.state()")
+    ok(m1['started'] is True and abs(m1['target'] - 0.2) < 0.01, 'music: starts on first touch at ~20%', m1)
+    pg.evaluate("speechSynthesis.speak(new SpeechSynthesisUtterance('hello'))"); pg.wait_for_timeout(100)
+    m2 = pg.evaluate("ywMusic.state()")
+    ok('tts' in m2['ducks'] and abs(m2['target'] - 0.05) < 0.01, 'music: ducks to 5% under TTS', m2)
+    pg.evaluate("ywMusic.hold('mic')"); ok(pg.evaluate("ywMusic.state().target") == 0, 'music: stops while mic/test active')
+    pg.evaluate("ywMusic.release('mic');speechSynthesis.cancel()"); pg.wait_for_timeout(500)
+    pg.click('#musicBtn'); pg.wait_for_timeout(300)
+    ok(pg.evaluate("JSON.parse(localStorage.getItem('yw.music.v1')).on") is False, 'music: mute saved')
+    p.go(); pg = p.pg; pg.wait_for_timeout(500); pg.mouse.click(200, 400); pg.wait_for_timeout(800)
+    m3 = pg.evaluate("ywMusic.state()")
+    ok(m3['on'] is False and m3['started'] is False, 'music: mute persists after reload and nothing plays', m3)
+    ok(all((ROOT / 'audio' / ('calm%d.mp3' % i)).exists() for i in range(1, 5)) and 'CC0' in (ROOT / 'CREDITS.md').read_text(), 'music: 4 tracks + CREDITS.md (CC0)')
+    pg.evaluate("localStorage.removeItem('yw.music.v1')")
     errs = [e[1] for e in p.errs]
     ok(not errs, 'no JS errors', errs[:3])
 print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')
