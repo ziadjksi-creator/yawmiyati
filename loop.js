@@ -61,7 +61,7 @@ const PQ=[
 const LQ=[['Can you send me the price list today?',0.95,'طلب منك إيه؟',['يبعتله قايمة الأسعار النهارده','يتصل بالمورد بكرة','يلغي الطلبية'],0],
  ['The delivery was supposed to arrive on Monday, but it has been delayed until Thursday.',1,'الشحنة هتوصل إمتى؟',['يوم الاتنين','يوم الخميس','النهارده'],1],
  ['We are running low on the medium size, so let\'s push the order forward and split it across two deliveries.',1.1,'اقترح إيه؟',['يأجّلوا الطلبية','يقدّموا الطلبية ويقسموها على شحنتين','يلغوا المقاس المتوسط'],1]];
-const READ='I work as a product data specialist, and I check our catalog every day.';
+const READ='I work as a planner, and I check our stock every day.';
 const LV=['A1','A2','B1','B2','C1'];
 try{if(typeof PLACE_MAP!=='undefined'){PLACE_MAP.length=0;PQ.forEach(q=>PLACE_MAP.push(q[4]))}}catch(e){}
 window.openPlacement=function(){

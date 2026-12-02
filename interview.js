@@ -1,6 +1,6 @@
 /* يومياتي — تدريب المقابلات والسمع السريع (هدف: التقديم على شركات دولية) */
 const IVQ=[
-['Tell me about yourself.','قدّم نفسك في 60 ثانية: مين إنت، خبرتك، وإيه اللي جابك هنا.','I work in product data and supply chain. For several years I have managed large catalogs, classified thousands of products, and built automated pipelines that cut manual work by more than half. I am looking for a role where I can use data to improve supply decisions.'],
+['Tell me about yourself.','قدّم نفسك في 60 ثانية: مين إنت، خبرتك، وإيه اللي جابك هنا.','I work in retail supply chain. For several years I have managed large catalogs, classified thousands of products, and built automated pipelines that cut manual work by more than half. I am looking for a role where I can use data to improve supply decisions.'],
 ['Why do you want to work for our company?','اربط شغلك بالشركة: حاجة محددة عرفتها عنها.','I follow your company because of its scale and its focus on data-driven supply chain. My experience with large catalogs and automation fits that, and I want to grow in an international team.'],
 ['What are your biggest strengths?','قوة واحدة أو اتنين + دليل رقمي.','My main strength is turning messy data into reliable systems. For example, I automated brand identification across more than a thousand products, which saved the team hours every week.'],
 ['What is your biggest weakness?','ضعف حقيقي بسيط + إزاي بتحسّنه.','I used to take on too much myself. Now I document my work and share tasks, so the team can move faster and I can focus on the most important problems.'],

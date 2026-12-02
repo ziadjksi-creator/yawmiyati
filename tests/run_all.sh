@@ -9,6 +9,7 @@ timeout 240 python3 monkey.py > /tmp/t_monkey.txt 2>&1; python3 -c "import json;
 timeout 240 python3 persona.py > /tmp/t_persona.txt 2>&1; grep -qi fail /tmp/t_persona.txt && { echo "PERSONA FAIL"; grep -i fail /tmp/t_persona.txt | head -3; fail=1; }
 timeout 500 python3 rt.py > /tmp/t_rt.txt 2>&1; [ "$(grep -c 'bad routes: \[\] errs: \[\]' /tmp/t_rt.txt)" = "6" ] || { echo "DATA-GUARD FAIL"; grep poison /tmp/t_rt.txt; fail=1; }
 timeout 240 python3 bugs.py > /tmp/t_bugs.txt 2>&1; grep -q "BUGS ALL PASS" /tmp/t_bugs.txt || { echo "BUG-REGRESSION FAIL"; grep FAIL /tmp/t_bugs.txt | head -5; fail=1; }
+timeout 120 python3 gate.py > /tmp/t_gate.txt 2>&1; grep -q "GATE ALL PASS" /tmp/t_gate.txt || { echo "GATE FAIL"; grep FAIL /tmp/t_gate.txt | head -5; fail=1; }
 if [ "$FULL" = "1" ]; then rm -f /tmp/yw_personas.json; timeout 1500 python3 personas.py >/dev/null 2>&1
   python3 -c "import json;R=json.load(open('/tmp/yw_personas.json'));bad=[k for k,v in R.items() if 'CRASH' in k or [e for e in v['js_errors'] if 'Access is denied' not in e]];print('20 personas:',len(R),'bad:',bad);exit(1 if bad else 0)" || fail=1; fi
 [ $fail = 0 ] && echo "ALL TESTS PASSED" || echo "TESTS FAILED"

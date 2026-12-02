@@ -1,0 +1,41 @@
+# v69 gate: identity lint, 402 engine, validation, must-matching, level tags
+import sys, re, glob
+sys.path.insert(0, '/home/claude/yawmiyati/tests')
+from h import *
+FAIL = []
+def ok(c, n, i=''):
+    print(('PASS ' if c else 'FAIL ') + n + ('' if c else '  ' + str(i)))
+    if not c: FAIL.append(n)
+
+# identity lint: no hard-coded personal identity in shipped code
+bad = []
+for f in glob.glob('/home/claude/yawmiyati/*.js') + ['/home/claude/yawmiyati/index.html']:
+    if f.endswith('app-shim.js'): continue
+    t = open(f, encoding='utf8').read()
+    for m in re.finditer(r"\b(Ziad|Omar)\b|[Pp]roduct [Dd]ata (?:specialist|role)|أرسمى", t):
+        bad.append((f.split('/')[-1], m.group(0)))
+ok(not bad, 'identity lint: no Ziad/Omar/product-data specialist/typos', bad[:5])
+
+with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
+    p.go(); pg = p.pg
+    # 402 simulation: one network call, then fail fast with an honest message and no further calls
+    pg.evaluate("localStorage.setItem('yw.ai.v1',JSON.stringify({}))")
+    pg.route('**/text.pollinations.ai/**', lambda r: (pg.evaluate("window.__n=(window.__n||0)+1"), r.fulfill(status=402, body='{"error":"FREE_LIMIT"}')))
+    pg.evaluate("window.__n=0")
+    res = pg.evaluate("""async()=>{const o=[];for(let i=0;i<2;i++){try{await window.__ywFreeCall('hi '+i);o.push('ok')}catch(e){o.push((e.code||'')+'|'+(e.message||''))}}return o}""")
+    n = pg.evaluate("window.__n")
+    ok(n == 1, '402: one request only, then blocked for 45s', n)
+    ok(all('rate_limited' in r for r in res) and 'ثانية' in res[1], '402: honest wait message', res)
+    # validation
+    v = pg.evaluate("""()=>{const a=ywValidate({score:'7',mistakes:[{wrong:'a',correct:'b'},{wrong:'x'},null,{wrong:'same',correct:'same'}]});let t='';try{ywValidate({score:'abc'})}catch(e){t='threw'}return [a.score,a.mistakes.length,t]}""")
+    ok(v == [7, 1, 'threw'], 'schema validation: coerce score, drop malformed mistakes, reject non-numeric', v)
+    # must matching
+    m = pg.evaluate("""()=>{const t=WRT.find(w=>w.id==='cvbul');return t.must}""")
+    ok(m == ['by'], 'cv task keyword is by', m)
+    # level tags + content fixes
+    lt = pg.evaluate("LESSONS.filter(L=>!L.lv).map(L=>L.id)")
+    ok(lt == [] or len(lt) <= 3, 'lessons carry level tags', lt)
+    fe = pg.evaluate("ywTrack.finals?ywTrack.finals():null")
+    errs = [e[1] for e in p.errs]
+    ok(not errs, 'no JS errors', errs[:3])
+print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')

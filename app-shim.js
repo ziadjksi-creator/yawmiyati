@@ -226,10 +226,12 @@
     var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
     try { return JSON.parse(text); } catch (e) { throw aiError("failed", "الرد جه بصيغة غلط، جرّب تاني"); }
   }
-  var lastEngine = "";
+  var lastEngine = "", freeBlockedUntil = 0;
   /* Pollinations مع إعادة محاولة بتدرّج (backoff): 0.8ث ثم 2ث، على 429 / 5xx / النت */
   async function freeCall(prompt) {
-    var waits = [800, 2000], last;
+    var waits = [800, 2000, 4000], last;
+    var left = Math.ceil((freeBlockedUntil - Date.now()) / 1000);
+    if (left > 0) throw Object.assign(aiError("rate_limited", "الخدمة المجانية بتردّ مرة كل ~٤٥ ثانية. استنى " + left + " ثانية أو حط مفتاح من ⚙️."), { wait: left });
     for (var i = 0; i <= waits.length; i++) {
       try { return await freeCall1(prompt); }
       catch (e) { last = e; if (!e || !e.retry || i === waits.length) throw e; await new Promise(function (r) { setTimeout(r, waits[i]); }); }
@@ -250,6 +252,7 @@
     try { await Promise.race([work, timeout]); }
     catch (e) { clearTimeout(timer); work.catch(function () {}); var ne = !(e && (e.name === "TimeoutError" || e.name === "AbortError")); throw Object.assign(aiError("failed", e && (e.name === "TimeoutError" || e.name === "AbortError") ? "الخدمة المجانية مردّتش في 45 ثانية. جرّب تاني." : "مقدرتش أوصل للخدمة المجانية: " + (e.message || e)), { retry: ne }); }
     clearTimeout(timer);
+    if (status === 402) { freeBlockedUntil = Date.now() + 45000; throw Object.assign(aiError("rate_limited", "الخدمة المجانية وصلت حدها (رد واحد كل ~٤٥ ثانية). استنى شوية أو حط مفتاح من ⚙️."), { wait: 45, code: "rate_limited" }); }
     if (status === 429) throw Object.assign(aiError("rate_limited", "الخدمة المجانية مشغولة (حد الطلبات). استنى دقيقة وجرّب."), { retry: true });
     if (status >= 500) throw Object.assign(aiError("failed", "الخدمة المجانية رجّعت " + status), { retry: true });
     if (status < 200 || status >= 300) throw aiError("failed", "الخدمة المجانية رجّعت " + status);
@@ -294,7 +297,16 @@
   function aiChip() { var c = $("#aiChip"); if (!c) return; var A = window.ywAI; c.textContent = A.ok === null ? "🤖 —" : A.ok ? "🤖 " + (A.name || "شغال") : "🤖 واقف ⚠️"; c.title = A.ok === false ? "المراجعة الذكية مش متاحة دلوقتي: " + A.err : "محرك الذكاء: " + (A.name || "لسه ماتجربش"); c.classList.toggle("bad", A.ok === false); }
   window.ywSetAI = setAI;
   document.addEventListener("DOMContentLoaded", function () { aiChip(); var c = $("#aiChip"); if (c) c.addEventListener("click", function () { openSettings(); }); });
-  async function gemini(prompt, tried) {
+  /* طابور + منع تكرار: نفس الطلب شغال دلوقتي → ينتظر نفس النتيجة؛ الطلبات بتتنفذ واحد ورا التاني */
+  var inflight = {}, chain = Promise.resolve();
+  function gemini(prompt, tried) {
+    var key = String(prompt); if (inflight[key]) return inflight[key];
+    var run = chain.then(function () { return gemini1(prompt, tried); });
+    chain = run.catch(function () {});
+    var p = run.finally(function () { delete inflight[key]; }); inflight[key] = p; return p;
+  }
+  window.ywAIQueue = { pending: function () { return Object.keys(inflight).length; } };
+  async function gemini1(prompt, tried) {
     try { var r = await gemini0(prompt, tried); setAI(lastEngine, true); return r; } catch (e) { setAI(lastEngine || (S.claude ? "Claude" : S.gemini ? "Gemini" : "free"), false, e); throw e; }
   }
   async function gemini0(prompt, tried) {
