@@ -11,6 +11,7 @@ timeout 500 python3 rt.py > /tmp/t_rt.txt 2>&1; [ "$(grep -c 'bad routes: \[\] e
 timeout 240 python3 bugs.py > /tmp/t_bugs.txt 2>&1; grep -q "BUGS ALL PASS" /tmp/t_bugs.txt || { echo "BUG-REGRESSION FAIL"; grep FAIL /tmp/t_bugs.txt | head -5; fail=1; }
 timeout 120 python3 gate.py > /tmp/t_gate.txt 2>&1; grep -q "GATE ALL PASS" /tmp/t_gate.txt || { echo "GATE FAIL"; grep FAIL /tmp/t_gate.txt | head -5; fail=1; }
 node fsrs_test.js | grep -q "FSRS ALL PASS" || { echo "FSRS FAIL"; fail=1; }
+node diary_test.js | grep -q "DIARY ALL PASS" || { echo "DIARY FAIL"; fail=1; }
 node session_test.js | grep -q "SESSION ALL PASS" || { echo "SESSION FAIL"; fail=1; }
 node story_test.js | grep -q "STORY ALL PASS" || { echo "STORY FAIL"; fail=1; }
 node ladder_test.js | grep -q "LADDER ALL PASS" || { echo "LADDER FAIL"; fail=1; }

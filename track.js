@@ -96,7 +96,7 @@ function goal(){const g=T().goal;return g&&GOALS[g.k]?g:null}
 function startIdx(){const t=T();if(typeof t.start==='number'&&t.start>=0&&t.start<UNITS.length)return t.start;if(t.waitPl&&document.querySelector('.modal'))return null;const l=lvl();if(!l)return null;delete t.waitPl;t.start=LVSTART[l]!=null?LVSTART[l]:0;saveT(t);return t.start}
 const dueN=()=>safe(()=>srs.filter(c=>c.due<=Date.now()).length)||0;
 const revToday=()=>safe(()=>(G('yw.ev.v1',[])||[]).filter(e=>e&&e.type==='review'&&e.d===today).length)||0;
-const jourToday=()=>!!safe(()=>entries.some(x=>x&&x.date===today));
+const jourToday=()=>!!safe(()=>entries.some(x=>x&&x.date===today))||!!safe(()=>window.ywDiary&&ywDiary.doneToday());
 
 /* ---------- المسار حسب الهدف والمستوى ---------- */
 function pathUnits(){const s=startIdx();if(s==null)return null;const g=goal()||{k:'general'},tg=TARGET[g.k],c=GOALS[g.k][2],out=[];
