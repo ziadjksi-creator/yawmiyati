@@ -1,7 +1,7 @@
 /* Service worker: network-first for the app's own files, so every online open gets the newest version;
    the cached copy is only a fallback when offline. */
 const CACHE = 'yw-shell-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'cat.js', 'icons.js', 'guard.js', 'ux.js', 'music.js', 'audio/calm1.mp3', 'audio/calm2.mp3', 'audio/calm3.mp3', 'audio/calm4.mp3', 'app-shim.js', 'lessons.js', 'lessons2.js', 'lessons3.js', 'lessons4.js', 'lint.js', 'goal.js', 'words2.js', 'words3.js', 'dict.js', 'interview.js', 'writing.js', 'talk.js', 'chitchat.js', 'path.js', 'workfluency.js', 'reading.js', 'analytics.js', 'coach.js', 'home.js','track.js','why.js','loop.js','progress.js','res.js', 'pron.js', 'diag.js', 'lib/chart.umd.js', 'lib/confetti.js', 'manifest.webmanifest', 'icon-192.png'];
+const SHELL = ['./', 'index.html', 'style.css', 'cat.js', 'icons.js', 'guard.js', 'ux.js', 'music.js', 'audio/calm1.mp3', 'audio/calm2.mp3', 'audio/calm3.mp3', 'audio/calm4.mp3', 'app-shim.js', 'lessons.js', 'lessons2.js', 'lessons3.js', 'lessons4.js', 'fsrs.js', 'lint.js', 'goal.js', 'words2.js', 'words3.js', 'dict.js', 'interview.js', 'writing.js', 'talk.js', 'chitchat.js', 'path.js', 'workfluency.js', 'reading.js', 'analytics.js', 'coach.js', 'home.js','track.js','why.js','loop.js','progress.js','res.js', 'pron.js', 'diag.js', 'lib/chart.umd.js', 'lib/confetti.js', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

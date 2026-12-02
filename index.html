@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="73">
+<meta name="build" content="74">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — إنجليزي الشغل</title>
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=73">
+<link rel="stylesheet" href="style.css?v=74">
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v73</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v74</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><button class="pill aichip" id="aiChip" title="محرك الذكاء">🤖 —</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -31,32 +31,33 @@
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
-<script src="guard.js?v=73"></script>
-<script src="icons.js?v=73"></script>
+<script src="guard.js?v=74"></script>
+<script src="icons.js?v=74"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
-<script src="cat.js?v=73"></script>
-<script src="app-shim.js?v=73"></script>
-<script src="lessons.js?v=73"></script>
-<script src="lessons2.js?v=73"></script>
-<script src="lessons3.js?v=73"></script>
-<script src="lessons4.js?v=73"></script>
-<script src="lint.js?v=73"></script>
-<script src="why.js?v=73"></script>
-<script src="words2.js?v=73"></script>
-<script src="dict.js?v=73"></script>
-<script src="words3.js?v=73"></script>
-<script src="goal.js?v=73"></script>
-<script src="interview.js?v=73"></script>
-<script src="writing.js?v=73"></script>
-<script src="talk.js?v=73"></script>
-<script src="chitchat.js?v=73"></script>
-<script src="workfluency.js?v=73"></script>
-<script src="reading.js?v=73"></script>
-<script src="path.js?v=73"></script>
-<script src="coach.js?v=73"></script>
-<script src="pron.js?v=73"></script>
-<script src="diag.js?v=73"></script>
+<script src="cat.js?v=74"></script>
+<script src="app-shim.js?v=74"></script>
+<script src="lessons.js?v=74"></script>
+<script src="lessons2.js?v=74"></script>
+<script src="lessons3.js?v=74"></script>
+<script src="lessons4.js?v=74"></script>
+<script src="fsrs.js?v=74"></script>
+<script src="lint.js?v=74"></script>
+<script src="why.js?v=74"></script>
+<script src="words2.js?v=74"></script>
+<script src="dict.js?v=74"></script>
+<script src="words3.js?v=74"></script>
+<script src="goal.js?v=74"></script>
+<script src="interview.js?v=74"></script>
+<script src="writing.js?v=74"></script>
+<script src="talk.js?v=74"></script>
+<script src="chitchat.js?v=74"></script>
+<script src="workfluency.js?v=74"></script>
+<script src="reading.js?v=74"></script>
+<script src="path.js?v=74"></script>
+<script src="coach.js?v=74"></script>
+<script src="pron.js?v=74"></script>
+<script src="diag.js?v=74"></script>
 
 <script>
 "use strict";
@@ -1276,7 +1277,7 @@ ${JSON.stringify(qs.map(x=>({id:x.id,type:x.type,prompt:x.prompt,reference:x.ref
   })();
 }
 
-/* ---------- smart review (SM-2 spaced repetition with leech detection) ---------- */
+/* ---------- smart review (FSRS-4.5 spaced repetition with leech detection) ---------- */
 const hid=t=>{let x=5381;for(const c of t)x=((x*33)^c.charCodeAt(0))>>>0;return x.toString(36)};
 const DAY=864e5,MIN=6e4;
 async function addCards(cards){
@@ -1288,25 +1289,23 @@ async function addCards(cards){
     try{await db.collection('srs').doc(id).set(doc);srs.push({id,...doc});n++}catch(e){}}
   return n}
 /* grade q: 1 again, 3 hard, 4 good, 5 easy -> new {ef,interval,reps,due,lapses} */
-/* FSRS-4.5 (open-spaced-repetition) — stability/difficulty model; falls back from old SM-2 cards */
-const FW=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
-const clampD=d=>Math.min(10,Math.max(1,d));
-function sm2(c,q){
-  const g=q<3?1:q===3?2:q===4?3:4,now=Date.now();let reps=c.reps||0,lap=c.lapses||0,S=c.s,D=c.d;
-  if(!S){S=Math.max(0.4,c.interval||0)}if(!D)D=clampD(11-(c.ef||2.5)*2.4+0.5);
-  const first=!(c.reps||0)&&!c.lastReview;
-  if(first){S=FW[g-1];D=clampD(FW[4]-FW[5]*(g-3))}
-  else{
-    const t=Math.max(0,(now-(c.lastReview||now))/DAY),R=Math.pow(1+19/81*t/S,-0.5);
-    D=clampD(FW[7]*clampD(FW[4])+(1-FW[7])*(D-FW[6]*(g-3)));
-    if(g===1)S=Math.max(0.1,Math.min(S,FW[11]*Math.pow(D,-FW[12])*(Math.pow(S+1,FW[13])-1)*Math.exp((1-R)*FW[14])));
-    else S=S*(1+Math.exp(FW[8])*(11-D)*Math.pow(S,-FW[9])*(Math.exp((1-R)*FW[10])-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1))}
-  let iv,due;
-  if(g===1){reps=0;lap++;iv=0;due=now+10*MIN}
-  else{reps++;iv=Math.min(365,Math.max(1,Math.round(S)));due=now+iv*DAY}
-  return{s:Math.round(S*100)/100,d:Math.round(D*100)/100,ef:c.ef||2.5,interval:iv,reps,lapses:lap,due,lastReview:now}}
-const ivTxt=c=>{const r=sm2(c,0),x=[1,3,4,5].map(q=>sm2(c,q));return x.map(v=>v.interval===0?'10د':v.interval+'ي')};
-const isLeech=c=>(c.lapses||0)>=4;
+/* FSRS-4.5 — المنطق في fsrs.js (قابل للاختبار). هنا: إعدادات + سجل مراجعات + حد يومي */
+const SRSK='yw.srs.v1',LOGK='yw.srs.log.v1';
+const srsCfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem(SRSK)||'{}')}catch(e){}
+  return{ret:ywFSRS.normRet(c.ret),cap:[30,60,100].includes(c.cap)?c.cap:60}};
+const srsSave=c=>{try{localStorage.setItem(SRSK,JSON.stringify(c))}catch(e){}};
+function srsLog(){try{const a=JSON.parse(localStorage.getItem(LOGK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+/* سجل: id, g(1-4), t(وقت), e(أيام من آخر مراجعة), sb/db قبل, sa/da بعد — آخر 5000 */
+function logReview(id,g,e,before,after,now){
+  const a=srsLog();a.push({id,g,t:now,e:Math.round(e*100)/100,sb:before.s||0,db:before.d||0,sa:after.s,da:after.d});
+  while(a.length>5000)a.shift();try{localStorage.setItem(LOGK,JSON.stringify(a))}catch(e2){try{localStorage.setItem(LOGK,JSON.stringify(a.slice(-1500)))}catch(e3){}}}
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+const doneToday=()=>{const k=dayKey(Date.now());return new Set(srsLog().filter(x=>dayKey(x.t)===k).map(x=>x.id)).size};
+/* grade q: 1 again, 3 hard, 4 good, 5 easy */
+function fsrsGrade(c,q,o){return ywFSRS.grade(c,q,Object.assign({retention:srsCfg().ret},o||{}))}
+const sm2=fsrsGrade; /* alias قديم */
+const ivTxt=c=>[1,3,4,5].map(q=>{const v=fsrsGrade(c,q,{fuzz:false});return v.interval===0?'10د':v.interval+'ي'});
+const isLeech=ywFSRS.isLeech;
 function viewReview(m){
   const root=h('div');m.append(root);
   (async()=>{
@@ -1314,14 +1313,18 @@ function viewReview(m){
     const seen=new Set(),ms=[];for(const x of allMistakes()){if(x.wrong&&x.correct){const k=x.wrong.toLowerCase()+'|'+x.correct.toLowerCase();if(!seen.has(k)){seen.add(k);ms.push({kind:'mistake',front:x.wrong,back:x.correct,note_ar:x.explain_ar||'',note_en:x.explain_en||''})}}}
     await addCards(ms.slice(0,40));root.replaceChildren();home();
   })();
-  const dueList=()=>srs.filter(c=>c.due<=Date.now()).sort((a,b)=>a.due-b.due);
+  const dueAll=()=>{const n=Date.now();return srs.filter(c=>c.due<=n).sort((a,b)=>ywFSRS.recall(a,n)-ywFSRS.recall(b,n))}; /* الأكتر نسيانًا الأول */
+  const dueList=()=>dueAll().slice(0,Math.max(0,srsCfg().cap-doneToday()));
   function home(){
-    root.replaceChildren();const due=dueList(),mastered=srs.filter(c=>(c.interval||0)>=21).length,leeches=srs.filter(isLeech);
-    if(!srs.length)root.append(h('div',{class:'card',text:'بنك المراجعة فاضي. أي غلطة بتتصحح وأي مفردات بتحفظها من الدروس بتتحط هنا وبتراجعها بجدول ذكي (SM-2).'}));
+    root.replaceChildren();const all0=dueAll(),due=dueList(),cfg=srsCfg(),mastered=srs.filter(c=>(c.interval||0)>=21).length,leeches=srs.filter(isLeech);
+    if(!srs.length)root.append(h('div',{class:'card',text:'بنك المراجعة فاضي. أي غلطة بتتصحح وأي مفردات بتحفظها من الدروس بتتحط هنا وبتراجعها بجدول ذكي (FSRS).'}));
     else{
       root.append(h('div',{class:'card'},h('h2',{text:'🧠 المراجعة الذكية'}),
         h('div',{class:'row'},h('span',{class:'pill',text:'مستحقة النهارده: '+due.length}),h('span',{class:'pill',text:'الكل: '+srs.length}),h('span',{class:'pill',text:'اتقنتها: '+mastered}),leeches.length?h('span',{class:'pill',style:'background:rgba(217,51,74,.18)',text:'عنيدة 🪲: '+leeches.length}):''),
         h('p',{class:'mute',text:'كل بطاقة ليها جدولها: اللي بتفتكره بيتباعد، واللي بتنساه بيرجعلك بعد 10 دقايق. الأزرار بتوريك الميعاد الجاي.'}),
+        all0.length>due.length?h('p',{class:'warn',text:'فيه '+all0.length+' بطاقة مستحقة، وحد النهارده '+cfg.cap+' بطاقة ('+doneToday()+' اتراجعت). الباقي ('+(all0.length-due.length)+') هيستنى لبكرة، وبنقدّم الأكتر نسيانًا.'}):'',
+        h('div',{class:'row'},h('label',{class:'mute',text:'الاحتفاظ المطلوب: '}),(()=>{const sl=h('select',{'aria-label':'الاحتفاظ المطلوب'});[[0.85,'85% (مراجعات أقل)'],[0.90,'90% (متوازن)'],[0.95,'95% (مراجعات أكتر)']].forEach(([v,t])=>sl.append(h('option',{value:String(v),text:t})));sl.value=String(cfg.ret);sl.addEventListener('change',()=>{srsSave({...srsCfg(),ret:+sl.value});toast('اتحفظ');home()});return sl})(),
+          h('label',{class:'mute',text:' الحد اليومي: '}),(()=>{const sl=h('select',{'aria-label':'الحد اليومي للمراجعة'});[30,60,100].forEach(v=>sl.append(h('option',{value:String(v),text:v+' بطاقة'})));sl.value=String(cfg.cap);sl.addEventListener('change',()=>{srsSave({...srsCfg(),cap:+sl.value});toast('اتحفظ');home()});return sl})()),
         h('div',{class:'row'},due.length?h('button',{class:'btn',on:{click:()=>session(due.slice(0,20))}},'ابدأ المراجعة ('+Math.min(20,due.length)+') ▶'):h('div',{class:'ok',text:'🎉 خلصت مراجعة النهارده!'}),
           !due.length?h('button',{class:'btn ghost',on:{click:()=>session(srs.slice().sort((a,b)=>a.due-b.due).slice(0,10))}},'راجع قدّام (10 بطاقات)'):'',
           leeches.length?h('button',{class:'btn ghost',on:{click:()=>session(leeches.slice(0,15))}},'🪲 راجع العنيدة'):'')));
@@ -1371,7 +1374,7 @@ Return JSON {"ar":"short Arabic meaning, max 6 words","example_en":"one simple n
         shown?h('div',{class:'row'},[['❌ نسيت',1,'ghost'],['😐 صعب',3,'ghost'],['👍 تمام',4,''],['⚡ سهل',5,'ghost']].map(([t,q,cl],k)=>h('button',{class:'btn '+cl,on:{click:()=>rate(q)}},t,h('small',{style:'display:block;font-size:11px;opacity:.8',text:iv[k]})))):h('button',{class:'btn',on:{click:()=>{shown=true;draw()}}},'اعرض الإجابة'));
     };
     async function rate(q){
-      const c=queue[i],first=!c._re;Object.assign(c,sm2(c,q));
+      const c=queue[i],first=!c._re;const bf={s:c.s,d:c.d},nw=Date.now(),old=c.lastReview;Object.assign(c,fsrsGrade(c,q));logReview(c.id,ywFSRS.gOf(q),old!=null?(nw-old)/864e5:0,bf,c,nw);
       if(q<3){if(first){c._re=true;queue.push(c)}}else if(first&&q>=4)right++;
       const{id,_re,...doc}=c;try{await db.collection('srs').doc(id).set(doc)}catch(e){}
       i++;shown=false;draw()}
@@ -1679,13 +1682,13 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
-<script src="ux.js?v=73"></script>
-<script src="analytics.js?v=73"></script>
-<script src="home.js?v=73"></script>
-<script src="res.js?v=73"></script>
-<script src="loop.js?v=73"></script>
-<script src="progress.js?v=73"></script>
-<script src="music.js?v=73"></script>
-<script src="track.js?v=73"></script>
+<script src="ux.js?v=74"></script>
+<script src="analytics.js?v=74"></script>
+<script src="home.js?v=74"></script>
+<script src="res.js?v=74"></script>
+<script src="loop.js?v=74"></script>
+<script src="progress.js?v=74"></script>
+<script src="music.js?v=74"></script>
+<script src="track.js?v=74"></script>
 </body>
 </html>
