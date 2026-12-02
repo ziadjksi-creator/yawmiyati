@@ -96,3 +96,13 @@ window.ywGrammar=ywGrammar;
 window.ywCheck=t=>{let a=[];try{a=a.concat(ywLint(t))}catch(e){}try{a=a.concat(ywGrammar(t))}catch(e){}return a.slice(0,5)};
 window.ywFixText=(t,L)=>(L||ywCheck(t)).reduce((s,x)=>{const g=String(x.good).split(' / ')[0];const i=s.toLowerCase().indexOf(String(x.bad).toLowerCase());return i>=0?s.slice(0,i)+g+s.slice(i+String(x.bad).length):s},String(t));
 })();
+
+/* فحص بنية أسئلة الاختيار: لازم إجابة صحيحة واحدة بس، والاختيارات مش مكررة. (بنية فقط — مش بيحكم على جودة الإنجليزي) */
+window.ywLintMCQ=function(q){
+  if(!q||q[0]!=='m')return null;
+  const o=q[2],a=q[3],n=s=>String(s).toLowerCase().trim();
+  if(!Array.isArray(o)||o.length<2)return 'اختيارات أقل من 2';
+  if(!Number.isInteger(a)||a<0||a>=o.length)return 'رقم الإجابة برا الاختيارات';
+  if(new Set(o.map(n)).size!==o.length)return 'اختيارات مكررة';
+  return null;
+};

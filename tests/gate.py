@@ -77,6 +77,16 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
     ok(m3['on'] is False and m3['started'] is False, 'music: mute persists after reload and nothing plays', m3)
     ok(all((ROOT / 'audio' / ('calm%d.mp3' % i)).exists() for i in range(1, 5)) and 'CC0' in (ROOT / 'CREDITS.md').read_text(), 'music: 4 tracks + CREDITS.md (CC0)')
     pg.evaluate("localStorage.removeItem('yw.music.v1')")
+    # --- content structure (v73) ---
+    bad = pg.evaluate("""()=>{const r=[];LESSONS.forEach(l=>l.q.forEach((q,i)=>{const e=ywLintMCQ(q);if(e)r.push(l.id+'#'+(i+1)+' '+e);
+      if(q[0]==='f'&&!/___/.test(q[1]))r.push(l.id+'#'+(i+1)+' no blank');
+      if((q[0]==='o'||q[0]==='t')&&!(q[2]&&q[2].length))r.push(l.id+'#'+(i+1)+' empty answer')}));return r}""")
+    ok(not bad, 'content: every MCQ has one valid correct option, no duplicate options', bad[:3])
+    import subprocess
+    au = subprocess.run(['python3', str(ROOT / 'tools' / 'content_audit.py')], capture_output=True, text=True)
+    ok(au.returncode == 0, 'content audit: 0 structural issues / duplicates', au.stdout[-120:])
+    new = pg.evaluate("LESSONS.filter(l=>/^(quant|qwh|req|plans|pvsp|numtrend|tclause|xlsins|mailflow|passproc|linkers2|delaywords)$/.test(l.id)).map(l=>[l.reviewed,l.q.length])")
+    ok(len(new) == 12 and all(r is False and 8 <= n <= 10 for r, n in new), 'content: 12 new lessons, 8-10 q each, reviewed:false')
     errs = [e[1] for e in p.errs]
     ok(not errs, 'no JS errors', errs[:3])
 print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')

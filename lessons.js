@@ -57,6 +57,14 @@ const _strip=s=>_norm(s).replace(/\b(a|an|the)\b/g,'').replace(/\s+/g,' ').trim(
 const _lev=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 9;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
 window.ywGradeT=function(v,ans){const n=_norm(v);if(ans.some(a=>_norm(a)===n))return{r:'ok'};
   const hit=ans.find(a=>_strip(a)===_strip(v)||(n.length>6&&_lev(_norm(a),n)<=1));return hit?{r:'near',say:hit}:{r:'bad'}};
+
+/* «⚠️ فيه غلط؟»: بلاغ محلي (درس + رقم سؤال + ملاحظة) بيتصدّر مع الباكأب (مفتاح yw.reports.v1) */
+window.ywReport=function(q){let li=-1,qi=-1;LESSONS.forEach((L,i)=>{const k=L.q.indexOf(q);if(k>=0){li=i;qi=k}});
+  const ov=h('div',{class:'modal'}),ta=h('textarea',{placeholder:'إيه الغلط؟ (اختياري)',style:'width:100%;min-height:80px;padding:10px;border-radius:12px;border:1px solid var(--line)'});
+  const close=()=>ov.remove();
+  ov.append(h('div',{class:'card',style:'max-width:420px;width:100%'},h('h3',{text:'⚠️ بلّغ عن غلط في السؤال'}),h('div',{class:'mist en',text:String(q[1]||'')}),ta,h('div',{class:'row',style:'margin-top:10px'},
+    h('button',{class:'btn',on:{click:()=>{let R=[];try{R=JSON.parse(localStorage.getItem('yw.reports.v1')||'[]')}catch(e){}R.push({lesson:li>=0?LESSONS[li].id:null,q:qi,prompt:String(q[1]||'').slice(0,120),note:ta.value.trim().slice(0,400),date:today,v:(window.__ver||'')});try{localStorage.setItem('yw.reports.v1',JSON.stringify(R.slice(-300)))}catch(e){}close();toast('اتسجّل البلاغ ✓ — هيتصدّر مع الباكأب')}}},'سجّل البلاغ'),
+    h('button',{class:'btn ghost',on:{click:close}},'إلغاء'))));document.body.append(ov)};
 const lessonDone=i=>(lessonState()[LESSONS[i].id]||{}).best>=5;
 const lessonOpen=i=>i===0||lessonDone(i-1)||!!(lessonState()[LESSONS[i].id])||(typeof pathKnown==='function'&&(()=>{const k=pathKnown();return LESSONS.slice(0,i).every((L,j)=>lessonDone(j)||k.has(L.id))})());
 const _norm=s=>String(s).toLowerCase().replace(/[’']/g,"'").replace(/[.,!?;:]/g,'').replace(/\bi'm\b/g,'i am').replace(/\bhe's\b/g,'he is').replace(/\bshe's\b/g,'she is').replace(/\bit's\b/g,'it is').replace(/\bwe're\b/g,'we are').replace(/\bthey're\b/g,'they are').replace(/\byou're\b/g,'you are').replace(/\bdon't\b/g,'do not').replace(/\bdoesn't\b/g,'does not').replace(/\bdidn't\b/g,'did not').replace(/\bisn't\b/g,'is not').replace(/\baren't\b/g,'are not').replace(/\bwon't\b/g,'will not').replace(/\bi'll\b/g,'i will').replace(/\bcan't\b|\bcant\b|\bcan not\b/g,'cannot').replace(/\b(could|would|should|has|have|had|was|were|must)n'?t\b/g,'$1 not').replace(/\bim\b|\bi m\b/g,'i am').replace(/\bdont\b/g,'do not').replace(/\bdoesnt\b/g,'does not').replace(/\bdidnt\b/g,'did not').replace(/\bisnt\b/g,'is not').replace(/\barent\b/g,'are not').replace(/\bwont\b/g,'will not').replace(/\b(we|they|you|he|she|it)'ll\b/g,'$1 will').replace(/\bi'd\b/g,'i would').replace(/\b(we|they|you)'ve\b/g,'$1 have').replace(/\bi've\b/g,'i have').replace(/\bthats\b|\bthat's\b/g,'that is').replace(/\s+/g,' ').trim();
@@ -96,7 +104,7 @@ function viewLessons(m){
     const next=ok1=>{if(ok1&&!retry)ok++;retry=false;k++;draw()};
     function draw(){
       if(k>=Q.length)return fin();
-      const q=Q[k],type=q[0],head=h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:'\u2066'+(k+1)+' / '+Q.length+'\u2069'}),h('span',{class:'pill',text:'✓ '+ok}));
+      const q=Q[k],type=q[0],head=h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:'\u2066'+(k+1)+' / '+Q.length+'\u2069'}),h('span',{class:'pill',text:'✓ '+ok}),h('button',{class:'btn ghost',title:'بلّغ عن غلط في السؤال','aria-label':'فيه غلط؟',style:'font-size:12px;padding:4px 10px',on:{click:()=>ywReport(q)}},'⚠️ فيه غلط؟'));
       const card=h('div',{class:'card'},head);root.replaceChildren(card);
       const miss=(ans)=>{wrong.push({q:q,ans});};
       const feedback=(good,right,near)=>{const why=window.ywWhy?ywWhy(q):'';card.append(h('div',{class:'mist',style:'margin-top:10px;border-inline-start:4px solid '+(good?'#16a34a':near?'#d97706':'#dc2626')},h('b',{class:good?'':'en',text:good?'✓ صح!':near?'≈ قريب جدًا — كنت تقصد: '+near:'✗ الصح: '+right}),!good&&why?h('div',{style:'margin-top:4px',text:'💡 لأن '+why}):''),h('div',{class:'row',style:'margin-top:8px'},!good&&!retry?h('button',{class:'btn',on:{click:()=>{retry=true;draw()}}},'↺ جرّب تاني'):'',h('button',{class:(!good&&!retry)?'btn ghost':'btn',on:{click:()=>{clearTimeout(auto);next(good)}}},k+1>=Q.length?'النتيجة':'التالي')));

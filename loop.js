@@ -6,7 +6,7 @@ const addDays=(d,n)=>{const x=new Date(Date.parse(d+'T12:00:00')+n*864e5);return
 
 /* ---------- «ليه؟» لكل سؤال: نربطه بالسؤال نفسه عشان يشتغل في الدرس والمراجعة والرجعة ---------- */
 const WHY=new Map();
-try{(window.LESSONS||LESSONS).forEach(L=>L.q.forEach((q,i)=>{const w=(window.LWHY&&LWHY[L.id]||[])[i];if(w)WHY.set(q,w)}))}catch(e){}
+try{(window.LESSONS||LESSONS).forEach(L=>L.q.forEach((q,i)=>{const w=(window.LWHY&&LWHY[L.id]||L.why||[])[i];if(w)WHY.set(q,w)}))}catch(e){}
 window.ywWhy=q=>WHY.get(q)||'';
 
 /* ---------- صندوق «قولها بصوتك» (مع الكتابة كبديل لو المايك مش متاح) ---------- */
