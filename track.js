@@ -183,7 +183,8 @@ window.ywBlockNote=function(b){try{const w=where();if(w.place)return{t:'🎯 ا�
 window.ywCoachCtx=function(){const g=goal(),w=safe(()=>where())||{},L=lvl();let left=null;if(g){left=Math.max(0,g.weeks*7-Math.floor((Date.parse(today)-Date.parse(g.start))/864e5))}
   const mist=(safe(()=>srs.filter(c=>c.kind==='mistake').slice(-10))||[]).map(c=>({wrong:String(c.front).slice(0,80),right:String(c.back).slice(0,80)}));
   return{level:L||'B1',unit:w.unit?w.unit[3]:null,last_mistakes:mist,streak:safe(()=>ywStreak())||0,days_left:left}};
-window.ywTrack={blocks,where,UNITS,FIN,isDone,meta,open:openStep,startIdx,goNext,goal,pathUnits};
+function setStart(l){const t=T();const v=LVSTART[l];if(v==null)return false;t.start=v;delete t.waitPl;saveT(t);return true}
+window.ywTrack={setStart,blocks,where,UNITS,FIN,isDone,meta,open:openStep,startIdx,goNext,goal,pathUnits};
 
 /* ---------- فتح خطوة ---------- */
 window.ywDeep=function(r){try{const d=JSON.parse(sessionStorage.getItem('yw.deep')||'null');if(d&&d.r===r){sessionStorage.removeItem('yw.deep');return d.id}}catch(e){}return null};

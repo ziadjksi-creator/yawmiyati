@@ -15,12 +15,9 @@ with sync_playwright() as p:
     pg.screenshot(path='/tmp/ps_0.png',full_page=True)
     def placement():
         pg.evaluate('openPlacement()');pg.wait_for_timeout(400)
-        for k in range(18):
-            if pg.locator('button.btn.ghost.en').count()==0:break
-            pg.locator('button.btn.ghost.en').first.click();pg.wait_for_timeout(60)
-        for k in range(3):
-            if pg.locator('.modal .lopt').count()==0:break
-            pg.locator('.modal .lopt').first.click();pg.wait_for_timeout(80)
+        pg.locator('.modal button',has_text='ابدأ').first.click();pg.wait_for_timeout(200)
+        for k in range(24):
+            pg.evaluate("(()=>{const b=[...document.querySelectorAll('.modal button.btn.ghost')].find(b=>!/مش عارف|فيه غلط|✕/.test(b.textContent)&&b.style.display==='block');if(b)b.click();return 1})()");pg.wait_for_timeout(60)
         for k in range(2):
             b=pg.locator('.modal button',has_text='تخطّي')
             if b.count():b.first.click();pg.wait_for_timeout(150)

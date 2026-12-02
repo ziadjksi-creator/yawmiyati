@@ -297,11 +297,10 @@ def p16():
     with P('16 سلمى — مستواها عالي وعايزة C1 على طول') as p:
         p.go(); pg=p.pg; p.ai('none')
         pg.evaluate("openPlacement()"); pg.wait_for_timeout(300)
-        for k in range(18):
-            if not pg.query_selector('.modal h3.en'): break
-            q=pg.inner_text('.modal h3.en'); ans=pg.evaluate("q=>{const x=PLACE.find(p=>p[1]===q);return x?x[2][x[3]]:null}",q)
-            if not ans: break
-            pg.locator('.modal button.en',has_text=ans).first.click(); pg.wait_for_timeout(80)
+        pg.evaluate("[...document.querySelectorAll('.modal button')].find(b=>b.textContent==='ابدأ').click()"); pg.wait_for_timeout(200)
+        for k in range(24):
+            pg.evaluate("""(()=>{const m=document.querySelector('.modal');const t=m.innerText;const q=ywPlaceCore.BANK.find(x=>x.opts.every(o=>t.includes(o)));const b=q&&[...m.querySelectorAll('button.btn.ghost')].find(b=>b.textContent===q.opts[q.a]);if(b)b.click();return 1})()"""); pg.wait_for_timeout(80)
+        pg.evaluate("(()=>{const b=[...document.querySelectorAll('.modal button')].find(b=>b.textContent==='تخطّي');if(b)b.click();return 1})()")
         pg.wait_for_timeout(300); p.metrics['placement']=pg.inner_text('.modal')[:140].replace('\n',' | ') if pg.query_selector('.modal') else None
         pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove())")
         p.metrics['known_lessons']=pg.evaluate("[...pathKnown()].length"); p.metrics['next_lesson']=pg.evaluate("LESSONS[pathNextLesson()]?.id")
