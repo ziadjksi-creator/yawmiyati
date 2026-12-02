@@ -458,6 +458,18 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}, classic=False) as p:
     pg.evaluate("[...document.querySelectorAll('#main button')].find(b=>b.textContent.includes('فيه غلط')).click()"); pg.wait_for_timeout(200)
     pg.evaluate("[...document.querySelectorAll('.modal button')].find(b=>b.textContent==='ابعت').click()"); pg.wait_for_timeout(200)
     ok(pg.evaluate("JSON.parse(localStorage.getItem('yw.reports.v1')||'[]').some(r=>String(r.lesson).startsWith('diary:'))"), 'diary: "فيه غلط؟" saves a report')
+    # --- level screen (v84) ---
+    pg.evaluate("(()=>{['yw.srs.log.v1','yw.placement.v2','yw.call.v1','yw.lsn.v1'].forEach(k=>localStorage.removeItem(k));return 1})()")
+    ok(pg.evaluate("typeof ywLevelCore==='object'&&typeof viewLevel==='function'&&ywConfig.level.weeks===12"), 'level: core + view loaded')
+    p.show('me', 600); t = pg.inner_text('#main')
+    ok('مستواي' in t and 'لسه بنجمع بيانات' in t and pg.evaluate("document.querySelectorAll('#main svg').length")==0, 'level: empty data -> "لسه بنجمع بيانات", no fake chart', t[:150])
+    ok(t.count('لسه بنجمع بيانات')>=6, 'level: all 6 tracks say collecting data', t.count('لسه بنجمع بيانات'))
+    pg.evaluate("(()=>{const d=n=>{const x=new Date(Date.now()-n*864e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};localStorage.setItem('yw.lsn.v1',JSON.stringify([0,0,0,8,8,8].map(n=>({d:d(n),acc:70}))));localStorage.setItem('yw.placement.v2',JSON.stringify({v:2,lvl:'B1',total:30,date:d(2),estimate:true}));return 1})()")
+    p.show('today', 300); p.show('me', 600); t = pg.inner_text('#main')
+    ok(pg.evaluate("document.querySelectorAll('#main svg').length")==1 and pg.evaluate("document.querySelectorAll('#main svg circle').length")==2, 'level: listening chart drawn from real data only (2 weekly points)')
+    ok('B1' in t and 'تقدير' in t and 'مش شهادة' in t, 'level: gauge marked as estimate', t[:200])
+    ok(t.count('لسه بنجمع بيانات')==5, 'level: other 5 tracks still collecting', t.count('لسه بنجمع بيانات'))
+    ok(pg.evaluate("(()=>{const b=[...document.querySelectorAll('#main button')].find(x=>x.textContent.includes('كجدول'));b.click();return document.querySelector('#main .lv-tbl').offsetParent!==null})()"), 'level: table view toggles')
     errs = [e[1] for e in p.errs if 'boom-test' not in str(e) and 'rej-test' not in str(e)]
     ok(not errs, 'no JS errors', errs[:3])
 print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')
