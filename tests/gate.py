@@ -168,6 +168,31 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
     ok(seq[:1] == ['worker500'] and 'other' in seq, 'endpoint: Worker down → falls through to user key / free services (order: worker first)', seq[:6])
     pg.unroute('**/*')
     pg.evaluate("localStorage.removeItem('yw.settings.v1')")
-    errs = [e[1] for e in p.errs]
+    # --- real-device kit (v77) ---
+    import subprocess as _sp
+    mc = _sp.run(['python3', str(ROOT / 'tools' / 'music_check.py')], capture_output=True, text=True)
+    ok(mc.returncode == 0, 'music check: LUFS/peak/clipping/loop-seam within limits', mc.stdout[-200:])
+    ok((ROOT / 'TESTING.md').exists() and 'لازم تجرّبه' in (ROOT / 'TESTING.md').read_text(), 'TESTING.md exists with auto-vs-manual table')
+    p.go(); pg = p.pg; pg.wait_for_timeout(500)
+    pg.evaluate("localStorage.removeItem('yw.trial.v1');localStorage.removeItem('yw.errlog.v1')")
+    pg.evaluate("(()=>{setTimeout(()=>{throw new Error('boom-test-'+1)},0);Promise.reject(new Error('rej-test'));return 1})()"); pg.wait_for_timeout(400)
+    el = pg.evaluate("JSON.parse(localStorage.getItem('yw.errlog.v1')||'[]')")
+    ok(any('boom-test' in e['m'] for e in el) and any('rej-test' in e['m'] for e in el), 'errlog captures error + unhandled rejection', el)
+    pg.evaluate("for(let i=0;i<30;i++)window.dispatchEvent(new ErrorEvent('error',{message:'e'+i}))")
+    ok(len(pg.evaluate("JSON.parse(localStorage.getItem('yw.errlog.v1'))"))==20, 'errlog keeps last 20')
+    pg.evaluate("localStorage.setItem('yw.settings.v1',JSON.stringify({claude:'sk-ant-REPORTLEAK',gemini:'AIzaREPORTLEAK'}))")
+    rep = pg.evaluate("ywTrial.issueText()")
+    ok('النسخة:' in rep and 'الموسيقى:' in rep and 'المايك:' in rep and 'e29' in rep and 'REPORTLEAK' not in rep, 'issue report: version/music/mic/errors, no keys', rep[:150])
+    pg.evaluate("localStorage.removeItem('yw.settings.v1')")
+    p.show('trial', 800); t = pg.inner_text('#main')
+    ok('اليوم 1 من 14' in t and 'احتفاظك الشخصي' in t and 'تقرير مشكلة' in t, 'trial screen renders (day, retention, report button)')
+    pg.evaluate("()=>{const rows=[...document.querySelectorAll('#main .row')].filter(r=>r.parentElement&&r.parentElement.querySelector('b')&&r.children.length>=2&&r.children.length<=3&&[...r.children].every(c=>c.tagName==='BUTTON'&&c.classList.contains('ghost')));rows.slice(0,4).forEach(r=>r.children[0].click())}")
+    pg.click('text=سجّل النهارده'); pg.wait_for_timeout(500)
+    tr = pg.evaluate("JSON.parse(localStorage.getItem('yw.trial.v1'))"); dd = list(tr['days'].values())[0]
+    ok(len(tr['days'])==1 and len(dd['a'])==4, 'trial answers saved (4 questions, one entry per day)', tr)
+    bk2 = pg.evaluate("ywBackup.exp()"); ok('yw.trial.v1' in bk2, 'trial log exported with backup')
+    R = pg.evaluate("ywTrial.retention()"); ok(R['of']==14 and 0<=R['used']<=14 and R['longest']<=R['used'], 'retention metric sane', R)
+    pg.evaluate("localStorage.removeItem('yw.trial.v1');localStorage.removeItem('yw.errlog.v1')")
+    errs = [e[1] for e in p.errs if 'boom-test' not in str(e) and 'rej-test' not in str(e)]
     ok(not errs, 'no JS errors', errs[:3])
 print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')

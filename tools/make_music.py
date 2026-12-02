@@ -2,6 +2,7 @@
 import numpy as np, subprocess, sys
 from scipy.signal import fftconvolve
 SR = 32000
+TARGET_LUFS = -21.5   # هدف الجهارة المتكاملة (المطلوب تقريبًا -20..-23)
 rng = np.random.default_rng(7)
 def midi(n): return 440 * 2 ** ((n - 69) / 12)
 def note(n, dur, vel=0.5):
@@ -42,6 +43,12 @@ def render(prog, bpm, bars, seed, melody_scale, name):
     n = int(total * SR); tail = out[n:]; loop = out[:n].copy(); loop[:len(tail)] += tail[:n]   # wrap tail → seamless loop
     fade = int(0.01 * SR); loop[:fade] *= np.linspace(0, 1, fade); loop[-fade:] *= np.linspace(1, 0, fade)
     loop = loop / np.max(np.abs(loop)) * 0.8
+    # ضبط الجهارة على هدف LUFS (تقريبي من ebur128) بدل peak ثابت؛ والـ peak يفضل أقل من -1 dBFS
+    def lufs(x):
+        r = subprocess.run(['ffmpeg', '-nostats', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', 'ebur128', '-f', 'null', '-'], input=(x * 32767).astype('<i2').tobytes(), capture_output=True)
+        txt = r.stderr.decode(errors='ignore'); i = txt.rfind('I:'); return float(txt[i + 2:].split('LUFS')[0])
+    gain = 10 ** ((TARGET_LUFS - lufs(loop)) / 20); loop = loop * gain
+    assert np.max(np.abs(loop)) < 0.89, 'peak too high after loudness normalisation'
     pcm = (loop * 32767).astype('<i2').tobytes()
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '40k', 'audio/' + name + '.mp3'], input=pcm, check=True)
 P = lambda r: r

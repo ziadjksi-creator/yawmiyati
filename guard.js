@@ -20,4 +20,9 @@
     [['yw.rd.rate',0.5,1.6],['yw.iv.rate',0.5,1.6],['yw.pxp',0,1e9]].forEach(([k,a,b])=>{const v=get(k);if(v!==undefined&&!(typeof v==='number'&&isFinite(v)&&v>=a&&v<=b))drop(k)});
   }catch(e){}
   window.__ywGuardFixed=fixed;
+  /* سجل أخطاء JS (آخر 20، محلي فقط): رسالة + مكان، من غير أي بيانات مستخدم — بيستخدمه زر "تقرير مشكلة" */
+  const EK='yw.errlog.v1';
+  const push=(m,src)=>{try{let a=JSON.parse(localStorage.getItem(EK)||'[]');if(!Array.isArray(a))a=[];a.push({t:Date.now(),m:String(m||'').slice(0,200),s:String(src||'').replace(/^https?:\/\/[^/]+/,'').slice(0,80)});localStorage.setItem(EK,JSON.stringify(a.slice(-20)))}catch(e){}};
+  window.addEventListener('error',e=>push(e&&e.message,(e&&e.filename||'')+(e&&e.lineno?':'+e.lineno:'')));
+  window.addEventListener('unhandledrejection',e=>{const r=e&&e.reason;push('promise: '+(r&&(r.message||r.code)||r),'')});
 })();

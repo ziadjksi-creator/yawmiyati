@@ -475,6 +475,7 @@
           } catch (e) { L.push("التصحيح ❌ " + (e.code || "") + " " + (e.message || e)); }
           out.textContent = L.join("\n");
         } } }, ["تشخيص"]),
+        mk("button", { class: "btn ghost", on: { click: function () { m.remove(); if (window.ywReportIssue) window.ywReportIssue(); } } }, ["🐞 تقرير مشكلة"]),
         mk("button", { class: "btn ghost", on: { click: function () { m.remove(); } } }, ["إغلاق"])]));
     setTimeout(function () { var st = $("#puter-st"); if (st) puterSignedIn().then(function (ok) { st.textContent = ok ? "الحالة: ✅ داخل" : "الحالة: مش داخل (دوس ادخل)"; }); }, 600);
     function apply() { var ep = ($("#set-w") && $("#set-w").value.trim()) || ""; S.aiEndpoint = endpointOk(ep) ? ep.replace(/\/+$/, "") : ""; if (ep && !S.aiEndpoint) toast("عنوان الـ Worker لازم يبدأ بـ https://"); S.free = !!($("#set-f") && $("#set-f").checked); S.claude = $("#set-c").value.trim(); S.claudeModel = $("#set-cm").value.trim() || "claude-sonnet-5-5"; S.gemini = $("#set-g").value.trim(); S.model = $("#set-m").value.trim() || "gemini-3.6-flash"; S.repo = $("#set-r").value.trim(); S.ghToken = $("#set-t").value.trim(); saveSettings(); chip(syncOn() ? "ok" : "off"); }
