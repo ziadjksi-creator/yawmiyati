@@ -31,6 +31,7 @@ with sync_playwright() as p:
         pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove());ywGoalSetup()");pg.wait_for_timeout(300)
         pg.locator('.modal .trk-opt').first.click();pg.locator('.modal button',has_text='التالي').click();pg.wait_for_timeout(150)
         pg.locator('.modal button',has_text='التالي').click();pg.wait_for_timeout(150)
+        pg.locator('.modal button',has_text='التالي').click();pg.wait_for_timeout(150)
         pg.locator('.modal button',has_text=re.compile('يلا نبدأ|ابدأ الاختبار')).click();pg.wait_for_timeout(500)
         pg.evaluate("document.querySelectorAll('.modal').forEach(m=>m.remove())")
     step('goal',goal)

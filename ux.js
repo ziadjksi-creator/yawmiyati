@@ -57,3 +57,22 @@
   new MutationObserver(function(ms){ms.forEach(function(m){var b=m.target;if(b.tagName!=="BUTTON"||!b.disabled||b.hasAttribute("data-lock")||seen.has(b))return;
     var t=setTimeout(function(){seen.delete(b);if(b.disabled&&b.isConnected){b.disabled=false;if(window.toast)toast("خلّصت المحاولة. جرّب تاني لو لسه محتاج")}},15000);seen.set(b,t)})}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["disabled"]});
 })();
+
+/* v70: إمكانية الوصول — أسماء للأزرار الأيقونية، حالة الانشغال، مودالات بـ role، تركيز */
+(function(){
+  const fix=root=>{
+    (root.querySelectorAll?root.querySelectorAll('button,[role=button],input,textarea,select'):[]).forEach(el=>{
+      if(el.tagName==='BUTTON'||el.getAttribute('role')==='button'){
+        const txt=(el.textContent||'').replace(/[\s‏‎]+/g,'').replace(/[\p{Extended_Pictographic}️‍]/gu,'');
+        if(!el.getAttribute('aria-label')&&(!txt||txt.length<1)){const l=el.title||el.dataset.label;if(l)el.setAttribute('aria-label',l)}
+        if(el.disabled){if(!el.title)el.title='استنى ثانية…';el.setAttribute('aria-busy','true')}else if(el.getAttribute('aria-busy')){el.removeAttribute('aria-busy')}
+      }else if((el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&!el.getAttribute('aria-label')&&!el.labels?.length&&el.type!=='hidden'){const l=el.placeholder||el.title;if(l)el.setAttribute('aria-label',l)}
+    });
+    (root.querySelectorAll?root.querySelectorAll('.modal'):[]).forEach(m=>{if(!m.getAttribute('role')){m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');const f=m.querySelector('button,input,textarea');setTimeout(()=>{try{if(m.isConnected&&!m.contains(document.activeElement)&&f)f.focus({preventScroll:true})}catch(e){}},60)}});
+  };
+  let t=null;const run=()=>{clearTimeout(t);t=setTimeout(()=>fix(document),120)};
+  try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']})}catch(e){}
+  document.addEventListener('DOMContentLoaded',run);
+  /* Escape يقفل أحدث مودال */
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=[...document.querySelectorAll('.modal')].pop();if(m){const x=m.querySelector('button.ghost');if(x&&/إغلاق|مش دلوقتي|رجوع|تمام/.test(x.textContent))x.click()}}});
+})();

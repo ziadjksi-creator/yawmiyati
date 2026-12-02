@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="70">
+<meta name="build" content="71">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — إنجليزي الشغل</title>
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=70">
+<link rel="stylesheet" href="style.css?v=71">
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v70</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v71</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><button class="pill aichip" id="aiChip" title="محرك الذكاء">🤖 —</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -31,31 +31,31 @@
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
-<script src="guard.js?v=70"></script>
-<script src="icons.js?v=70"></script>
+<script src="guard.js?v=71"></script>
+<script src="icons.js?v=71"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
-<script src="cat.js?v=70"></script>
-<script src="app-shim.js?v=70"></script>
-<script src="lessons.js?v=70"></script>
-<script src="lessons2.js?v=70"></script>
-<script src="lessons3.js?v=70"></script>
-<script src="lint.js?v=70"></script>
-<script src="why.js?v=70"></script>
-<script src="words2.js?v=70"></script>
-<script src="dict.js?v=70"></script>
-<script src="words3.js?v=70"></script>
-<script src="goal.js?v=70"></script>
-<script src="interview.js?v=70"></script>
-<script src="writing.js?v=70"></script>
-<script src="talk.js?v=70"></script>
-<script src="chitchat.js?v=70"></script>
-<script src="workfluency.js?v=70"></script>
-<script src="reading.js?v=70"></script>
-<script src="path.js?v=70"></script>
-<script src="coach.js?v=70"></script>
-<script src="pron.js?v=70"></script>
-<script src="diag.js?v=70"></script>
+<script src="cat.js?v=71"></script>
+<script src="app-shim.js?v=71"></script>
+<script src="lessons.js?v=71"></script>
+<script src="lessons2.js?v=71"></script>
+<script src="lessons3.js?v=71"></script>
+<script src="lint.js?v=71"></script>
+<script src="why.js?v=71"></script>
+<script src="words2.js?v=71"></script>
+<script src="dict.js?v=71"></script>
+<script src="words3.js?v=71"></script>
+<script src="goal.js?v=71"></script>
+<script src="interview.js?v=71"></script>
+<script src="writing.js?v=71"></script>
+<script src="talk.js?v=71"></script>
+<script src="chitchat.js?v=71"></script>
+<script src="workfluency.js?v=71"></script>
+<script src="reading.js?v=71"></script>
+<script src="path.js?v=71"></script>
+<script src="coach.js?v=71"></script>
+<script src="pron.js?v=71"></script>
+<script src="diag.js?v=71"></script>
 
 <script>
 "use strict";
@@ -123,13 +123,20 @@ function activeDays(){ /* any real practice counts: saved work, lessons/calls/re
   try{const T=LS.get('yw.time.v1',{})||{};Object.keys(T).forEach(k=>{const m=Object.values(T[k]||{}).reduce((a,b)=>a+(+b||0),0);if(m>=180)days.add(k)})}catch(e){}
   return days}
 window.ywActiveDays=activeDays;
-function streakCount(){const days=activeDays();let n=0;const d=new Date();if(!days.has(dstr(d)))d.setDate(d.getDate()-1);while(days.has(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
-window.ywStreak=streakCount;
+/* ستريك = جلسة قصيرة واحدة تكفي. يوم واحد فايت ما يكسرش (تجميد تلقائي مرة/أسبوع) — الكسر بيحصل بغياب يومين ورا بعض */
+function streakInfo(){const days=activeDays();let n=0;const bridged=[];const d=new Date();if(!days.has(dstr(d)))d.setDate(d.getDate()-1);
+  for(let g=0;g<800;g++){const k=dstr(d);
+    if(days.has(k))n++;
+    else{const p=new Date(d);p.setDate(p.getDate()-1);const near=bridged.some(x=>Math.abs((Date.parse(x)-Date.parse(k))/864e5)<7);
+      if(days.has(dstr(p))&&!near)bridged.push(k);else break}
+    d.setDate(d.getDate()-1)}
+  return{n,bridged,days}}
+function streakCount(){return streakInfo().n}
+window.ywStreak=streakCount;window.ywStreakInfo=streakInfo;
+window.ywWeek=function(){const days=activeDays();let c=0;for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);if(days.has(dstr(d)))c++}return{days:c,target:5}};
 function streak(){
-  const days=activeDays();let n=0;const d=new Date();
-  if(!days.has(dstr(d)))d.setDate(d.getDate()-1);
-  while(days.has(dstr(d))){n++;d.setDate(d.getDate()-1)}
-  const el=$('#streak'),old=el.dataset.n;el.textContent='🔥 '+n+' يوم';
+  const si=streakInfo(),n=si.n;
+  const el=$('#streak'),old=el.dataset.n;el.textContent='🔥 '+n+' يوم'+(si.bridged.length&&si.bridged[0]>=dstr(new Date(Date.now()-864e5))?' ❄️':'');el.title=si.bridged.length?'يوم راحة اتحمى تلقائي — الستريك بيتكسر بغياب يومين ورا بعض':'جلسة قصيرة واحدة في اليوم تكفي';
   if(old!==undefined&&old!==String(n)){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
   el.dataset.n=n;renderToday();
 }
@@ -1584,51 +1591,50 @@ if(BUILD&&LS.get('yw.seen',0)!==BUILD)setTimeout(showWhatsNew,9000);
 /* ---------- smart notifications (native local notifications in the APK) ---------- */
 const Notif=(()=>{
   const KEY='yw.notif.v1';
-  const OLD=['09:00','11:00','13:30','15:30','17:30','19:00','20:30','22:00'],DEF=['09:00','14:00','20:30']; /* 3 جلسات × 10 د: الصبح / نص اليوم / بالليل */
+  const OLD=['09:00','11:00','13:30','15:30','17:30','19:00','20:30','22:00'],DEF=['20:00']; /* إشعار واحد/يوم على وقت المستخدم */
   const cfg=()=>{let c={};try{c=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-    if(!c.times||(c.times.length===4&&c.times[0]==='09:30')||c.times.join()===OLD.join())c.times=DEF;if(c.on===undefined)c.on=true;return c};
+    if(!c.times||!c.times.length||(c.times.length===4&&c.times[0]==='09:30')||c.times.join()===OLD.join()||c.times.join()==='09:00,14:00,20:30')c.times=DEF;if(c.on===undefined)c.on=true;return c};
   const save=c=>{try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
   const LN=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications};
   const rnd=a=>a[Math.floor(Math.random()*a.length)];
   const clean=t=>String(t).replace(/…/g,'').replace(/\s*\/\s*.*/,'').trim();
-  function content(kind){
-    const mist=allMistakes().filter(x=>x.wrong&&x.correct);
-    const due=srs.filter(c=>c.kind==='vocab');
-    const w=rnd(rnd(WORK).w);
-    const opts=[];
-    if(mist.length){const m=rnd(mist);
-      opts.push({t:'🧠 صحّح الغلطة دي',b:'"'+m.wrong+'" — إيه الصح؟ افتح وجاوب',route:'mistakes'});
-      opts.push({t:'💡 فاكر الغلطة دي؟',b:'قلت "'+m.wrong+'" والصح "'+m.correct+'". كررها بصوت عالي مرة!',route:'mistakes'})}
-    if(due.length){const c=rnd(due);opts.push({t:'❓ يعني إيه '+clean(c.front)+'؟',b:'فكّر 5 ثواني… وافتح اتأكد من إجابتك',route:'mistakes'})}
-    opts.push({t:'💼 كلمة شغل: '+clean(w[0]),b:w[1]+' — مثال: '+w[2],route:'today'});
-    opts.push({t:'⚡ اختبار مفاجئ!',b:'3 دقايق: 10 أسئلة من مجال شغلك. شوف هتجيب كام؟',route:'today'});
-    opts.push({t:'🎤 تحدي نطق',b:'قول جملة واحدة بصوتك دلوقتي واخد تقييم',route:'speak'});
-    opts.push({t:'📓 يوميتك النهارده',b:'اكتب 3 جمل بس وأنا أصحّحلك 🐱',route:'write'});
-    try{const s=goalStats();if(s)opts.push({t:s.status==='behind'?'⚠️ متأخر عن خطتك':'🎯 باقي '+s.left+' يوم على هدفك',b:'حصة النهارده: '+s.perDay+' كلمة جديدة + درس. '+(s.status==='behind'?'لحّق نفسك قبل ما الفجوة تكبر!':'كمّل بنفس الحماس!'),route:'today'})}catch(e){}
-    opts.push({t:'💼 تمرين مقابلة',b:'سؤال حقيقي من مقابلات الشركات الدولية. جاوب بصوتك في دقيقة!',route:'job'});
-    opts.push({t:'📘 درس جديد مستنيك',b:'درس قصير بالعربي + 6 تمارين. 5 دقايق وتتقن قاعدة جديدة!',route:'today'});
-    opts.push({t:'🎮 لعبة حروف سريعة',b:'رتّب الحروف أو خمّن الكلمة. دقيقة واحدة وتاخد XP!',route:'mistakes'});
-    opts.push({t:'🟩 ووردل الشغل',b:'كلمة من 5 حروف من مجالك. تقدر تحلّها في 6 محاولات؟',route:'mistakes'});
-    try{const lp=learnerProfile();if(lp.pairs.length){const r=lp.pairs[0];opts.push({t:'🧠 عقلك التاني فاكر',b:'غلطتك الأكتر: "'+r.wrong+'" والصح "'+r.correct+'". جرّب تكتبها صح دلوقتي!',route:'today'});opts.push({t:'🎯 درّب ضعفك',b:'جهزتلك 5 أسئلة على أكتر حاجة بتغلط فيها',route:'today'})}}catch(e){}
-    opts.push({t:'🔥 حافظ على الستريك',b:'دقيقتين تدريب قبل نص الليل وما تقطعش السلسلة',route:'today'});
-    if(kind==='night')return opts.filter(o=>/ستريك|يوميتك/.test(o.t)).concat(opts.slice(-1))[0]||rnd(opts);
-    return rnd(opts)}
+  /* قوالب التنبيه: محتوى النظام الجديد بس (جلسات/مراجعة/نطق). صفر ذنب، صفر ألعاب، صفر خطة قديمة */
+  const HK='yw.notif.hist';
+  const TPL=[
+    {id:'session',f:b=>({t:'☀️ جلستك جاهزة',b:b&&b.b?b.b:'10 دقايق وتخلّص جلسة النهارده',route:'today'})},
+    {id:'five',f:()=>({t:'⏱️ 5 دقايق بس',b:'مش لازم جلسة كاملة: تمرين واحد وكفاية النهارده',route:'today'})},
+    {id:'word',f:()=>{const w=rnd(rnd(WORK).w);return{t:'💼 كلمة من شغلك: '+clean(w[0]),b:w[1]+' — '+w[2],route:'today'}}},
+    {id:'mistake',f:()=>{const m=allMistakes().filter(x=>x.wrong&&x.correct);if(!m.length)return null;const x=rnd(m);return{t:'🔁 رجعة سريعة',b:'"'+x.wrong+'" — إيه الصح؟ افتح وجاوب',route:'mistakes'}}},
+    {id:'speak',f:()=>({t:'🎤 جملة بصوتك',b:'قول جملة واحدة بصوت عالي دلوقتي',route:'speak'})},
+    {id:'review',f:()=>{const n=srs.length?srs.filter(c=>c.due!==undefined?c.due<=Date.now():true).length:0;return{t:'🧠 مراجعة قصيرة',b:n>0?'كروت المراجعة مستنياك — دقيقتين كفاية':'مراجعة سريعة تثبّت اللي اتعلمته',route:'today'}}},
+    {id:'me',f:()=>({t:'📈 أسبوعك في دقيقة',b:'شوف اللي اتقدّم عندك',route:'me'})}
+  ],COMEBACK={id:'comeback',f:()=>({t:'👋 5 دقايق بس',b:'ارجع بهدوء: تمرين واحد قصير وتكمّل من مكانك',route:'today'})};
+  function pickTpl(ignored,hist){
+    const pool=ignored?[COMEBACK]:TPL,last=hist.slice(-3),run=last.length===3&&last.every(x=>x===last[0])?last[0]:null;
+    const order=pool.map((t,i)=>({t,i})).sort((a,b)=>(hist.lastIndexOf(a.t.id)-hist.lastIndexOf(b.t.id)));
+    for(const o of order){if(o.t.id===run)continue;return o.t}return pool[0]}
+  const clampQuiet=(H,M)=>{let m=H*60+M;if(m<8*60)m=8*60;if(m>21*60+30)m=21*60+30;return[Math.floor(m/60),m%60]};
+  function content(kind){const t=pickTpl(false,[]),n=t.f(null)||TPL[1].f();return n}
   async function plan(){
     const c=cfg(),ln=LN();if(!ln)return;
     try{
       const pend=await ln.getPending();if(pend&&pend.notifications&&pend.notifications.length)await ln.cancel({notifications:pend.notifications});
       if(!c.on)return;
-      const pr=await ln.checkPermissions();if(pr.display!=='granted'){const r=await ln.requestPermissions();if(r.display!=='granted')return}
-      const list=[];let id=100;const now=Date.now();let doneToday=false;try{doneToday=!!(window.ywActiveDays&&ywActiveDays().has(today))}catch(e){}
-      if(!LS.get('yw.welcomed',0)){LS.set('yw.welcomed',1);const n1=content('day'),n2=content('day');
-        list.push({id:id++,title:'🎉 التنبيهات شغالة!',body:'من دلوقتي هبعتلك أسئلة وألعاب وتذكيرات على مدار اليوم.',schedule:{at:new Date(now+25000),allowWhileIdle:true},extra:{route:'today'}},{id:id++,title:n1.t,body:n1.b,schedule:{at:new Date(now+20*60000),allowWhileIdle:true},extra:{route:n1.route}},{id:id++,title:n2.t,body:n2.b,schedule:{at:new Date(now+50*60000),allowWhileIdle:true},extra:{route:n2.route}})}
-      for(let d=0;d<8;d++)for(const tm of c.times){
-        const [H,M]=tm.split(':').map(Number),at=new Date();at.setDate(at.getDate()+d);at.setHours(H,M+Math.floor(Math.random()*20),0,0);
+      const pr=await ln.checkPermissions();if(pr.display!=='granted')return; /* الإذن بيتطلب بعد أول درس مكتمل بس، مش هنا */
+      const days=window.ywActiveDays?ywActiveDays():new Set(),now=Date.now(),list=[];let id=100;
+      const ignored=!days.has(dstr(new Date()))&&![1,2,3].some(k=>{const d=new Date();d.setDate(d.getDate()-k);return days.has(dstr(d))});
+      let hist=[];try{hist=JSON.parse(localStorage.getItem(HK)||'[]')}catch(e){}
+      const tm=(c.times&&c.times[0])||'20:00';
+      for(let d=0;d<14;d++){
+        if(ignored&&d%7%2===1)continue; /* 3 أيام تجاهل: ≤ 3 في الأسبوع */
+        const [H0,M0]=tm.split(':').map(Number),[H,M]=clampQuiet(H0,M0||0),at=new Date();at.setDate(at.getDate()+d);at.setHours(H,M,0,0);
         if(at.getTime()<=now+60000)continue;
-        if(d===0&&H>=21&&doneToday)continue; /* already practised today: no "don't break your streak" nag tonight */
-        const blk=H<12?'b1':H<18?'b2':'b3',bn=window.ywBlockNote?ywBlockNote(blk):null,n=bn?{t:bn.t,b:bn.b,route:'today'}:content(H>=21?'night':'day');
-        list.push({id:id++,title:n.t,body:n.b,schedule:{at,allowWhileIdle:true},extra:{route:n.route,block:blk}})}
-      if(list.length)await ln.schedule({notifications:list});
+        if(d===0&&days.has(today))continue;
+        const blk=H<12?'b1':H<18?'b2':'b3',bn=window.ywBlockNote?ywBlockNote(blk):null;
+        const t=pickTpl(ignored,hist),n=t.f(bn)||TPL[1].f();hist=hist.concat(t.id).slice(-30);
+        list.push({id:id++,title:n.t,body:n.b,schedule:{at,allowWhileIdle:true},extra:{route:n.route,block:(t.id==='session')?blk:undefined}})}
+      try{localStorage.setItem(HK,JSON.stringify(hist))}catch(e){}
+      if(list.length)await ln.schedule({notifications:list.slice(0,60)});
     }catch(e){}
   }
   function init(){
@@ -1640,7 +1646,9 @@ const Notif=(()=>{
   async function ask(){const ln=LN();if(!ln)return 'web';try{const r=await ln.requestPermissions();return r.display}catch(e){return 'error:'+(e.message||e)}}
   return {cfg,save,plan,init,status,ask,native:()=>!!LN(),content}})();
 async function notifOnboard(force){
-  if(!Notif.native())return;const st=await Notif.status();
+  if(!Notif.native())return;
+  if(!force){let anyDone=false;try{anyDone=LESSONS.some((L,i)=>lessonDone(i))}catch(e){}if(!anyDone)return}
+  const st=await Notif.status();
   if(st==='granted'){if(!force)return}
   if(!force&&LS.get('yw.notifAsked',0)>=3)return;LS.set('yw.notifAsked',(LS.get('yw.notifAsked',0)||0)+1);
   const ov=h('div',{class:'modal'}),box=h('div',{class:'card'});ov.append(box);
@@ -1670,12 +1678,12 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
-<script src="ux.js?v=70"></script>
-<script src="analytics.js?v=70"></script>
-<script src="home.js?v=70"></script>
-<script src="res.js?v=70"></script>
-<script src="loop.js?v=70"></script>
-<script src="progress.js?v=70"></script>
-<script src="track.js?v=70"></script>
+<script src="ux.js?v=71"></script>
+<script src="analytics.js?v=71"></script>
+<script src="home.js?v=71"></script>
+<script src="res.js?v=71"></script>
+<script src="loop.js?v=71"></script>
+<script src="progress.js?v=71"></script>
+<script src="track.js?v=71"></script>
 </body>
 </html>

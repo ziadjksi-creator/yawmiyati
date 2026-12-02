@@ -18,6 +18,7 @@ window.viewMe=function(m){
   /* 4 أرقام */
   const met=(v,l,go)=>h('button',{on:{click:()=>go&&show(go)}},h('b',{text:String(v)}),h('span',{text:l}));
   root.append(h('div',{class:'metrics'},met(todayMin+'/'+goalMin,'دقيقة النهارده'),met(wk,'دقيقة الأسبوع ده'),met(streak,'أيام متتالية'),met(safe(()=>srs.filter(c=>c.due<=Date.now()).length)||0,'مراجعة مستحقة','mistakes')));
+  {const W=safe(()=>ywWeek())||{days:0,target:5};root.append(h('div',{class:'card',style:'padding:10px 14px'},h('b',{text:'🎯 هدف الأسبوع: '+W.days+' / '+W.target+' أيام'}),h('div',{class:'mute',style:'font-size:13px',text:'الستريك بيحتاج جلسة قصيرة واحدة بس في اليوم (حتى 5 دقايق). يوم فايت واحد بيتحمى تلقائي ❄️ — الكسر بغياب يومين ورا بعض.'})))}
   /* أضعف مهارة + الخطوة الجاية */
   const S=safe(()=>skillScores())||{},SKN=(A&&A.SKN)||{};const weak=Object.entries(S).filter(([k,v])=>v&&v.v!=null&&(v.n||0)>0&&SK_GO[k]).sort((a,b)=>a[1].v-b[1].v)[0];
   const card=h('div',{class:'card',style:'padding:14px 16px'});

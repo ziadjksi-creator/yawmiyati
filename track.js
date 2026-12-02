@@ -227,9 +227,9 @@ setInterval(()=>{if(!document.hidden)bar()},1500);
 (function(){const _s=window.show;window.show=function(t){try{const s=curStep(),rt=t||'today';if(s&&rt!==ROUTEOF[s.k.split(':')[0]])sessionStorage.removeItem('yw.trk.step')}catch(e){}const r=_s.apply(this,arguments);try{if(curStep())document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==='today'));bar()}catch(e){}return r}})();
 
 /* ---------- تفهم الأول: الطريقة ← هدفك ← لحد إمتى ← مستواك ---------- */
-function intro(after,goalOnly){const t=T();if(!t.intro){t.intro=today;saveT(t)}const old=t.goal||{};let i=goalOnly?1:0,gk=old.k||'',wk=old.weeks||8,mins=t.mins||30;
+function intro(after,goalOnly){const t=T();if(!t.intro){t.intro=today;saveT(t)}const old=t.goal||{};let i=goalOnly?1:0,gk=old.k||'',wk=old.weeks||8,mins=t.mins||30;const PL=G('yw.plan.v1',null)||{},CUES=[['☕','لما أشرب القهوة الصبح','08:30'],['🍽️','بعد الغدا','14:30'],['🏠','لما أرجع من الشغل','18:30'],['🌙','قبل النوم','21:00']];let cue=PL.cue||'',role=(safe(()=>ywMe.prof().role))||'';
   const ov=h('div',{class:'modal trk-intro'}),c=h('div',{class:'card',style:'max-width:460px;width:100%'});ov.append(c);document.body.append(ov);
-  const N=3,dots=()=>h('div',{class:'trk-dots'},...[0,1,2,3].slice(goalOnly?1:0).map(k=>h('i',{class:k===i?'on':''})));
+  const N=4,dots=()=>h('div',{class:'trk-dots'},...[0,1,2,3,4].slice(goalOnly?1:0).map(k=>h('i',{class:k===i?'on':''})));
   const opt=(on,txt,sub,click)=>h('button',{class:'trk-opt'+(on?' on':''),on:{click}},h('b',{text:txt}),sub?h('span',{text:sub}):'');
   const S=[()=>[h('div',{class:'trk-ic',text:'🗺'}),h('h2',{text:'طريق واحد لهدف واحد'}),
       h('p',{text:'هتحدد هدفك ولحد إمتى، وأنا أرسم لك مسار واحد بخط نهاية واضح: وحدة ورا وحدة، وكل يوم خطة قصيرة بزرار واحد «كمّل».'}),
@@ -240,10 +240,17 @@ function intro(after,goalOnly){const t=T();if(!t.intro){t.intro=today;saveT(t)}c
       h('div',{class:'row',style:'flex-wrap:wrap;gap:8px;margin:8px 0'},...WEEKS.map(([w,l])=>h('button',{class:'btn'+(w===wk?'':' ghost'),on:{click:()=>{wk=w;draw()}}},l))),
       h('b',{style:'display:block;margin-top:10px',text:'هتدّي التطبيق كام دقيقة في اليوم؟'}),
       h('div',{class:'row',style:'flex-wrap:wrap;gap:8px;margin:8px 0'},...[15,30,45,60].map(v=>h('button',{class:'btn'+(v===mins?'':' ghost'),on:{click:()=>{mins=v;draw()}}},v+' د')))],
+    ()=>[h('div',{class:'trk-ic',text:'⏰'}),h('h2',{text:'هتتمرن إمتى؟'}),
+      h('p',{class:'mute',text:'اربط التمرين بحاجة بتعملها كل يوم — ده بيخلّي الالتزام أسهل بكتير.'}),
+      ...CUES.map(([e,l,tm])=>opt(cue===l,e+' '+l,null,()=>{cue=l;draw()})),
+      h('b',{style:'display:block;margin-top:10px',text:'شغلك إيه؟ (بيخلّي الأمثلة من مجالك)'}),
+      (()=>{const r=h('input',{value:role,placeholder:'مثال: مخطط مخزون / مبيعات / محاسب',style:'width:100%;padding:11px;border-radius:12px;border:1px solid var(--line)'});r.addEventListener('input',()=>{role=r.value});return r})()],
     ()=>[h('div',{class:'trk-ic',text:'🧭'}),h('h2',{text:'هنبدأ من مستواك'}),
       h('p',{text:lvl()?'مستواك المسجّل: '+lvl()+' — هتبدأ من أول وحدات المستوى ده.':'اختبار واحد (6 دقايق): قواعد + سمع + كلام. على أساسه هتبدأ من الوحدة الصح، مش من الصفر.'}),
       gk?h('div',{class:'mist',text:GOALS[gk][0]+' هدفك: '+GOALS[gk][1]+' في '+WEEKS.find(x=>x[0]===wk)[1]}):'']];
   function save(){const t=T();t.intro=t.intro||today;t.mins=mins;if(gk){const same=t.goal&&t.goal.k===gk&&t.goal.weeks===wk;t.goal=same?t.goal:{k:gk,weeks:wk,start:today}}saveT(t);
+    if(cue){const c0=CUES.find(x=>x[1]===cue);P('yw.plan.v1',{cue,time:c0?c0[2]:'20:00',set:today});try{const nc=Notif.cfg();nc.times=[c0?c0[2]:'20:00'];Notif.save(nc);Notif.plan()}catch(e){}}
+    if(role&&role.trim()){try{const W=G('yw.wf.v1',null)||{};W.profile=Object.assign({},W.profile||{},{role:role.trim()});P('yw.wf.v1',W)}catch(e){}}
 }
   function draw(){const can=i!==1||gk;c.replaceChildren(dots(),...S[i](),h('div',{class:'row',style:'margin-top:12px;justify-content:space-between'},
     i>(goalOnly?1:0)?h('button',{class:'btn ghost',on:{click:()=>{i--;draw()}}},'رجوع'):h('span'),
@@ -279,6 +286,7 @@ window.viewHome=function(m){
       h('h3',{text:'خطة النهارده • 3 جلسات × 10 د • '+todayMin+'/'+goalMin+' دقيقة'}),
       u?h('div',{class:'big',text:u[2]+' '+u[3]}):h('div',{class:'big',text:'🏆 خلّصت المسار'}),
       u?h('p',{class:'cp-p',text:(u[0].startsWith('f')||u[0]==='u0'?'':'الوحدة '+(w.pi+1)+' من '+w.units.length+' • '+u[1]+' • ')+'هدفها: '+u[4]}):'',
+      (()=>{const pl=G('yw.plan.v1',null);return pl&&pl.cue?h('p',{class:'cp-p',text:'🔗 '+pl.cue+' ← افتح جلسة'}):''})(),
       ...BL.map(blkEl),
       cur?h('button',{class:'go',on:{click:()=>openStep(cur,u&&!w.daily.includes(cur)&&cur!=='res'?u[0]:null)}},'▶ كمّل: '+CM.t):h('button',{class:'go',on:{click:()=>show('free')}},'▶ تمرين حر')));
     /* خطوات الوحدة الحالية */

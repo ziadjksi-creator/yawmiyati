@@ -757,3 +757,13 @@ body:has(.modal) #trkBar{display:none}
 .opt.good::before,button.good::before{content:"✓ ";font-weight:700}
 .opt.bad::before,button.bad::before{content:"✗ ";font-weight:700}
 bdi[dir=ltr]{unicode-bidi:isolate}
+
+/* v70: أهداف لمس أكبر (≥48 أساسي، ≥44 ثانوي) + تكبير النص */
+.btn{min-height:48px}.btn.ghost,button.ghost{min-height:44px}
+.iconbtn{min-width:44px;min-height:44px}
+nav button{min-height:48px}
+.trk-opt,.opt{min-height:48px}
+button:disabled{cursor:progress}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-wrap:anywhere}

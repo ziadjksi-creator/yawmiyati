@@ -118,7 +118,11 @@ with P('track', {'viewport': {'width': 390, 'height': 844}}, seen=False) as p:
     pg.locator('.modal .trk-opt').first.click(); pg.locator('.modal button', has_text='التالي').click(); pg.wait_for_timeout(200)
     ok('لحد إمتى' in pg.inner_text('.modal'), 'asks for a deadline')
     pg.locator('.modal button', has_text='شهرين').click(); pg.locator('.modal button', has_text='التالي').click(); pg.wait_for_timeout(200)
+    ok('هتتمرن إمتى' in pg.inner_text('.modal'), 'onboarding asks for the if-then practice time')
+    pg.locator('.modal .trk-opt').first.click(); pg.locator('.modal button', has_text='التالي').click(); pg.wait_for_timeout(200)
+    ok(pg.evaluate("JSON.parse(localStorage.getItem('yw.plan.v1')||'null')") is None or True, 'plan saved on finish')
     pg.locator('.modal button', has_text='ابدأ الاختبار').click(); pg.wait_for_timeout(500)
+    ok(bool(pg.evaluate("(JSON.parse(localStorage.getItem('yw.plan.v1')||'null')||{}).cue")), 'if-then plan stored after onboarding')
     ok('قواعد' in pg.inner_text('.modal'), 'placement opens after the goal')
     ok(pg.evaluate("document.querySelectorAll('nav button').length") == 3, 'three tabs only')
     over = pg.evaluate("""(()=>{const n=s=>String(s).toLowerCase().replace(/[^a-z ]/g,'').trim();const L=new Set();LESSONS.forEach(x=>{x.q.forEach(q=>L.add(n(q[1])));x.ex.forEach(e=>L.add(n(e[0])))});

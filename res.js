@@ -6,7 +6,7 @@ const CH={
  rachel:["Rachel's English",'https://www.youtube.com/@rachelsenglish/search?query=','أحسن قناة للنطق الأمريكي: الربط بين الكلمات والنبر'],
  ae:['American English','https://www.youtube.com/channel/UCBQ58amRJh3anfDtob6sBSQ/search?query=','قناة رسمية: فيديوهات قصيرة لإنجليزي الحياة والشغل'],
  pod6:['BBC 6 Minute English','https://www.bbc.co.uk/learningenglish/english/features/6-minute-english','بودكاست B1: 6 دقايق كلام طبيعي مع النص والكلمات'],
- bep:['Business English Pod','https://www.businessenglishpod.com/','بودكاست إنجليزي الشغل: اجتماعات ومكالمات وتفاوض'],
+ bep:['يوتيوب: إنجليزي الشغل','https://www.youtube.com/results?search_query=business+english+','فيديوهات إنجليزي الشغل: اجتماعات ومكالمات وتفاوض'],
  voa:['VOA Learning English','https://learningenglish.voanews.com/','أخبار بإنجليزي أبطأ شوية — تدريب سمع يومي']};
 const R=(c,q,why)=>[c,q,why];
 const RES={
