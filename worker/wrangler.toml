@@ -1,0 +1,21 @@
+# Cloudflare Worker لـ يومياتي (اختياري). مفيش أسرار هنا — الأسرار بـ: wrangler secret put ANTHROPIC_API_KEY
+name = "yawmiyati-ai"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# حدود الاستخدام (أرقام كنص). per-device = لكل جهاز، GLOBAL = لكل المستخدمين مع بعض (حماية للميزانية)
+LIMIT_PER_MINUTE = "10"
+LIMIT_PER_DAY = "120"
+LIMIT_GLOBAL_PER_DAY = "2000"
+# موديلات: غيّرها لو الاسم اتغير. (الأسماء دي ماتجربتش من هنا — اتأكد من حسابك)
+ANTHROPIC_MODEL = "claude-haiku-5-5"
+GEMINI_MODEL = "gemini-2.5-flash"
+# أصول إضافية مسموحة (مفصولة بفاصلة)، مثلًا للتجربة المحلية: http://localhost:8123
+EXTRA_ORIGINS = ""
+
+# عدّادات الحدود (اختياري لكن موصى بيه — من غيره الحدود بتبقى "أفضل جهد" داخل نفس النسخة بس):
+#   wrangler kv namespace create RATE   ← وبعدين الصق الـ id هنا وشيل التعليق
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "PUT_KV_ID_HERE"

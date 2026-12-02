@@ -132,6 +132,42 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
     ok(pg.is_visible('textarea') and pg.evaluate("ywScen.usedToday(localStorage)")==1, 'scenario: typed-mode switch shows textarea, start counted')
     pg.evaluate("localStorage.removeItem('yw.scen.v1')")
     ok(pg.evaluate("(()=>{let bad=0;for(const b of ywScen.BANK)if(/[0-9]+%/.test(JSON.stringify(b)))bad++;return bad})()")==0, 'scenario: no percentage claims in bank')
+    # --- AI endpoint (v76) ---
+    p.go(); pg = p.pg; pg.wait_for_timeout(500)
+    ok(pg.evaluate("ywWorker.ok('https://x.workers.dev')&&ywWorker.ok('http://localhost:8787')&&!ywWorker.ok('http://evil.com')&&!ywWorker.ok('javascript:alert(1)')&&!ywWorker.ok('')"), 'endpoint: https/localhost only')
+    d1 = pg.evaluate("ywWorker.deviceId()"); ok(__import__('re').fullmatch(r'[a-z0-9-]{16,64}', d1) and d1 == pg.evaluate("ywWorker.deviceId()"), 'endpoint: stable device id format')
+    pg.evaluate("localStorage.setItem('yw.settings.v1',JSON.stringify({claude:'sk-ant-FAKEKEYFORTEST',gemini:'AIzaFAKE',ghToken:'github_pat_FAKE',aiEndpoint:'https://w.test'}))")
+    bk = pg.evaluate("ywBackup.exp()"); ok('FAKEKEYFORTEST' not in bk and 'AIzaFAKE' not in bk and 'github_pat_FAKE' not in bk and 'yw.settings.v1' not in bk and d1 not in bk, 'backup export contains no API keys, tokens, settings or device id')
+    calls = []
+    def route(rt):
+        u = rt.request.url
+        if 'w.test' in u:
+            calls.append(('worker', rt.request.post_data or ''))
+            rt.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body='{"json":{"ok":1,"via":"worker"}}')
+        else:
+            calls.append(('other', u)); rt.abort()
+    pg.route('**/*', lambda rt: route(rt) if ('w.test' in rt.request.url or rt.request.resource_type in ('fetch', 'xhr') and 'localhost:8123' not in rt.request.url) else rt.continue_())
+    pg.reload(); pg.wait_for_timeout(1500)
+    calls.clear()
+    r1 = pg.evaluate("sample.json('hello prompt').then(x=>JSON.stringify(x)).catch(e=>'ERR '+e.message)")
+    ok('worker' in r1 and calls and calls[0][0] == 'worker', 'endpoint: worker is tried first and its answer is used', r1)
+    ok(d1 in calls[0][1] and 'hello prompt' in calls[0][1] and 'FAKEKEY' not in calls[0][1], 'endpoint: payload = prompt + device id, no keys')
+    ok(pg.evaluate("ywAI.engine")=='Worker', 'endpoint: engine label is Worker')
+    pg.unroute('**/*')
+    n0 = len(calls)
+    def route2(rt):
+        u = rt.request.url
+        if 'w.test' in u: calls.append(('worker500', '')); rt.fulfill(status=500, body='{}', headers={'access-control-allow-origin': '*'})
+        elif rt.request.resource_type in ('fetch', 'xhr') and 'localhost:8123' not in u: calls.append(('other', u)); rt.abort()
+        else: rt.continue_()
+    pg.route('**/*', route2)
+    pg.evaluate("localStorage.setItem('yw.settings.v1',JSON.stringify({aiEndpoint:'https://w.test',claude:'sk-ant-FAKE'}));")
+    pg.reload(); pg.wait_for_timeout(1200)
+    r2 = pg.evaluate("sample.json('second prompt').then(x=>'OK').catch(e=>'ERR')")
+    seq = [c[0] for c in calls[n0:]]
+    ok(seq[:1] == ['worker500'] and 'other' in seq, 'endpoint: Worker down → falls through to user key / free services (order: worker first)', seq[:6])
+    pg.unroute('**/*')
+    pg.evaluate("localStorage.removeItem('yw.settings.v1')")
     errs = [e[1] for e in p.errs]
     ok(not errs, 'no JS errors', errs[:3])
 print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')

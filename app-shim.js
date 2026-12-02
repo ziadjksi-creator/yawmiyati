@@ -226,6 +226,24 @@
     var i = text.indexOf("{"), k = text.lastIndexOf("}"); if (i >= 0 && k > i) text = text.slice(i, k + 1);
     try { return JSON.parse(text); } catch (e) { throw aiError("failed", "الرد جه بصيغة غلط، جرّب تاني"); }
   }
+  /* ===== Worker خاص (اختياري): الترتيب Worker → مفتاحك → الخدمات المجانية ===== */
+  var DEVK = "yw.devtoken.v1"; /* الاسم فيه token عشان النسخة الاحتياطية تستبعده */
+  function deviceId() {
+    var d = ""; try { d = localStorage.getItem(DEVK) || ""; } catch (e) {}
+    if (!/^[a-z0-9-]{16,64}$/.test(d)) { var a = new Uint8Array(16); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.floor(Math.random() * 256); }); d = Array.prototype.map.call(a, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); try { localStorage.setItem(DEVK, d); } catch (e) {} }
+    return d;
+  }
+  function endpointOk(u) { return typeof u === "string" && (/^https:\/\/[^\s/]+(\/\S*)?$/.test(u) || /^http:\/\/localhost(:\d+)?(\/\S*)?$/.test(u)); }
+  async function workerCall(prompt) {
+    var base = String(S.aiEndpoint || "").replace(/\/+$/, ""), ac = new AbortController(), tm = setTimeout(function () { try { ac.abort(); } catch (e) {} }, 30000);
+    try {
+      var r = await fetch(base + "/v1/json", { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: String(prompt).slice(0, 12000), device: deviceId() }) });
+      if (r.status === 429) { var j429 = {}; try { j429 = await r.json(); } catch (e) {} throw aiError("rate_limited", j429.reason === "daily" || j429.reason === "global" ? "الـ Worker وصل لحده اليومي" : "الـ Worker مشغول، استنى دقيقة"); }
+      if (!r.ok) throw aiError("failed", "الـ Worker رجّع " + r.status);
+      var j = await r.json(); if (!j || !j.json || typeof j.json !== "object") throw aiError("failed", "رد الـ Worker غلط"); return j.json;
+    } finally { clearTimeout(tm); }
+  }
+  window.ywWorker = { ok: endpointOk, deviceId: deviceId };
   var lastEngine = "", freeBlockedUntil = 0;
   /* Pollinations مع إعادة محاولة بتدرّج (backoff): 0.8ث ثم 2ث، على 429 / 5xx / النت */
   async function freeCall(prompt) {
@@ -285,12 +303,12 @@
     try { return JSON.parse(text); } catch (e) { throw aiError("failed", "رد Puter جه بصيغة غلط"); }
   }
   window.ywBackup = {
-    exp: function () { return load().then(function () { var ls = {}; for (var i = 0; i < localStorage.length; i++) { var key = localStorage.key(i); if (/^yw\./.test(key) && !/key|token|secret/i.test(key)) ls[key] = localStorage.getItem(key); } return JSON.stringify({ app: "yawmiyati", v: 1, at: Date.now(), docs: docs, ls: ls }); }); },
-    imp: function (txt) { return load().then(function () { var o = JSON.parse(txt); if (!o || o.app !== "yawmiyati" || !o.docs) throw new Error("bad"); Object.keys(o.docs).forEach(function (p) { var a = docs[p], b = o.docs[p]; if (!a || (b.u || 0) > (a.u || 0)) { docs[p] = b; dirty[shardOf(p)] = true; } }); Object.keys(o.ls || {}).forEach(function (key) { if (/^yw\./.test(key) && !/key|token|secret/i.test(key) && localStorage.getItem(key) == null) localStorage.setItem(key, o.ls[key]); }); persist(); return Object.keys(o.docs).length; }); }
+    exp: function () { return load().then(function () { var ls = {}; for (var i = 0; i < localStorage.length; i++) { var key = localStorage.key(i); if (/^yw\./.test(key) && key !== SET_KEY && !/key|token|secret/i.test(key)) ls[key] = localStorage.getItem(key); } return JSON.stringify({ app: "yawmiyati", v: 1, at: Date.now(), docs: docs, ls: ls }); }); },
+    imp: function (txt) { return load().then(function () { var o = JSON.parse(txt); if (!o || o.app !== "yawmiyati" || !o.docs) throw new Error("bad"); Object.keys(o.docs).forEach(function (p) { var a = docs[p], b = o.docs[p]; if (!a || (b.u || 0) > (a.u || 0)) { docs[p] = b; dirty[shardOf(p)] = true; } }); Object.keys(o.ls || {}).forEach(function (key) { if (/^yw\./.test(key) && key !== SET_KEY && !/key|token|secret/i.test(key) && localStorage.getItem(key) == null) localStorage.setItem(key, o.ls[key]); }); persist(); return Object.keys(o.docs).length; }); }
   };
   window.ywPuter = { signedIn: puterSignedIn, signIn: puterSignIn };
   /* حالة المحرك في مكان واحد + تسمية موحدة في كل الشاشات */
-  var ENG = { Claude: "Claude (مفتاحك)", Gemini: "Gemini (مفتاحك)", Puter: "Puter (مجاني)", free: "Pollinations (مجاني)" };
+  var ENG = { Worker: "Worker (خاص بيك)", Claude: "Claude (مفتاحك)", Gemini: "Gemini (مفتاحك)", Puter: "Puter (مجاني)", free: "Pollinations (مجاني)" };
   window.ywAI = { engine: "", name: "", ok: null, at: 0, err: "" };
   window.ywAIName = function (k) { return ENG[k] || k || "—"; };
   function setAI(k, ok, err) { var A = window.ywAI; A.engine = k || A.engine; A.name = ENG[A.engine] || ""; A.ok = ok; A.at = Date.now(); A.err = err ? String(err.message || err).slice(0, 120) : ""; try { document.dispatchEvent(new CustomEvent("yw-ai", { detail: A })); } catch (e) {} aiChip(); }
@@ -312,6 +330,7 @@
   async function gemini0(prompt, tried) {
     lastEngine = "";
     var useFree = S.free !== false, firstErr = null;
+    if (S.aiEndpoint && endpointOk(S.aiEndpoint)) { try { var rw = await workerCall(prompt); lastEngine = "Worker"; return rw; } catch (e) { firstErr = firstErr || e; } }
     if (S.claude) { try { var rc = await claudeCall(prompt); lastEngine = "Claude"; return rc; } catch (e) { firstErr = e; if (!useFree) throw e; } }
     else if (S.gemini) { try { var rg = await geminiCall(prompt, tried); lastEngine = "Gemini"; return rg; } catch (e) { firstErr = e; if (!useFree) throw e; } }
     else if (!useFree) throw aiError("not_granted", "حط مفتاح Claude أو Gemini من ⚙️، أو فعّل الخدمة المجانية.");
@@ -430,6 +449,7 @@
       mk("h3", { text: "🤖 الذكاء الاصطناعي", style: "margin-top:14px" }),
       mk("label", { style: "display:flex;gap:8px;align-items:flex-start;margin-top:12px" }, [mk("input", { id: "set-f", type: "checkbox", style: "margin-top:4px", checked: S.free !== false ? "checked" : null }), mk("span", {}, [mk("b", { text: "الخدمة المجانية (بدون مفتاح)" }), mk("div", { class: "mute", style: "font-size:12px", text: "بتشتغل لوحدها لو مفيش مفتاح أو لو Gemini/Claude وقفوا. نص يوميتك بيتبعت لخدمة Pollinations المفتوحة. ماتكتبش بيانات شغل أو أسرار." })])]),
       mk("div", { class: "card", style: "background:var(--brand-soft);margin-top:10px" }, [mk("b", { text: "🔓 بديل المفتاح: Puter (مجاني)" }), mk("div", { class: "mute", style: "font-size:13px;margin:4px 0", text: "تسجّل دخول مرة واحدة بحساب Puter مجاني، وبعدها التصحيح والمقابلات والكلمات الجديدة تشتغل من غير أي مفتاح. (بيستخدم Gemini عن طريق Puter.)" }), mk("div", { id: "puter-st", class: "mute", text: "الحالة: بشيّك…" }), mk("button", { class: "btn", style: "margin-top:6px", on: { click: async function () { var st = $("#puter-st"); st.textContent = "بفتح تسجيل الدخول…"; try { var ok = await puterSignIn(); st.textContent = ok ? "✅ داخل. الذكاء الاصطناعي شغال من غير مفتاح" : "❌ ماتسجلش. جرّب تاني"; } catch (e) { st.textContent = "❌ " + (e && e.message || "فشل. لو على التطبيق، افتح الموقع من متصفح Chrome وسجّل دخول مرة."); } } } }, ["🔑 ادخل Puter"])]),
+      inp("set-w", "AI Endpoint (اختياري — Worker خاص بيك)", S.aiEndpoint || "", "text", "https://yawmiyati-ai.<حسابك>.workers.dev", "فاضي = مش مستخدم. لو اتحط بيتجرّب الأول، ولو وقع بنكمل بمفتاحك ثم الخدمات المجانية. مفيش مفتاح بيتحط هنا (المفاتيح على الـ Worker نفسه)."),
       inp("set-c", "Claude API key (لو اتحط، هو اللي بيصحّح)", S.claude, "password", "sk-ant-…", "من console.anthropic.com ← API Keys (محتاج رصيد). اشتراك Claude العادي مش بيفتح API"),
       inp("set-cm", "موديل Claude", S.claudeModel || "claude-sonnet-5-5", "text", "claude-sonnet-5-5", "الأرخص: claude-haiku-5-5"),
       inp("set-g", "Gemini API key", S.gemini, "password", "AIza…", "من aistudio.google.com ← Get API key"),
@@ -457,7 +477,7 @@
         } } }, ["تشخيص"]),
         mk("button", { class: "btn ghost", on: { click: function () { m.remove(); } } }, ["إغلاق"])]));
     setTimeout(function () { var st = $("#puter-st"); if (st) puterSignedIn().then(function (ok) { st.textContent = ok ? "الحالة: ✅ داخل" : "الحالة: مش داخل (دوس ادخل)"; }); }, 600);
-    function apply() { S.free = !!($("#set-f") && $("#set-f").checked); S.claude = $("#set-c").value.trim(); S.claudeModel = $("#set-cm").value.trim() || "claude-sonnet-5-5"; S.gemini = $("#set-g").value.trim(); S.model = $("#set-m").value.trim() || "gemini-3.6-flash"; S.repo = $("#set-r").value.trim(); S.ghToken = $("#set-t").value.trim(); saveSettings(); chip(syncOn() ? "ok" : "off"); }
+    function apply() { var ep = ($("#set-w") && $("#set-w").value.trim()) || ""; S.aiEndpoint = endpointOk(ep) ? ep.replace(/\/+$/, "") : ""; if (ep && !S.aiEndpoint) toast("عنوان الـ Worker لازم يبدأ بـ https://"); S.free = !!($("#set-f") && $("#set-f").checked); S.claude = $("#set-c").value.trim(); S.claudeModel = $("#set-cm").value.trim() || "claude-sonnet-5-5"; S.gemini = $("#set-g").value.trim(); S.model = $("#set-m").value.trim() || "gemini-3.6-flash"; S.repo = $("#set-r").value.trim(); S.ghToken = $("#set-t").value.trim(); saveSettings(); chip(syncOn() ? "ok" : "off"); }
     m.append(card); m.addEventListener("click", function (e) { if (e.target === m) m.remove(); }); document.body.append(m);
   }
   document.addEventListener("DOMContentLoaded", function () {

@@ -12,6 +12,7 @@ timeout 240 python3 bugs.py > /tmp/t_bugs.txt 2>&1; grep -q "BUGS ALL PASS" /tmp
 timeout 120 python3 gate.py > /tmp/t_gate.txt 2>&1; grep -q "GATE ALL PASS" /tmp/t_gate.txt || { echo "GATE FAIL"; grep FAIL /tmp/t_gate.txt | head -5; fail=1; }
 node fsrs_test.js | grep -q "FSRS ALL PASS" || { echo "FSRS FAIL"; fail=1; }
 node scen_test.js | grep -q "SCEN ALL PASS" || { echo "SCEN FAIL"; fail=1; }
+node ../worker/test/worker.test.mjs | grep -q "WORKER ALL PASS" || { echo "WORKER FAIL"; fail=1; }
 python3 links.py | grep -q "LINKS ALL PASS" || { echo "LINKS FAIL"; fail=1; }
 if [ "$FULL" = "1" ]; then rm -f /tmp/yw_personas.json; timeout 1500 python3 personas.py >/dev/null 2>&1
   python3 -c "import json;R=json.load(open('/tmp/yw_personas.json'));bad=[k for k,v in R.items() if 'CRASH' in k or [e for e in v['js_errors'] if 'Access is denied' not in e]];print('20 personas:',len(R),'bad:',bad);exit(1 if bad else 0)" || fail=1; fi
