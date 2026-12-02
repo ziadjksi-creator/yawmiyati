@@ -44,7 +44,7 @@
   try{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){const st=SR.prototype.start,sp=SR.prototype.stop,ab=SR.prototype.abort;
     SR.prototype.start=function(){ex.hold('stt');this.addEventListener('end',()=>ex.release('stt'),{once:true});return st.apply(this,arguments)};}}catch(e){}
   /* شاشات النطق/المكالمة الصوتية: صامتة */
-  const QUIET={pron:1,vc:1,speak:1,call:1};
+  const QUIET={pron:1,vc:1,speak:1,call:1,sc:1};
   const wrap=()=>{if(typeof window.show!=='function'||window.show.__m)return;const o=window.show;const w=function(t){try{QUIET[t]?ex.hold('route'):ex.release('route')}catch(e){}return o.apply(this,arguments)};w.__m=1;window.show=w};
   document.addEventListener('DOMContentLoaded',()=>setTimeout(wrap,0));
   /* زرار الهيدر */
