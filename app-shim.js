@@ -475,6 +475,7 @@
           } catch (e) { L.push("التصحيح ❌ " + (e.code || "") + " " + (e.message || e)); }
           out.textContent = L.join("\n");
         } } }, ["تشخيص"]),
+        mk("button", { class: "btn ghost", on: { click: function () { m.remove(); if (window.ywVoicePicker) window.ywVoicePicker(); } } }, ["🔊 صوت المدرب"]),
         mk("button", { class: "btn ghost", on: { click: function () { m.remove(); if (window.ywReportIssue) window.ywReportIssue(); } } }, ["🐞 تقرير مشكلة"]),
         mk("button", { class: "btn ghost", on: { click: function () { m.remove(); } } }, ["إغلاق"])]));
     setTimeout(function () { var st = $("#puter-st"); if (st) puterSignedIn().then(function (ok) { st.textContent = ok ? "الحالة: ✅ داخل" : "الحالة: مش داخل (دوس ادخل)"; }); }, 600);

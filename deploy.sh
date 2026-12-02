@@ -12,7 +12,10 @@ s=re.sub(r'(id="verChip"[^>]*>)v\d+',lambda m:m.group(1)+'v%d'%n,s,1)
 s=re.sub(r'(<script src="(?!lib/)[^"?]+\.js)(\?v=\d+)?"',lambda m:m.group(1)+'?v=%d"'%n,s)
 s=re.sub(r'(<link rel="stylesheet" href="style\.css)(\?v=\d+)?"',lambda m:m.group(1)+'?v=%d"'%n,s)
 open('index.html','w',encoding='utf-8').write(s)
+w=open('sw.js',encoding='utf-8').read()
+w=re.sub(r"const CACHE = 'yw-shell-v\d+';","const CACHE = 'yw-shell-v%d';"%n,w,1)
+open('sw.js','w',encoding='utf-8').write(w)
 PY
-if [ "$SKIP_TESTS" != "1" ]; then echo "running tests..."; if ! sh tests/run_all.sh; then git checkout -- version.json index.html; echo "DEPLOY CANCELLED: tests failed"; exit 1; fi; fi
-git add -A && git commit -qm "v$N: $1" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+if [ "$SKIP_TESTS" != "1" ]; then echo "running tests..."; if ! sh tests/run_all.sh; then git checkout -- version.json index.html sw.js; echo "DEPLOY CANCELLED: tests failed"; exit 1; fi; fi
+git add -A && git commit -qm "v$N: $1" -m "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01WHYV8trEk7yV17DBtKirmD" && git push -q && echo "deployed v$N"

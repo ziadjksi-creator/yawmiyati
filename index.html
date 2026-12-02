@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="77">
+<meta name="build" content="78">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — إنجليزي الشغل</title>
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=77">
+<link rel="stylesheet" href="style.css?v=78">
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v77</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v78</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><button class="pill aichip" id="aiChip" title="محرك الذكاء">🤖 —</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -31,33 +31,33 @@
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
-<script src="guard.js?v=77"></script>
-<script src="icons.js?v=77"></script>
+<script src="guard.js?v=78"></script>
+<script src="icons.js?v=78"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
-<script src="cat.js?v=77"></script>
-<script src="app-shim.js?v=77"></script>
-<script src="lessons.js?v=77"></script>
-<script src="lessons2.js?v=77"></script>
-<script src="lessons3.js?v=77"></script>
-<script src="lessons4.js?v=77"></script>
-<script src="fsrs.js?v=77"></script>
-<script src="lint.js?v=77"></script>
-<script src="why.js?v=77"></script>
-<script src="words2.js?v=77"></script>
-<script src="dict.js?v=77"></script>
-<script src="words3.js?v=77"></script>
-<script src="goal.js?v=77"></script>
-<script src="interview.js?v=77"></script>
-<script src="writing.js?v=77"></script>
-<script src="talk.js?v=77"></script>
-<script src="chitchat.js?v=77"></script>
-<script src="workfluency.js?v=77"></script>
-<script src="reading.js?v=77"></script>
-<script src="path.js?v=77"></script>
-<script src="coach.js?v=77"></script>
-<script src="pron.js?v=77"></script>
-<script src="diag.js?v=77"></script>
+<script src="cat.js?v=78"></script>
+<script src="app-shim.js?v=78"></script>
+<script src="lessons.js?v=78"></script>
+<script src="lessons2.js?v=78"></script>
+<script src="lessons3.js?v=78"></script>
+<script src="lessons4.js?v=78"></script>
+<script src="fsrs.js?v=78"></script>
+<script src="lint.js?v=78"></script>
+<script src="why.js?v=78"></script>
+<script src="words2.js?v=78"></script>
+<script src="dict.js?v=78"></script>
+<script src="words3.js?v=78"></script>
+<script src="goal.js?v=78"></script>
+<script src="interview.js?v=78"></script>
+<script src="writing.js?v=78"></script>
+<script src="talk.js?v=78"></script>
+<script src="chitchat.js?v=78"></script>
+<script src="workfluency.js?v=78"></script>
+<script src="reading.js?v=78"></script>
+<script src="path.js?v=78"></script>
+<script src="coach.js?v=78"></script>
+<script src="pron.js?v=78"></script>
+<script src="diag.js?v=78"></script>
 
 <script>
 "use strict";
@@ -245,14 +245,14 @@ function webTts(t,rate){ /* last-resort fallback: streamed voice (needs internet
       a.src=urls[tried++];const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{})};
     a.onerror=next;next();return true}catch(e){return false}}
 function ttsSay(t,rate,lang){
-  t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;rate=rate||0.9;lang=lang||'en-US';const gen=++window.__ttsGen;const live=()=>gen===window.__ttsGen;
+  t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return;rate=(rate||0.9)*((window.ywTtsCfg&&ywTtsCfg.get().speed)||1);lang=lang||'en-US';const gen=++window.__ttsGen;const live=()=>gen===window.__ttsGen;
   const C=window.Capacitor,NT=C&&C.Plugins&&C.Plugins.TextToSpeech,nat=!!(NT&&C.isNativePlatform&&C.isNativePlatform());
   const viaWeb=()=>{if(!live())return;if(!webTts(t,rate))toast('الصوت مش متاح على الجهاز ده')};
   const viaBrowser=()=>{
     const s=window.speechSynthesis;if(!s||typeof SpeechSynthesisUtterance==='undefined')return viaWeb();
     let spoke=false;
     const go=()=>{try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=rate;
-      const vs=s.getVoices(),lr=new RegExp('^'+lang.replace('-','[-_]'),'i'),v=vs.find(x=>lr.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
+      const vs=s.getVoices(),lr=new RegExp('^'+lang.replace('-','[-_]'),'i'),pv=window.ywTtsCfg&&ywTtsCfg.get().voice,v=(pv&&lang==='en-US'&&vs.find(x=>x.name===pv))||vs.find(x=>lr.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));if(v)u.voice=v;
       u.onstart=()=>{spoke=true};u.onerror=ev=>{if(!spoke&&ev&&ev.error!=='interrupted'&&ev.error!=='canceled'){spoke=true;viaWeb()}};
       s.speak(u);setTimeout(()=>{if(live()&&!spoke&&!s.speaking){spoke=true;viaWeb()}},1500)}catch(e){viaWeb()}};
     if(s.getVoices().length)go();else{let d=false;const once=()=>{if(d||!live())return;d=true;go()};s.addEventListener('voiceschanged',once,{once:true});setTimeout(once,700)}};
@@ -1575,7 +1575,7 @@ async function showWhatsNew(){if(document.querySelector('.modal')||((location.ha
     ...(Array.isArray(v.notes)?v.notes:[]).map(n=>h('div',{class:'mist',text:'• '+n})),
     h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',on:{click:async()=>{try{for(const k of await caches.keys())await caches.delete(k);const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}catch(e){}location.reload()}}},'🔄 تحديث دلوقتي'),h('button',{class:'btn ghost',on:{click:()=>ov.remove()}},'إغلاق'))));
   document.body.append(ov);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove()})}
-$('#bkExp').addEventListener('click',async()=>{try{const txt=await ywBackup.exp(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='yawmiyati-backup-'+dstr()+'.json';document.body.append(a);a.click();a.remove();toast('تم حفظ النسخة الاحتياطية 💾')}catch(e){toast('معرفتش أعمل نسخة')}});
+$('#bkExp').addEventListener('click',async()=>{try{const txt=await ywBackup.exp(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='yawmiyati-backup-'+dstr()+'.json';document.body.append(a);a.click();a.remove();try{localStorage.setItem('yw.bk.last',String(Date.now()))}catch(e2){}toast('تم حفظ النسخة الاحتياطية 💾')}catch(e){toast('معرفتش أعمل نسخة')}});
 $('#bkImp').addEventListener('click',()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const n=await ywBackup.imp(await i.files[0].text());toast('رجّعت '+n+' عنصر. بحمّل من جديد...');setTimeout(()=>location.reload(),1200)}catch(e){toast('الملف مش نسخة صحيحة')}};i.click()});
 let _navCur=(location.hash||'#today').slice(1)||'today';
 window.addEventListener('hashchange',e=>{const t=location.hash.slice(1);
@@ -1682,16 +1682,18 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
-<script src="ux.js?v=77"></script>
-<script src="analytics.js?v=77"></script>
-<script src="home.js?v=77"></script>
-<script src="res.js?v=77"></script>
-<script src="loop.js?v=77"></script>
-<script src="progress.js?v=77"></script>
-<script src="music.js?v=77"></script>
-<script src="scenario_core.js?v=77"></script>
-<script src="scenario.js?v=77"></script>
-<script src="trial.js?v=77"></script>
-<script src="track.js?v=77"></script>
+<script src="ux.js?v=78"></script>
+<script src="analytics.js?v=78"></script>
+<script src="home.js?v=78"></script>
+<script src="res.js?v=78"></script>
+<script src="loop.js?v=78"></script>
+<script src="progress.js?v=78"></script>
+<script src="music.js?v=78"></script>
+<script src="scenario_core.js?v=78"></script>
+<script src="scenario.js?v=78"></script>
+<script src="trial.js?v=78"></script>
+<script src="voicepick.js?v=78"></script>
+<script src="backup.js?v=78"></script>
+<script src="track.js?v=78"></script>
 </body>
 </html>
