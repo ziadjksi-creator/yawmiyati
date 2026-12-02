@@ -149,19 +149,30 @@ window.ywMarkBlk=markBlk;
 const BLOCKS=[['b1','☀️','الصبح'],['b2','🌤️','نص اليوم'],['b3','🌙','بالليل']];
 function blocks(w){const mk=blkMarks(),n=w.stepsToday||0,b1=[],b2=[],b3=[];
   b1.push('jour');if(dueN()>=20&&revToday()<10)b1.push('rev');(safe(()=>ywEcho.due())||[]).slice(0,2).forEach(id=>b1.push('echo:'+id));
-  if(w.pstep)b2.push(w.pstep);
-  const resIt=safe(()=>ywRes.pickToday(curUnitId()));if(resIt)b3.push('res');if(w.pstep)b3.push(w.pstep);
+  /* كل خطوة في جلسة واحدة بس: b2 = الخطوة اللي دورها، b3 = اللي بعدها (من غير تكرار) */
+  const first=n>=1?null:w.pstep,second=n>=1?(n>=2?null:w.pstep):w.nstep;
+  if(first)b2.push(first);
+  const resIt=safe(()=>ywRes.pickToday(curUnitId()));if(resIt)b3.push('res');if(second&&second!==first)b3.push(second);
+  /* كمّل الجلسة لـ 10 دقايق بمراجعة سريعة (مرة واحدة في اليوم كله) */
+  const mins=l=>l.reduce((t,k)=>t+(meta(k).m||0),0),used=new Set(b1);
+  [b2,b3].forEach(L=>{if(L.length&&mins(L)<10&&!used.has('rev')&&!L.includes('rev')){L.push('rev');used.add('rev')}});
   const d1=b1.every(k=>isDone(k)),d2=n>=1,d3=(!resIt||isDone('res'))&&n>=2;
   return [{id:'b1',items:b1,done:!!mk.b1||d1},{id:'b2',items:b2,done:!!mk.b2||d2},{id:'b3',items:b3,done:!!mk.b3||d3}]}
+/* بعد نهاية المسار: محتوى جديد لسه ماتعملش (قراءة/كتابة/مواقف/مواجهات) بدل ما الخطة تقف */
+function postPool(){const out=[],A=(arr,pre)=>(arr||[]).map(x=>pre+':'+x.id);
+  const lists=[A(safe(()=>RD),'rd'),A(safe(()=>WRT),'wr'),A(safe(()=>CALLS),'call'),Object.keys(BOSS).filter(k=>/^(u1[5-9]|u2|f)/.test(k)).map(k=>'boss:'+k)];
+  for(let i=0;i<30;i++)lists.forEach(l=>{if(l[i])out.push(l[i])});
+  return out.filter(k=>!isDone(k))}
 function where(){const units=pathUnits(),t=T();
   if(!units)return{place:true,daily:[],step:'place'};
   const daily=[];if(!jourToday())daily.push('jour');if(dueN()>=20&&revToday()<10)daily.push('rev');(safe(()=>ywEcho.due())||[]).slice(0,2).forEach(id=>daily.push('echo:'+id));
   for(let i=0;i<units.length;i++){const u=units[i],st=u[6],j=st.findIndex(k=>!isDone(k,u[0]));
     if(j>=0){t.us=t.us||{};if(!t.us[u[0]]){t.us[u[0]]=today;saveT(t)}const n=stepsToday(units);
-      const seq=[...daily];if(n<1)seq.push(st[j]);if(safe(()=>ywRes.pickToday(curUnitId()))&&!isDone('res'))seq.push('res');seq.push(st[j]);
+      const seq=[...daily];if(n<1)seq.push(st[j]);if(safe(()=>ywRes.pickToday(curUnitId()))&&!isDone('res'))seq.push('res');if(n>=1)seq.push(st[j]);
+      const flat=[];units.slice(i).forEach(uu=>uu[6].forEach(k=>{if(!isDone(k,uu[0]))flat.push(k)}));
       if(seq[0]==='res'&&!daily.includes('res'))daily.push('res');
-      return{units,pi:i,unit:u,si:j,pstep:st[j],daily,step:seq[0],stepsToday:n}}}
-  return{units,pi:units.length,unit:null,daily,step:daily[0]||null,finished:true}}
+      return{units,pi:i,unit:u,si:j,pstep:st[j],nstep:flat[1],daily,step:seq[0],stepsToday:n}}}
+  {const pp=postPool(),n=stepsToday(units);const pstep=n>=1?pp[0]:pp[0],nstep=n>=1?pp[1]:pp[1];return{units,pi:units.length,unit:null,daily,pstep,nstep,step:daily[0]||pp[0]||null,stepsToday:n,finished:true,post:true}}}
 function goNext(){const w=where();if(w.step){openStep(w.step,w.unit?w.unit[0]:null)}else{sessionStorage.removeItem('yw.trk.step');show('today')}}
 function openBlock(b){const w=where();if(w.place){openStep('place',null);return}const B=blocks(w).find(x=>x.id===b);const k=B&&B.items.find(x=>!isDone(x))||(B&&B.items[0]);if(!k){show('today');return}
   openStep(k,w.unit&&!w.daily.includes(k)&&k!=='res'?w.unit[0]:null,b)}

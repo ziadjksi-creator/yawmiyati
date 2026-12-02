@@ -3,7 +3,7 @@ const LESSONS=[
 {id:'tobe',t:'am / is / are',ic:'🧍',
  ar:['في العربي بنقول "أنا مهندس" من غير فعل. في الإنجليزي لازم فعل: I am / he is / they are.','I → am  •  he / she / it → is  •  you / we / they → are','النفي: حط not بعده (is not = isn\'t). السؤال: اقلب الفعل قدّام: Is he a teacher?'],
  ex:[['I am a manager.','أنا مدير.'],['She is at work.','هي في الشغل.'],['They are not late.','هم مش متأخرين.'],['Are you ready?','إنت جاهز؟']],
- q:[['m','She ___ a teacher.',['is','are','am'],0],['m','We ___ in the warehouse.',['is','am','are'],2],['m','___ he your boss?',['Is','Are','Am'],0],['f','I ___ tired today.',['am']],['o','هو مش في المكتب','He is not in the office'],['t','أنا في الشغل',['i am at work','i am in work','i am at the office']]]},
+ q:[['m','She ___ a teacher.',['is','are','am'],0],['m','We ___ in the warehouse.',['is','am','are'],2],['m','___ he your boss?',['Is','Are','Am'],0],['f','I ___ tired today.',['am']],['o','هو مش في المكتب','He is not in the office'],['t','أنا في الشغل',['i am at work','i am working','i am at the office']]]},
 {id:'art',t:'a / an / the',ic:'📎',
  ar:['a / an = واحد (أي حاجة، أول مرة نذكرها). an قبل صوت متحرك: an apple, an hour.','the = المعروف (اللي إنت وأنا عارفينه): Close the door.','مفيش a مع الجمع: I like apples (مش a apples).'],
  ex:[['I have a car.','عندي عربية.'],['She eats an apple.','هي بتاكل تفاحة.'],['Open the box.','افتح الصندوق (المعروف).'],['He is an engineer.','هو مهندس.']],
@@ -31,11 +31,11 @@ const LESSONS=[
 {id:'there',t:'there is / are + some / any',ic:'📍',
  ar:['there is + مفرد (في…) / there are + جمع. النفي: there isn\'t / there aren\'t. السؤال: Is there…? Are there…?','some في الإثبات، any في النفي والسؤال: There are some boxes. There aren\'t any boxes.'],
  ex:[['There is a problem.','في مشكلة.'],['There are two exits.','في مخرجين.'],['There isn\'t any sugar.','مفيش سكر.'],['Is there a bank near here?','في بنك قريب؟']],
- q:[['m','There ___ three boxes.',['is','are','be'],1],['m','There isn\'t ___ milk.',['some','any','a'],1],['m','___ there any stock left?',['Is','Are','Do'],0],['f','There ___ a meeting today. (is/are)',['is']],['o','مفيش مشاكل','There aren\'t any problems'],['t','في شحنة جديدة',['there is a new shipment','there is a new delivery']]]},
+ q:[['m','There ___ three boxes.',['is','are','be'],1],['m','There isn\'t ___ milk.',['some','any','a'],1],['m','___ there any stock left?',['Is','Are','Do'],0],['f','There ___ a meeting today.',['is']],['o','مفيش مشاكل','There aren\'t any problems'],['t','في شحنة جديدة',['there is a new shipment','there is a new delivery']]]},
 {id:'prep',t:'in / on / at',ic:'🧭',
  ar:['الزمن: at + ساعة (at 5) • on + يوم/تاريخ (on Monday) • in + شهر/سنة/جزء اليوم (in May, in the morning).','المكان: at نقطة (at the door) • on فوق سطح (on the table) • in جوه (in the box).'],
  ex:[['at 9 o\'clock','الساعة 9'],['on Sunday','يوم الأحد'],['in December','في ديسمبر'],['The file is on the desk.','الملف على المكتب.']],
- q:[['m','The meeting is ___ 3 pm.',['in','on','at'],2],['m','See you ___ Monday.',['in','on','at'],1],['m','I was born ___ 1995.',['in','on','at'],0],['f','The keys are ___ the drawer. (in/on/at)',['in']],['o','الاجتماع يوم الخميس','The meeting is on Thursday'],['t','أنا في المخزن',['i am in the warehouse','i am at the warehouse']]]},
+ q:[['m','The meeting is ___ 3 pm.',['in','on','at'],2],['m','See you ___ Monday.',['in','on','at'],1],['m','I was born ___ 1995.',['in','on','at'],0],['f','The keys are ___ the drawer.',['in']],['o','الاجتماع يوم الخميس','The meeting is on Thursday'],['t','أنا في المخزن',['i am in the warehouse','i am at the warehouse']]]},
 {id:'future',t:'will / going to',ic:'🔮',
  ar:['will = قرار لحظي أو وعد: I\'ll call you. going to = خطة أو حاجة باينة: I\'m going to travel next week.','بعد will الفعل عادي. النفي: won\'t. السؤال: Will you…?'],
  ex:[['I will help you.','هساعدك.'],['She is going to start a new job.','هي هتبدأ شغل جديد.'],['We won\'t be late.','مش هنتأخر.'],['Will you call me?','هتكلمني؟']],
@@ -51,9 +51,15 @@ const LESSONS=[
 ];
 const _lk='yw.lessons.v1';
 const lessonState=()=>LS.get(_lk,{});
+
+/* تصحيح الترجمة: ok / near (قريب: أدوات أو غلطة حرف) / bad */
+const _strip=s=>_norm(s).replace(/\b(a|an|the)\b/g,'').replace(/\s+/g,' ').trim();
+const _lev=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>1)return 9;const d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
+window.ywGradeT=function(v,ans){const n=_norm(v);if(ans.some(a=>_norm(a)===n))return{r:'ok'};
+  const hit=ans.find(a=>_strip(a)===_strip(v)||(n.length>6&&_lev(_norm(a),n)<=1));return hit?{r:'near',say:hit}:{r:'bad'}};
 const lessonDone=i=>(lessonState()[LESSONS[i].id]||{}).best>=5;
 const lessonOpen=i=>i===0||lessonDone(i-1)||!!(lessonState()[LESSONS[i].id])||(typeof pathKnown==='function'&&(()=>{const k=pathKnown();return LESSONS.slice(0,i).every((L,j)=>lessonDone(j)||k.has(L.id))})());
-const _norm=s=>String(s).toLowerCase().replace(/[’']/g,"'").replace(/[.,!?;:]/g,'').replace(/\bi'm\b/g,'i am').replace(/\bhe's\b/g,'he is').replace(/\bshe's\b/g,'she is').replace(/\bit's\b/g,'it is').replace(/\bwe're\b/g,'we are').replace(/\bthey're\b/g,'they are').replace(/\byou're\b/g,'you are').replace(/\bdon't\b/g,'do not').replace(/\bdoesn't\b/g,'does not').replace(/\bdidn't\b/g,'did not').replace(/\bisn't\b/g,'is not').replace(/\baren't\b/g,'are not').replace(/\bwon't\b/g,'will not').replace(/\bi'll\b/g,'i will').replace(/\bcan't\b|\bcant\b|\bcan not\b/g,'cannot').replace(/\b(could|would|should|has|have|had|was|were|must)n'?t\b/g,'$1 not').replace(/\bim\b/g,'i am').replace(/\bdont\b/g,'do not').replace(/\bdoesnt\b/g,'does not').replace(/\bdidnt\b/g,'did not').replace(/\bisnt\b/g,'is not').replace(/\barent\b/g,'are not').replace(/\bwont\b/g,'will not').replace(/\b(we|they|you|he|she|it)'ll\b/g,'$1 will').replace(/\bi'd\b/g,'i would').replace(/\b(we|they|you)'ve\b/g,'$1 have').replace(/\bi've\b/g,'i have').replace(/\bthats\b|\bthat's\b/g,'that is').replace(/\s+/g,' ').trim();
+const _norm=s=>String(s).toLowerCase().replace(/[’']/g,"'").replace(/[.,!?;:]/g,'').replace(/\bi'm\b/g,'i am').replace(/\bhe's\b/g,'he is').replace(/\bshe's\b/g,'she is').replace(/\bit's\b/g,'it is').replace(/\bwe're\b/g,'we are').replace(/\bthey're\b/g,'they are').replace(/\byou're\b/g,'you are').replace(/\bdon't\b/g,'do not').replace(/\bdoesn't\b/g,'does not').replace(/\bdidn't\b/g,'did not').replace(/\bisn't\b/g,'is not').replace(/\baren't\b/g,'are not').replace(/\bwon't\b/g,'will not').replace(/\bi'll\b/g,'i will').replace(/\bcan't\b|\bcant\b|\bcan not\b/g,'cannot').replace(/\b(could|would|should|has|have|had|was|were|must)n'?t\b/g,'$1 not').replace(/\bim\b|\bi m\b/g,'i am').replace(/\bdont\b/g,'do not').replace(/\bdoesnt\b/g,'does not').replace(/\bdidnt\b/g,'did not').replace(/\bisnt\b/g,'is not').replace(/\barent\b/g,'are not').replace(/\bwont\b/g,'will not').replace(/\b(we|they|you|he|she|it)'ll\b/g,'$1 will').replace(/\bi'd\b/g,'i would').replace(/\b(we|they|you)'ve\b/g,'$1 have').replace(/\bi've\b/g,'i have').replace(/\bthats\b|\bthat's\b/g,'that is').replace(/\s+/g,' ').trim();
 function viewLessons(m){
   const root=h('div');m.append(root);
   const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -86,17 +92,20 @@ function viewLessons(m){
     one()}
   function mixed(){const pool=[];LESSONS.forEach((L,i)=>{if(lessonDone(i))pool.push(...sh(L.q).slice(0,2))});quiz(-1,sh(pool).slice(0,10),true)}
   function quiz(li,Q,isMix){
-    let k=0,ok=0;const wrong=[];
-    const next=ok1=>{if(ok1)ok++;k++;draw()};
+    let k=0,ok=0,retry=false;const wrong=[];
+    const next=ok1=>{if(ok1&&!retry)ok++;retry=false;k++;draw()};
     function draw(){
       if(k>=Q.length)return fin();
       const q=Q[k],type=q[0],head=h('div',{class:'row',style:'justify-content:space-between'},h('span',{class:'pill',text:(k+1)+' / '+Q.length}),h('span',{class:'pill',text:'✓ '+ok}));
       const card=h('div',{class:'card'},head);root.replaceChildren(card);
       const miss=(ans)=>{wrong.push({q:q,ans});};
-      const feedback=(good,right)=>{const why=window.ywWhy?ywWhy(q):'';card.append(h('div',{class:'mist',style:'margin-top:10px;border-inline-start:4px solid '+(good?'#16a34a':'#dc2626')},h('b',{class:good?'':'en',text:good?'✅ صح!':'❌ الصح: '+right}),!good&&why?h('div',{style:'margin-top:4px',text:'💡 لأن '+why}):''),h('button',{class:'btn',style:'margin-top:8px',on:{click:()=>next(good)}},k+1>=Q.length?'النتيجة':'التالي'));if(!good)miss(right);if(good&&window.Cat)Cat.react('ok')};
+      const feedback=(good,right,near)=>{const why=window.ywWhy?ywWhy(q):'';card.append(h('div',{class:'mist',style:'margin-top:10px;border-inline-start:4px solid '+(good?'#16a34a':near?'#d97706':'#dc2626')},h('b',{class:good?'':'en',text:good?'✓ صح!':near?'≈ قريب جدًا — كنت تقصد: '+near:'✗ الصح: '+right}),!good&&why?h('div',{style:'margin-top:4px',text:'💡 لأن '+why}):''),h('div',{class:'row',style:'margin-top:8px'},!good&&!retry?h('button',{class:'btn',on:{click:()=>{retry=true;draw()}}},'↺ جرّب تاني'):'',h('button',{class:(!good&&!retry)?'btn ghost':'btn',on:{click:()=>{clearTimeout(auto);next(good)}}},k+1>=Q.length?'النتيجة':'التالي')));
+        if(!good&&!retry)miss(right);if(good&&window.Cat)Cat.react('ok');
+        /* صح → كمّل لوحدك بعد ~1 ثانية (الزرار يفضل متاح) */
+        let auto=null;if(good&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches&&false)){auto=setTimeout(()=>{if(card.isConnected)next(good)},1000)}};
       if(type==='m'){const opts=q[2].map((o,idx)=>({o,idx}));card.append(h('h3',{class:'en',style:'margin:12px 0',text:q[1]}),...sh(opts).map(({o,idx})=>h('button',{class:'btn ghost en',style:'display:block;width:100%;margin:6px 0',on:{click:function(){card.querySelectorAll('button.btn.ghost').forEach(b=>b.disabled=true);this.classList.add((idx===q[3])?'good':'bad');feedback(idx===q[3],q[2][q[3]])}}},o)))}
       else if(type==='f'||type==='t'){const inp=h('input',{class:'en',style:'width:100%;padding:12px;font-size:17px;border-radius:12px;border:1px solid var(--line);direction:ltr',placeholder:'اكتب هنا',autocapitalize:'off',autocomplete:'off',spellcheck:'false'});
-        const sub=h('button',{class:'btn',style:'margin-top:8px',on:{click:function(){const v=_norm(inp.value);if(!v)return;const good=q[2].some(a=>_norm(a)===v);inp.disabled=true;this.remove();feedback(good,q[2][0])}}},'تأكيد');
+        const sub=h('button',{class:'btn',style:'margin-top:8px',on:{click:function(){const v=_norm(inp.value);if(!v)return;const g=ywGradeT(inp.value,q[2]),good=g.r==='ok';inp.disabled=true;this.remove();feedback(good,q[2][0],g.r==='near'?g.say:null)}}},'تأكيد');
         card.append(h('h3',{class:type==='f'?'en':'',style:'margin:12px 0',text:type==='f'?q[1]:'اكتب بالإنجليزي: '+q[1]}),inp,sub);inp.addEventListener('keydown',e=>{if(e.key==='Enter')sub.click()});setTimeout(()=>{try{inp.focus()}catch(e){}},200)}
       else if(type==='o'){const words=q[2].split(' '),pick=[],bank=h('div',{class:'row',style:'flex-wrap:wrap;gap:8px;margin:10px 0'}),line=h('div',{class:'en',style:'min-height:48px;padding:10px;border:2px dashed var(--line);border-radius:12px;direction:ltr;display:flex;flex-wrap:wrap;gap:6px'});
         const bbtn=[];

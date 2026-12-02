@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="69">
+<meta name="build" content="70">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — إنجليزي الشغل</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#16213a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=70">
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v69</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v70</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><button class="pill aichip" id="aiChip" title="محرك الذكاء">🤖 —</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -31,31 +31,31 @@
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
-<script src="guard.js?v=69"></script>
-<script src="icons.js?v=69"></script>
+<script src="guard.js?v=70"></script>
+<script src="icons.js?v=70"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
-<script src="cat.js?v=69"></script>
-<script src="app-shim.js?v=69"></script>
-<script src="lessons.js?v=69"></script>
-<script src="lessons2.js?v=69"></script>
-<script src="lessons3.js?v=69"></script>
-<script src="lint.js?v=69"></script>
-<script src="why.js?v=69"></script>
-<script src="words2.js?v=69"></script>
-<script src="dict.js?v=69"></script>
-<script src="words3.js?v=69"></script>
-<script src="goal.js?v=69"></script>
-<script src="interview.js?v=69"></script>
-<script src="writing.js?v=69"></script>
-<script src="talk.js?v=69"></script>
-<script src="chitchat.js?v=69"></script>
-<script src="workfluency.js?v=69"></script>
-<script src="reading.js?v=69"></script>
-<script src="path.js?v=69"></script>
-<script src="coach.js?v=69"></script>
-<script src="pron.js?v=69"></script>
-<script src="diag.js?v=69"></script>
+<script src="cat.js?v=70"></script>
+<script src="app-shim.js?v=70"></script>
+<script src="lessons.js?v=70"></script>
+<script src="lessons2.js?v=70"></script>
+<script src="lessons3.js?v=70"></script>
+<script src="lint.js?v=70"></script>
+<script src="why.js?v=70"></script>
+<script src="words2.js?v=70"></script>
+<script src="dict.js?v=70"></script>
+<script src="words3.js?v=70"></script>
+<script src="goal.js?v=70"></script>
+<script src="interview.js?v=70"></script>
+<script src="writing.js?v=70"></script>
+<script src="talk.js?v=70"></script>
+<script src="chitchat.js?v=70"></script>
+<script src="workfluency.js?v=70"></script>
+<script src="reading.js?v=70"></script>
+<script src="path.js?v=70"></script>
+<script src="coach.js?v=70"></script>
+<script src="pron.js?v=70"></script>
+<script src="diag.js?v=70"></script>
 
 <script>
 "use strict";
@@ -533,7 +533,7 @@ function viewGames(m){
     round()}
   function hangman(){
     const w=shuf2(GW)[0],word=w[0];let lives=6;const hit=new Set(),miss=new Set();
-    const wordEl=h('div',{class:'en',dir:'ltr',style:'font-size:30px;letter-spacing:8px;text-align:center;margin:14px 0;font-weight:800'}),keys=h('div',{dir:'ltr',style:'display:flex;flex-wrap:wrap;gap:6px;justify-content:center'}),info=h('div',{style:'text-align:center'}),msg=h('div');
+    const wordEl=h('div',{class:'en',dir:'ltr',style:'font-size:30px;letter-spacing:8px;text-align:center;margin:14px 0;font-weight:700'}),keys=h('div',{dir:'ltr',style:'display:flex;flex-wrap:wrap;gap:6px;justify-content:center'}),info=h('div',{style:'text-align:center'}),msg=h('div');
     const rd=()=>{wordEl.textContent=word.split('').map(c=>hit.has(c)?c.toUpperCase():'_').join(' ');info.textContent='❤️'.repeat(lives)+'🖤'.repeat(6-lives);
       for(const b of keys.querySelectorAll('button')){const c=b.dataset.c;b.disabled=hit.has(c)||miss.has(c)||lives<=0||!wordEl.textContent.includes('_');b.style.opacity=b.disabled?.35:1}};
     'abcdefghijklmnopqrstuvwxyz'.split('').forEach(c=>keys.append(h('button',{class:'btn ghost',dataset:{c},style:'width:38px;height:42px;padding:0;font-weight:700',on:{click:()=>{if(word.includes(c))hit.add(c);else{miss.add(c);lives--}rd();
@@ -544,7 +544,7 @@ function viewGames(m){
     const W5=GW.filter(w=>w[0].length===5),w=shuf2(W5)[0],word=w[0];let row=0,cur='';const rows=[];const state={};
     const grid=h('div',{dir:'ltr',style:'display:grid;gap:6px;justify-items:center;margin:10px 0'}),kb=h('div',{dir:'ltr',style:'display:flex;flex-wrap:wrap;gap:5px;justify-content:center'}),msg=h('div');
     const col={g:'#2e9d5b',y:'#d9a521',x:'#6b7280'};
-    const rd=()=>{grid.replaceChildren(...Array.from({length:6},(_,r)=>h('div',{style:'display:flex;gap:6px'},...Array.from({length:5},(_,c)=>{const g=rows[r],ch=g?g.w[c]:(r===row?cur[c]:''),bg=g?col[g.s[c]]:'transparent';return h('div',{style:'width:44px;height:48px;display:grid;place-items:center;font-weight:800;font-size:22px;border-radius:8px;border:2px solid '+(g?bg:'var(--line)')+';background:'+bg+';color:'+(g?'#fff':'var(--ink)'),text:(ch||'').toUpperCase()})}))));
+    const rd=()=>{grid.replaceChildren(...Array.from({length:6},(_,r)=>h('div',{style:'display:flex;gap:6px'},...Array.from({length:5},(_,c)=>{const g=rows[r],ch=g?g.w[c]:(r===row?cur[c]:''),bg=g?col[g.s[c]]:'transparent';return h('div',{style:'width:44px;height:48px;display:grid;place-items:center;font-weight:700;font-size:22px;border-radius:8px;border:2px solid '+(g?bg:'var(--line)')+';background:'+bg+';color:'+(g?'#fff':'var(--ink)'),text:(ch||'').toUpperCase()})}))));
       for(const b of kb.querySelectorAll('button[data-c]')){const s=state[b.dataset.c];if(s){b.style.background=col[s];b.style.color='#fff'}}};
     const submit=()=>{if(cur.length<5)return toast('5 حروف');const s=[],left=word.split('');for(let i=0;i<5;i++)if(cur[i]===word[i]){s[i]='g';left[i]=null}for(let i=0;i<5;i++)if(!s[i]){const k=left.indexOf(cur[i]);if(k>=0){s[i]='y';left[k]=null}else s[i]='x'}
       for(let i=0;i<5;i++){const c=cur[i],v=s[i];if(state[c]!=='g'&&(v==='g'||(v==='y'&&state[c]!=='y')||!state[c]))state[c]=v}
@@ -1670,12 +1670,12 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
-<script src="ux.js?v=69"></script>
-<script src="analytics.js?v=69"></script>
-<script src="home.js?v=69"></script>
-<script src="res.js?v=69"></script>
-<script src="loop.js?v=69"></script>
-<script src="progress.js?v=69"></script>
-<script src="track.js?v=69"></script>
+<script src="ux.js?v=70"></script>
+<script src="analytics.js?v=70"></script>
+<script src="home.js?v=70"></script>
+<script src="res.js?v=70"></script>
+<script src="loop.js?v=70"></script>
+<script src="progress.js?v=70"></script>
+<script src="track.js?v=70"></script>
 </body>
 </html>

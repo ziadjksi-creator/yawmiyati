@@ -1,6 +1,9 @@
 # v69 gate: identity lint, 402 engine, validation, must-matching, level tags
 import sys, re, glob
-sys.path.insert(0, '/home/claude/yawmiyati/tests')
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
 from h import *
 FAIL = []
 def ok(c, n, i=''):
@@ -9,12 +12,23 @@ def ok(c, n, i=''):
 
 # identity lint: no hard-coded personal identity in shipped code
 bad = []
-for f in glob.glob('/home/claude/yawmiyati/*.js') + ['/home/claude/yawmiyati/index.html']:
+for f in glob.glob(str(ROOT / '*.js')) + [str(ROOT / 'index.html')]:
     if f.endswith('app-shim.js'): continue
     t = open(f, encoding='utf8').read()
     for m in re.finditer(r"\b(Ziad|Omar)\b|[Pp]roduct [Dd]ata (?:specialist|role)|أرسمى", t):
         bad.append((f.split('/')[-1], m.group(0)))
 ok(not bad, 'identity lint: no Ziad/Omar/product-data specialist/typos', bad[:5])
+
+# A2: no pronunciation percentage derived from STT in pron.js
+pr = (ROOT / 'pron.js').read_text(encoding='utf8')
+ok(not re.search(r"نطقك: '\+|الجملة: '\+a|'🎯 أضعف صوت عندك", pr), 'A2: no STT-derived pronunciation percentage strings')
+ok('سمعتك بتقول' in pr and 'مش هل نطقك أمريكي' in pr, 'A2: honest hit/miss wording present')
+# no keys in repo
+leak = []
+for f in list(ROOT.glob('*.js')) + [ROOT / 'index.html', ROOT / 'version.json']:
+    for m in re.finditer(r"AIza[0-9A-Za-z_\-]{30,}|sk-ant-[A-Za-z0-9_\-]{20,}|gsk_[A-Za-z0-9]{30,}", f.read_text(encoding='utf8')):
+        leak.append(f.name)
+ok(not leak, 'no API keys in repo', leak)
 
 with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
     p.go(); pg = p.pg
@@ -36,6 +50,13 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
     lt = pg.evaluate("LESSONS.filter(L=>!L.lv).map(L=>L.id)")
     ok(lt == [] or len(lt) <= 3, 'lessons carry level tags', lt)
     fe = pg.evaluate("ywTrack.finals?ywTrack.finals():null")
+
+    # A3: translation equivalence
+    eq = pg.evaluate("""()=>{const A=['i am at work','i am working','i am at the office'];const g=s=>ywGradeT(s,A).r;return [g("I'm at work"),g('i m at work'),g('I am working'),g("I'm working"),g('I am in work'),g('I am at the office.'),g('I am at a work')]}""")
+    ok(eq[:4] == ['ok'] * 4 and eq[4] == 'bad' and eq[5] == 'ok' and eq[6] == 'near', 'A3: translation equivalence cases', eq)
+    # A1: session plan sanity — no step twice in one day, post-path never empty
+    plan = pg.evaluate("""()=>{const w=ywTrack.where();const B=ywTrack.blocks(w);const all=B.flatMap(b=>b.items);return [all.length,new Set(all).size,B.map(b=>b.items.length)]}""")
+    ok(plan[0] == plan[1], 'A1: no step repeated across the three sessions', plan)
     errs = [e[1] for e in p.errs]
     ok(not errs, 'no JS errors', errs[:3])
 print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')
