@@ -14,7 +14,7 @@ async function waitSay(t){try{ttsSay(t,0.95)}catch(e){}
 const aiSay=()=>{try{const A=window.ywAI;return A&&A.ok===false?'🤖 واقف ⚠️':A&&A.name?'🤖 '+A.name:'🤖 —'}catch(e){return'🤖'}};
 const net=()=>(navigator.onLine===false?'📴 مفيش نت':'🌐 فيه نت')+' • '+aiSay();
 const card=(...k)=>h('div',{class:'card'},...k);
-window.viewScenario=function(m){
+window.viewScenario=function(m,preset){
   const root=h('div');m.append(root);
   const stEl=h('div',{class:'mute',style:'font-size:13px'}),capSel=h('select',{'aria-label':'الحد اليومي للسيناريوهات'});
   const paint=()=>{const c=SC.cfg(localStorage);stEl.textContent=net()+' • سيناريوهات النهارده: '+SC.usedToday(localStorage)+' / '+c.cap};
@@ -117,7 +117,7 @@ Give at most 5 mistakes and exactly the 2 sentences that most need a better vers
       ev.better.length?h('div',{},h('h3',{text:'💡 أحسن صياغة لأضعف جملتين'}),...ev.better.map(x=>h('div',{class:'mist'},h('span',{class:'en mute',text:x.original}),h('br'),h('span',{class:'en right',text:'→ '+x.better})))):'',
       ev.unused.length?h('div',{},h('h3',{text:'🔑 جمل مفيدة ماستخدمتهاش'}),...ev.unused.map(x=>h('div',{class:'mist en',text:x}))):h('p',{text:'استخدمت كل الجمل المفيدة 👌'}),
       h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn',on:{click:menu}},'سيناريو تاني ✨'))))}
-  menu();
+  const pre=preset&&SC.validate(preset);pre?show1(pre,''):menu();
 };
 try{SUBS.talk.push(['sc','🎭 سيناريوهات',m=>viewScenario(m)]);ROUTE.sc=['talk','sc']}catch(e){}
 })();
