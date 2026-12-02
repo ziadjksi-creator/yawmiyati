@@ -44,13 +44,13 @@ AUDIT = r"""()=>{const out=[],vw=innerWidth;const vis=e=>{const r=e.getBoundingC
 
 TRK='if(!localStorage.getItem(\'yw.track.v1\'))localStorage.setItem(\'yw.track.v1\',\'{"v":2,"intro":"t","goalAsked":"t"}\');'
 class P:
-    def __init__(self, name, ctx_opts=None, fresh=False, init='', seen=True):
-        self.name=name; self.ctx_opts=ctx_opts or {'viewport':{'width':390,'height':844}}; self.fresh=fresh; self.init=init; self.seen=seen
+    def __init__(self, name, ctx_opts=None, fresh=False, init='', seen=True, classic=True):
+        self.name=name; self.ctx_opts=ctx_opts or {'viewport':{'width':390,'height':844}}; self.fresh=fresh; self.init=init; self.seen=seen; self.classic=classic
         self.errs=[]; self.notes=[]; self.metrics={}; self.problems=[]; self.good=[]
     def __enter__(self):
         self.pw=sync_playwright().start(); self.b=self.pw.chromium.launch(executable_path=CHROME,args=ARGS)
         self.c=self.b.new_context(**self.ctx_opts)
-        init=("" if not self.seen else "localStorage.setItem('yw.seen','%s');"%V+TRK)+"localStorage.setItem('yw.cat.on','0');"+self.init
+        init=("" if not self.seen else "localStorage.setItem('yw.seen','%s');"%V+TRK)+"localStorage.setItem('yw.cat.on','0');"+("localStorage.setItem('yw.home.classic','1');" if self.classic else "")+self.init
         self.c.add_init_script(init)
         self.pg=self.c.new_page()
         self.pg.on('pageerror',lambda e:self.errs.append(('js',str(e)[:160])))

@@ -4,6 +4,10 @@ window.ywConfig={
   placement:{perBand:8,passBand:5,seedWords:10,missedMax:12,listenPlays:2,speakLimitWords:40,minutes:'5-8'},
   ladder:{perDay:1,exerciseQuestions:3,aiBatch:5,aiDailyMax:2,seedCount:40,minRungs:3},
   story:{questions:3,shadowing:2,newWordsMax:6,episodes:5,rolePlayTurns:8},
+  session:{reviewTarget:10,stepMinutes:10,steps:3},
+  diary:{minSentences:3,maxMistakes:5,dailyMax:3,maxChars:2000,historyMax:400,pendingMax:30},
+  level:{weeks:12,minPointsPerWeek:3,minWeeksForTrend:2,windowDays:7},
+  sara:{minutes:10,maxReplyWords:25,minUserShare:0.6,topMistakes:3,maxTurns:40,dailyMax:3,minUserTurns:4,historyMax:60},
   reports:{key:'yw.reports.v1',max:300}
 };
 /* "فيه غلط؟" لأي محتوى جديد (مش دروس): بيسجّل البلاغ محليًا مع النسخة الاحتياطية */

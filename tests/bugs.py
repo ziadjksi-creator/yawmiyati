@@ -144,7 +144,7 @@ with P('track', {'viewport': {'width': 390, 'height': 844}}, seen=False) as p:
     lk = pg.evaluate("[...document.querySelectorAll('.trk-s')].map(l=>l.className.replace('trk-s ',''))")
     ok(lk[:2] == ['cur', 'lk'], 'later steps are locked', lk)
     p.show('free', 400)
-    ok(pg.evaluate("document.querySelectorAll('#main .grow').length") == 5, 'free practice = 5 tools')
+    ok(8 <= pg.evaluate("document.querySelectorAll('#main .grow').length") <= 12, 'المزيد: flat list of the secondary sections')
     p.show('me', 600)
     ok(pg.query_selector('#main .an-seg') is None and 'أيام متتالية' in pg.inner_text('#main'), 'progress is one screen without tabs')
     pg.wait_for_timeout(5600)

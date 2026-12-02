@@ -30,7 +30,7 @@ for f in list(ROOT.glob('*.js')) + [ROOT / 'index.html', ROOT / 'version.json']:
         leak.append(f.name)
 ok(not leak, 'no API keys in repo', leak)
 
-with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
+with P('gate', {'viewport': {'width': 390, 'height': 844}}, classic=False) as p:
     p.go(); pg = p.pg
     # 402 simulation: one network call, then fail fast with an honest message and no further calls
     pg.evaluate("localStorage.setItem('yw.ai.v1',JSON.stringify({}))")
@@ -62,7 +62,7 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
     pg.evaluate("localStorage.removeItem('yw.music.v1')"); p.go(); pg = p.pg; pg.wait_for_timeout(600)
     m0 = pg.evaluate("ywMusic.state()")
     ok(m0['started'] is False, 'music: no autoplay before first interaction', m0)
-    pg.mouse.click(200, 400); pg.wait_for_timeout(2500)
+    pg.mouse.click(380, 700); pg.wait_for_timeout(2500)
     m1 = pg.evaluate("ywMusic.state()")
     ok(m1['started'] is True and abs(m1['target'] - 0.2) < 0.01, 'music: starts on first touch at ~20%', m1)
     pg.evaluate("speechSynthesis.speak(new SpeechSynthesisUtterance('hello'))"); pg.wait_for_timeout(100)
@@ -72,7 +72,7 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
     pg.evaluate("ywMusic.release('mic');speechSynthesis.cancel()"); pg.wait_for_timeout(500)
     pg.click('#musicBtn'); pg.wait_for_timeout(300)
     ok(pg.evaluate("JSON.parse(localStorage.getItem('yw.music.v1')).on") is False, 'music: mute saved')
-    p.go(); pg = p.pg; pg.wait_for_timeout(500); pg.mouse.click(200, 400); pg.wait_for_timeout(800)
+    p.go(); pg = p.pg; pg.wait_for_timeout(500); pg.mouse.click(380, 700); pg.wait_for_timeout(800)
     m3 = pg.evaluate("ywMusic.state()")
     ok(m3['on'] is False and m3['started'] is False, 'music: mute persists after reload and nothing plays', m3)
     ok(all((ROOT / 'audio' / ('calm%d.mp3' % i)).exists() for i in range(1, 5)) and 'CC0' in (ROOT / 'CREDITS.md').read_text(), 'music: 4 tracks + CREDITS.md (CC0)')
@@ -382,6 +382,35 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}) as p:
     t = pg.inner_text('#main')
     ok('Karim' in t and 'Hassan' in t and 'ابدأ الكلام' in t and 'Goal' in t, 'story: roleplay scenario from the story opens (same scenario engine)', t[:160])
     ok('ywScen' in dir() or pg.evaluate("typeof ywScen==='object'"), 'story: scenario engine intact')
+    # --- simplified home + session steps (v82) ---
+    p.go(); pg = p.pg; pg.wait_for_timeout(500)
+    pg.evaluate("(()=>{localStorage.setItem('yw.level',JSON.stringify({lvl:'B1',date:today}));ywSession.reset();sessionStorage.clear();return 1})()")
+    p.go(); pg = p.pg; pg.wait_for_timeout(800)
+    t = pg.inner_text('#main')
+    ok('الخطوة الجاية' in t and pg.evaluate("document.querySelectorAll('#main .ses-go').length")==1, 'home: one big "next step" button only', t[:100])
+    ok(pg.evaluate("[...document.querySelectorAll('nav button i')].map(i=>i.textContent).join('|')")=='اليوم|مستواي|المزيد', 'nav: اليوم | مستواي | المزيد')
+    ok(pg.evaluate("document.querySelectorAll('#main button').length")<=3, 'home: no choice overload (<=3 buttons)', pg.evaluate("document.querySelectorAll('#main button').length"))
+    # 12 due cards -> review step target 10
+    pg.evaluate("""(async()=>{await addCards(Array.from({length:12},(_,i)=>({kind:'vocab',front:'zzword'+i,back:'كلمة'+i,note_ar:'',note_en:''})));srs.forEach(c=>{c.due=Date.now()-1000});ywSession.reset();return 1})()"""); pg.wait_for_timeout(300)
+    p.show('today', 500)
+    ok('راجع 10 بطاقات' in pg.inner_text('#main') and 'الخطوة الجاية • 1 من 3' in pg.inner_text('#main'), 'session: step 1 = review 10 cards', pg.inner_text('#main')[:120])
+    pg.evaluate("document.querySelector('#main .ses-go').click()"); pg.wait_for_timeout(1500)
+    t = pg.inner_text('#sesBar') if pg.query_selector('#sesBar') else ''
+    ok('خطوة 1 من 3' in t and 'كمّل' in t, 'session bar: "step 1 of 3" shown during the session', t)
+    ok(pg.evaluate("document.querySelector('#sesBar .btn').disabled"), 'session bar: كمّل locked until step is done')
+    pg.evaluate("(()=>{const e=JSON.parse(localStorage.getItem('yw.ev.v1')||'[]');for(let i=0;i<10;i++)e.push({type:'review',skill:'vocab',d:today,t:Date.now()});localStorage.setItem('yw.ev.v1',JSON.stringify(e));return 1})()"); pg.wait_for_timeout(1800)
+    ok(not pg.evaluate("document.querySelector('#sesBar .btn').disabled"), 'session bar: كمّل unlocks after 10 reviews')
+    pg.evaluate("document.querySelector('#sesBar .btn').click()"); pg.wait_for_timeout(1200)
+    ok('خطوة 2 من 3' in pg.inner_text('#sesBar'), 'session: كمّل opens step 2 (conversation)', pg.inner_text('#sesBar'))
+    pg.evaluate("(()=>{const c=JSON.parse(localStorage.getItem('yw.call.v1')||'[]');c.push({id:'vc-test',d:today});localStorage.setItem('yw.call.v1',JSON.stringify(c));return 1})()"); pg.wait_for_timeout(1800)
+    ok(not pg.evaluate("document.querySelector('#sesBar .btn').disabled"), 'session: conversation done unlocks step 3')
+    pg.evaluate("(()=>{const s=ywSession.state();s.latch=[true,true,true];localStorage.setItem('yw.ses.v1',JSON.stringify(s));return 1})()")
+    p.show('today', 600)
+    ok('خلّصت جلسة النهارده' in pg.inner_text('#main'), 'session: finished state on home')
+    p.show('free', 500)
+    t = pg.inner_text('#main')
+    ok(all(x in t for x in ['مكتبة الدروس','سلّم الكلمة','قصة حسن','الإعدادات']), 'more tab: library/ladder/story/settings live under المزيد', t[:200])
+    pg.evaluate("(()=>{ywSession.reset();sessionStorage.clear();return 1})()")
     errs = [e[1] for e in p.errs if 'boom-test' not in str(e) and 'rej-test' not in str(e)]
     ok(not errs, 'no JS errors', errs[:3])
 print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')
