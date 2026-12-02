@@ -11,6 +11,7 @@ function points(src,cfg){
     if(k==='vocab')P.push({track:'vocab',d:ms2d(r.t),v:ok});else if(k==='mistake'||k==='grammar')P.push({track:'grammar',d:ms2d(r.t),v:ok})});
   (src.lsn||[]).forEach(x=>{if(x&&x.d&&typeof x.acc==='number'&&x.acc>=0&&x.acc<=100)P.push({track:'listen',d:x.d,v:x.acc})});
   (src.calls||[]).forEach(x=>{if(x&&x.d&&typeof x.s==='number'&&x.s>=0&&x.s<=5)P.push({track:'speak',d:x.d,v:x.s*20})});
+  (src.sara||[]).forEach(x=>{if(x&&x.d&&x.counted&&x.userTurns>0)P.push({track:'speak',d:x.d,v:Math.round(100*(1-Math.min(1,(x.mistakes||0)/x.userTurns)))})});
   (src.diary||[]).forEach(e=>{if(!e||e.status!=='done'||!Array.isArray(e.mistakes))return;const ns=Number(e.sents)||(src.countSents?src.countSents(e.text):0);if(!ns)return;const n=Math.max(1,ns);
     P.push({track:'write',d:e.date,v:Math.round(100*(1-Math.min(1,e.mistakes.length/n)))})});
   const pr=src.pron||{};Object.keys(pr).forEach(id=>{const o=pr[id];if(o&&Array.isArray(o.prod)&&o.prod.length&&o.last)P.push({track:'pron',d:o.last,v:Math.round(100*o.prod.reduce((a,b)=>a+b,0)/o.prod.length)})});

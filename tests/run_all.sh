@@ -9,9 +9,10 @@ timeout 240 python3 monkey.py > /tmp/t_monkey.txt 2>&1; python3 -c "import json;
 timeout 240 python3 persona.py > /tmp/t_persona.txt 2>&1; grep -qi fail /tmp/t_persona.txt && { echo "PERSONA FAIL"; grep -i fail /tmp/t_persona.txt | head -3; fail=1; }
 timeout 500 python3 rt.py > /tmp/t_rt.txt 2>&1; [ "$(grep -c 'bad routes: \[\] errs: \[\]' /tmp/t_rt.txt)" = "6" ] || { echo "DATA-GUARD FAIL"; grep poison /tmp/t_rt.txt; fail=1; }
 timeout 240 python3 bugs.py > /tmp/t_bugs.txt 2>&1; grep -q "BUGS ALL PASS" /tmp/t_bugs.txt || { echo "BUG-REGRESSION FAIL"; grep FAIL /tmp/t_bugs.txt | head -5; fail=1; }
-timeout 120 python3 gate.py > /tmp/t_gate.txt 2>&1; grep -q "GATE ALL PASS" /tmp/t_gate.txt || { echo "GATE FAIL"; grep FAIL /tmp/t_gate.txt | head -5; fail=1; }
+timeout 400 python3 gate.py > /tmp/t_gate.txt 2>&1; grep -q "GATE ALL PASS" /tmp/t_gate.txt || { echo "GATE FAIL"; grep FAIL /tmp/t_gate.txt | head -5; fail=1; }
 node fsrs_test.js | grep -q "FSRS ALL PASS" || { echo "FSRS FAIL"; fail=1; }
 node diary_test.js | grep -q "DIARY ALL PASS" || { echo "DIARY FAIL"; fail=1; }
+node sara_test.js | grep -q "SARA ALL PASS" || { echo "SARA FAIL"; fail=1; }
 node level_test.js | grep -q "level_test OK" || { echo "LEVEL FAIL"; fail=1; }
 node session_test.js | grep -q "SESSION ALL PASS" || { echo "SESSION FAIL"; fail=1; }
 node story_test.js | grep -q "STORY ALL PASS" || { echo "STORY FAIL"; fail=1; }

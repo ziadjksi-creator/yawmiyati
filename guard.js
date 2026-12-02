@@ -1,7 +1,7 @@
 /* يومياتي — حارس البيانات: بيتأكد إن كل مفتاح محفوظ نوعه صح قبل ما أي شاشة تقراه
    (بيحمي من بيانات بايظة من نسخة قديمة أو نسخة احتياطية ناقصة). بيشتغل قبل أي سكربت تاني. */
 (function(){
-  const ARR=['yw.call.v1','yw.wr.v1','yw.iv.v1','yw.lsn.v1','yw.read.v1','yw.ev.v1','yw.diag.v1','yw.job.v1','yw.drasha.v1'];
+  const ARR=['yw.call.v1','yw.sara.v1','yw.wr.v1','yw.iv.v1','yw.lsn.v1','yw.read.v1','yw.ev.v1','yw.diag.v1','yw.job.v1','yw.drasha.v1'];
   const OBJ=['yw.lessons.v1','yw.adapt','yw.time.v1','yw.pron.v1','yw.place.v1','yw.path.v1'];
   const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
   const get=k=>{const r=localStorage.getItem(k);if(r==null)return undefined;try{return JSON.parse(r)}catch(e){return Symbol.for('bad')}};

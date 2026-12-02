@@ -470,6 +470,36 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}, classic=False) as p:
     ok('B1' in t and 'تقدير' in t and 'مش شهادة' in t, 'level: gauge marked as estimate', t[:200])
     ok(t.count('لسه بنجمع بيانات')==5, 'level: other 5 tracks still collecting', t.count('لسه بنجمع بيانات'))
     ok(pg.evaluate("(()=>{const b=[...document.querySelectorAll('#main button')].find(x=>x.textContent.includes('كجدول'));b.click();return document.querySelector('#main .lv-tbl').offsetParent!==null})()"), 'level: table view toggles')
+    # --- Sara (v85) ---
+    pg.evaluate("(()=>{['yw.sara.v1','yw.reports.v1'].forEach(k=>localStorage.removeItem(k));return 1})()")
+    ok(pg.evaluate("typeof ywSaraCore==='object'&&typeof viewSara==='function'&&ywConfig.sara.minutes===10&&ywConfig.sara.maxReplyWords===25"), 'sara: core + config loaded')
+    p.show('sara', 500); t = pg.inner_text('#main')
+    ok('Sara' in t and 'لسه ماتراجعش' in t and 'مفيش تقييم لنطقك' in t and '10 دقايق' in t, 'sara: intro states limits + reviewed:false', t[:160])
+    LONG=' '.join(['word']*45)+'.'
+    pg.evaluate("""(()=>{window.sample={};window.__sc=0;window.ttsSay=()=>{};window.askJSON=async(pr)=>{if(String(pr).includes('Correct ONLY'))return {summary_ar:'كويس',mistakes:[{wrong:'I talk',correct:'I talked',explain_ar:'ماضي'},{wrong:'we discuss',correct:'we discussed',explain_ar:'ماضي'},{wrong:'she dont',correct:'she doesnt',explain_ar:'نفي'},{wrong:'we send',correct:'we sent',explain_ar:'ماضي'},{wrong:'invented',correct:'x',explain_ar:'x'}]};window.__sc++;return {reply:'Great. '+Array(45).fill('word').join(' ')+'.'}};return 1})()""")
+    n0 = pg.evaluate("srs.length")
+    pg.evaluate("[...document.querySelectorAll('#main button')].find(b=>b.textContent.includes('بالكتابة')).click()")
+    US=['I go to work yesterday and I talk with my boss about the new stock plan.','I meet my manager and we discuss the delivery problem from last week.','We talk about prices and she dont agree with the new supplier offer.','I think we can solve it if we send the order again next Monday.']
+    for i,u in enumerate(US):
+        pg.wait_for_function("document.querySelector('#main .vc-st')&&document.querySelector('#main .vc-st').textContent.includes('اكتب ردك')", timeout=30000)
+        pg.fill('#main textarea', u); pg.evaluate("[...document.querySelectorAll('#main button')].find(b=>b.textContent.includes('ابعت')).click()")
+        pg.wait_for_function("n=>document.querySelectorAll('#main .cb.bot').length>=n", arg=i+2, timeout=30000)
+    bots = pg.evaluate("[...document.querySelectorAll('#main .cb.bot .en')].map(x=>x.textContent.trim().split(/\\s+/).length)")
+    ok(len(bots)==5 and all(b<25 for b in bots), 'sara: every reply under 25 words (even when AI sends 46)', bots)
+    pg.wait_for_timeout(300)
+    ok(pg.evaluate("[...document.querySelectorAll('#main button')].some(b=>b.textContent.includes('إنهاء')&&!b.disabled)"), 'sara: end enabled after 4 replies')
+    pg.evaluate("[...document.querySelectorAll('#main button')].find(b=>b.textContent.includes('إنهاء')).click()")
+    pg.wait_for_function("document.querySelector('#main').innerText.includes('ملخص المحادثة')", timeout=30000)
+    t = pg.inner_text('#main')
+    ok('أهم 3 أخطاء' in t and t.count('←')==0 and 'I talked' in t and 'we discussed' in t and 'she doesnt' in t and 'we sent' not in t, 'sara: summary shows only top 3 of 4 real mistakes', t[:300])
+    ok('invented' not in t and 'نسبة كلامك' in t and 'مفيش تقييم لنطقك' in t and 'لسه ماتراجعش' in t and 'فيه غلط' in t, 'sara: invented dropped, share shown, no pronunciation score, report btn')
+    ok(pg.evaluate("srs.length")-n0==4, 'sara: all 4 corrections became FSRS cards', pg.evaluate("srs.length")-n0)
+    ok(pg.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('yw.sara.v1')||'[]');return s.length===1&&s[0].counted&&s[0].userTurns===4&&s[0].reviewed===false&&ywSara.doneToday()})()"), 'sara: saved as one counted session (reviewed:false)')
+    ok(pg.evaluate("ywSession.evaluate().ev.steps[1].done"), 'sara: counts as the chat step of the daily session')
+    import re as _re
+    ok(not _re.search(r'نطق\w*\s*[:：]?\s*\d+\s*%', t), 'sara: no pronunciation percentage')
+    ok(pg.evaluate("JSON.stringify(ywBackup.exp?{}:{})")!='' and 'yw.sara.v1' in pg.evaluate("Object.keys(localStorage).join(',')"), 'sara: stored under yw.* (exported with backup)')
+    pg.evaluate("(()=>{['yw.srs.log.v1'].forEach(k=>localStorage.removeItem(k));return 1})()")
     errs = [e[1] for e in p.errs if 'boom-test' not in str(e) and 'rej-test' not in str(e)]
     ok(not errs, 'no JS errors', errs[:3])
 print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')

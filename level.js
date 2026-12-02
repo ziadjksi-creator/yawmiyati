@@ -5,7 +5,7 @@ const NS='http://www.w3.org/2000/svg',CF=()=>window.ywConfig.level,LC=()=>window
 const day=()=>typeof today!=='undefined'?today:new Date().toISOString().slice(0,10);
 function src(){
   const kinds={};try{srs.forEach(c=>{kinds[c.id]=c.kind})}catch(e){}
-  return{log:G('yw.srs.log.v1',[]),kindOf:id=>kinds[id]||null,lsn:G('yw.lsn.v1',[]),calls:G('yw.call.v1',[]),diary:G('yw.diary.v1',[]),pron:G('yw.pron.v1',{}),place:G('yw.placement.v2',null),
+  return{log:G('yw.srs.log.v1',[]),kindOf:id=>kinds[id]||null,lsn:G('yw.lsn.v1',[]),calls:G('yw.call.v1',[]),sara:G('yw.sara.v1',[]),diary:G('yw.diary.v1',[]),pron:G('yw.pron.v1',{}),place:G('yw.placement.v2',null),
     countSents:t=>{try{return ywDiaryCore.sentences(t).length}catch(e){return 0}}}}
 const el=(t,a,...k)=>{const e=document.createElementNS(NS,t);Object.keys(a||{}).forEach(x=>e.setAttribute(x,a[x]));k.forEach(c=>e.append(c));return e};
 function chart(s){const W=300,H=110,L=26,R=8,T=8,B=18,n=s.vals.length,x=i=>L+(W-L-R)*i/(n-1),y=v=>T+(H-T-B)*(1-v/100);
