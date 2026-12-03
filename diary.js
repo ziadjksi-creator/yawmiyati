@@ -30,8 +30,22 @@ window.viewDiary=function(m){
   const ta=h('textarea',{dir:'ltr',class:'en',placeholder:'Write about your day in English… (3 جمل على الأقل، الأخطاء مسموحة)',style:'width:100%;min-height:130px;padding:12px;border-radius:14px;border:1px solid var(--line);font-size:16px'});
   const cnt=h('span',{class:'mute',style:'font-size:13px'}),msg=h('div'),out=h('div'),hist=h('div'),btn=h('button',{class:'btn',on:{click:save}},'احفظ وصحّح ✨');
   const upd=()=>{const n=DC.sentences(ta.value).length,min=CF().minSentences;cnt.textContent=n+' / '+min+' جمل';cnt.style.color=n>=min?'var(--ok)':'var(--mute)'};ta.addEventListener('input',upd);upd();
+  /* أوضاع الإدخال (صوت / كتابة / ميكس / محتاج لحظة) */
+  let micFailed=!(typeof dict!=='undefined'&&dict),listening=false,base='';
+  const prepHold=h('div'),dockHold=h('div');
+  const micB=h('button',{class:'btn ghost','data-act':'mic',on:{click:async()=>{
+    if(micFailed){ta.readOnly=false;ta.focus();return}
+    if(listening){try{await dict.stop()}catch(e){}return}
+    base=ta.value?ta.value.trim()+' ':'';
+    try{dict.onPartial(({text})=>{ta.value=base+(text||'');upd()});dict.onFinal(({text})=>{if(text){base+=text+' ';ta.value=base.trim();upd()}});
+      dict.onState(({state})=>{listening=state==='listening';micB.textContent=listening?'⏹️ وقّف':'🎤 اتكلم'});await dict.start()}catch(e){micFailed=true;ta.readOnly=false;paintMode()}}}},'🎤 اتكلم');
+  const prepB=h('button',{class:'btn ghost','data-act':'prep',on:{click:()=>doPrep()}},'⏳ محتاج لحظة');
+  async function doPrep(){if(prepHold.firstChild)return;const pp=ywInput.prepPanel('diary');prepHold.replaceChildren(pp.el);await pp.done;prepHold.replaceChildren();dockHold.replaceChildren(ywInput.notesDock('diary'))}
+  function paintMode(){const cp=ywInput.caps('diary',{micOk:!micFailed});micB.style.display=cp.mic?'':'none';ta.readOnly=!cp.text;ta.style.opacity=cp.text?'1':'.85'}
+  const imBar=h('div',{class:'row',style:'justify-content:flex-end;gap:6px;margin-bottom:6px'},prepB,micB,ywInput.bar('diary',{onChange:()=>paintMode()}));
+  paintMode();
   const left=()=>CF().dailyMax-DC.usedToday(load(),day());
-  root.append(h('div',{class:'card'},h('h2',{text:'📓 دفتر يومياتي'}),h('div',{class:'mute en',style:'margin-bottom:8px',text:'💡 '+DC.promptFor(day())}),ta,
+  root.append(h('div',{class:'card'},h('h2',{text:'📓 دفتر يومياتي'}),h('div',{class:'mute en',style:'margin-bottom:8px',text:'💡 '+DC.promptFor(day())}),imBar,prepHold,dockHold,ta,
     h('div',{class:'row',style:'margin-top:8px;justify-content:space-between'},btn,cnt),
     h('p',{class:'mute',style:'font-size:12px;margin:8px 0 0',text:'المدرس بيصحّح الأخطاء بس (أقصى '+CF().maxMistakes+' مهمين) — مفيش درجة. التصحيحات ('+left()+' متبقية النهارده) بتروح مراجعتك. التصحيح من الـAI ولسه ماتراجعش بشري.'})),msg,out,hist);
   function render(e,box){box.replaceChildren();
@@ -51,11 +65,12 @@ window.viewDiary=function(m){
     out.replaceChildren(h('div',{class:'mute',text:'⏳ بصحّح…'}));
     const c=await correct(r.entry.id);btn.disabled=false;btn.textContent='احفظ وصحّح ✨';
     if(!c.ok)msg.append(h('div',{class:'warn',text:'💾 اتحفظ. '+c.why}));
-    const box=h('div');out.replaceChildren(box);render(load().find(x=>x.id===r.entry.id),box);if(c.ok){ta.value='';upd();toast(c.nCards?'اتحفظت واتضاف '+c.nCards+' غلطة للمراجعة 🧠':'اتحفظت ✅')}list()}
+    const box=h('div');out.replaceChildren(box);render(load().find(x=>x.id===r.entry.id),box);if(c.ok){ta.value='';upd();ywInput.clearNotes('diary');dockHold.replaceChildren();toast(c.nCards?'اتحفظت واتضاف '+c.nCards+' غلطة للمراجعة 🧠':'اتحفظت ✅')}list()}
   function list(){const days=DC.byDay(load()).slice(0,14);hist.replaceChildren(days.length?h('h3',{style:'margin-top:14px',text:'📅 سجل الأيام'}):'',
     ...days.map(d=>h('details',{class:'card',style:'margin:6px 0;padding:10px 14px'},h('summary',{style:'cursor:pointer',text:d.date+' • '+d.items.length+' نص'+(d.items.some(x=>x.status!=='done')?' • ⏳':'')}),
       ...d.items.map(e=>{const box=h('div',{style:'margin-top:8px'});render(e,box);return box}))))}
   list();
+  if(ywInput.mode('diary')==='prep'&&!ta.value)doPrep();
   const pend=DC.pending(load());if(pend.length&&navigator.onLine!==false&&DC.canCorrect(load(),day(),CF()))(async()=>{const r=await correct(pend[pend.length-1].id);if(r.ok){toast('صحّحت نص كان معلّق ✅');list()}})()};
 window.viewWrite=window.viewDiary;
 try{SUBS.learn.push(['diary','📓 دفتر يومياتي',m=>viewDiary(m)]);ROUTE.diary=['learn','diary']}catch(e){}

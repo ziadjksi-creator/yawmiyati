@@ -1,0 +1,13 @@
+const C=require('../inputmode_core.js'),assert=require('assert');
+const cfg={default:'mix',prepSeconds:60,prepExtraSeconds:30,prepMaxSeconds:300,showReplyText:true};
+let ok=0;const t=(n,f)=>{try{f();ok++}catch(e){console.log('FAIL',n,e.message);process.exit(1)}};
+t('init defaults & junk',()=>{assert.strictEqual(C.init(null,cfg).mode,'mix');assert.strictEqual(C.init({mode:'zzz'},cfg).mode,'mix');const s=C.init({mode:'voice',screens:{sara:'type',x:'bad'},showText:false},cfg);assert.strictEqual(s.mode,'voice');assert.deepStrictEqual(s.screens,{sara:'type'});assert.strictEqual(s.showText,false);assert.strictEqual(C.init([],cfg).showText,true)});
+t('screen override vs all',()=>{let s=C.init({mode:'voice'},cfg);s=C.setMode(s,'type','screen','diary',cfg);assert.strictEqual(C.effective(s,'diary',cfg),'type');assert.strictEqual(C.effective(s,'sara',cfg),'voice');s=C.setMode(s,'prep','all','',cfg);assert.strictEqual(C.effective(s,'diary',cfg),'prep');assert.strictEqual(C.effective(s,'sara',cfg),'prep');assert.strictEqual(C.setMode(s,'bogus','all','',cfg).mode,'mix')});
+t('setMode pure',()=>{const s=C.init({mode:'voice'},cfg);C.setMode(s,'type','screen','a',cfg);assert.deepStrictEqual(s.screens,{})});
+t('caps',()=>{assert.deepStrictEqual(C.caps('voice'),{mic:true,text:false,prepFirst:false});assert.deepStrictEqual(C.caps('type'),{mic:false,text:true,prepFirst:false});assert(C.caps('mix').mic&&C.caps('mix').text);assert(C.caps('prep').prepFirst);
+  ['voice','type','mix','prep'].forEach(m=>{const c=C.caps(m,{micOk:false});assert(!c.mic&&c.text)})});
+t('prep timer',()=>{let p=C.prep.create(cfg,1000);assert.strictEqual(C.prep.remaining(p,1000),60000);assert.strictEqual(C.prep.remaining(p,31000),30000);assert(!C.prep.expired(p,60999));assert(C.prep.expired(p,61000));
+  p=C.prep.extend(p,cfg);assert.strictEqual(C.prep.remaining(p,61000),30000);for(let i=0;i<20;i++)p=C.prep.extend(p,cfg);assert.strictEqual(p.limit,300000);
+  const f=C.prep.finish(C.prep.create(cfg,0),42000);assert.strictEqual(f.usedMs,42000);assert(f.p.done)});
+t('prep excluded from active clock',()=>{let c=C.clock.make(0);const f=C.prep.finish(C.prep.create(cfg,100000),160000);c=C.clock.pause(c,f.usedMs);assert.strictEqual(C.clock.active(c,200000),140000);assert.strictEqual(C.clock.active(c,0),0);assert.strictEqual(C.clock.pause(c,-5).paused,60000)});
+console.log('INPUT ALL PASS',ok);

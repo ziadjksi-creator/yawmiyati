@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="85">
+<meta name="build" content="86">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>يومياتي — إنجليزي الشغل</title>
@@ -15,11 +15,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=85">
+<link rel="stylesheet" href="style.css?v=86">
 </head>
 <body>
 <header class="hero">
-  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v85</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
+  <div class="brand"><span class="logo">✍️</span><div><h1>يومياتي <button class="verchip" id="verChip" title="رقم الإصدار وجديد التحديث">v86</button></h1><p>إنجليزي الشغل — يومية كل يوم</p></div></div>
   <div class="hd-right"><span class="streak" id="streak">🔥 0 يوم</span><button class="iconbtn" id="bellBtn" title="التنبيهات الذكية" aria-label="التنبيهات">🔔</button><button class="pill aichip" id="aiChip" title="محرك الذكاء">🤖 —</button><span class="pill" id="syncChip" role="button" style="cursor:pointer;font-size:12px"></span><button class="iconbtn" id="setBtn" title="الإعدادات" aria-label="الإعدادات">⚙️</button><button class="iconbtn" id="moreBtn" title="المزيد" aria-label="المزيد">⋯</button></div>
   <div class="hd-more" id="hdMore" hidden><button class="mi" id="catToggle" title="القطة">🐱 القطة</button><button class="mi" id="catSnd" title="صوت القطة">🔊 صوت القطة</button><button class="mi" id="bkExp">💾 نسخة احتياطية</button><button class="mi" id="bkImp">📥 استرجاع نسخة</button><button class="mi danger" id="resetBtn" title="مسح كل البيانات والبدء من الأول">🗑 مسح كل البيانات</button></div>
 </header>
@@ -31,33 +31,33 @@
 </nav>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
-<script src="guard.js?v=85"></script>
-<script src="icons.js?v=85"></script>
+<script src="guard.js?v=86"></script>
+<script src="icons.js?v=86"></script>
 <script src="lib/confetti.js"></script>
 <script src="lib/chart.umd.js"></script>
-<script src="cat.js?v=85"></script>
-<script src="app-shim.js?v=85"></script>
-<script src="lessons.js?v=85"></script>
-<script src="lessons2.js?v=85"></script>
-<script src="lessons3.js?v=85"></script>
-<script src="lessons4.js?v=85"></script>
-<script src="fsrs.js?v=85"></script>
-<script src="lint.js?v=85"></script>
-<script src="why.js?v=85"></script>
-<script src="words2.js?v=85"></script>
-<script src="dict.js?v=85"></script>
-<script src="words3.js?v=85"></script>
-<script src="goal.js?v=85"></script>
-<script src="interview.js?v=85"></script>
-<script src="writing.js?v=85"></script>
-<script src="talk.js?v=85"></script>
-<script src="chitchat.js?v=85"></script>
-<script src="workfluency.js?v=85"></script>
-<script src="reading.js?v=85"></script>
-<script src="path.js?v=85"></script>
-<script src="coach.js?v=85"></script>
-<script src="pron.js?v=85"></script>
-<script src="diag.js?v=85"></script>
+<script src="cat.js?v=86"></script>
+<script src="app-shim.js?v=86"></script>
+<script src="lessons.js?v=86"></script>
+<script src="lessons2.js?v=86"></script>
+<script src="lessons3.js?v=86"></script>
+<script src="lessons4.js?v=86"></script>
+<script src="fsrs.js?v=86"></script>
+<script src="lint.js?v=86"></script>
+<script src="why.js?v=86"></script>
+<script src="words2.js?v=86"></script>
+<script src="dict.js?v=86"></script>
+<script src="words3.js?v=86"></script>
+<script src="goal.js?v=86"></script>
+<script src="interview.js?v=86"></script>
+<script src="writing.js?v=86"></script>
+<script src="talk.js?v=86"></script>
+<script src="chitchat.js?v=86"></script>
+<script src="workfluency.js?v=86"></script>
+<script src="reading.js?v=86"></script>
+<script src="path.js?v=86"></script>
+<script src="coach.js?v=86"></script>
+<script src="pron.js?v=86"></script>
+<script src="diag.js?v=86"></script>
 
 <script>
 "use strict";
@@ -1372,6 +1372,7 @@ Return JSON {"ar":"short Arabic meaning, max 6 words","example_en":"one simple n
         h('div',{class:'flash'},h('div',{class:'mute',text:c.kind==='vocab'?'إيه معنى الكلمة دي؟':'صحّح الجملة دي:'}),h('div',{class:'en'+(c.kind==='mistake'?' wrong':''),style:'text-decoration:none;font-size:24px;margin:8px 0',text:c.front}),
           shown?h('div',{},h('div',{class:c.kind==='vocab'?'':'en right',style:'font-size:22px',text:c.back}),h('div',{text:c.note_ar||''}),h('div',{class:'en mute',text:c.note_en||''})):''),
         shown?h('div',{class:'row'},[['❌ نسيت',1,'ghost'],['😐 صعب',3,'ghost'],['👍 تمام',4,''],['⚡ سهل',5,'ghost']].map(([t,q,cl],k)=>h('button',{class:'btn '+cl,on:{click:()=>rate(q)}},t,h('small',{style:'display:block;font-size:11px;opacity:.8',text:iv[k]})))):h('button',{class:'btn',on:{click:()=>{shown=true;draw()}}},'اعرض الإجابة'));
+      try{window.ywInput&&ywInput.reviewPanel(card,c,shown)}catch(e){}
     };
     async function rate(q){
       const c=queue[i],first=!c._re;const bf={s:c.s,d:c.d},nw=Date.now(),old=c.lastReview;Object.assign(c,fsrsGrade(c,q));logReview(c.id,ywFSRS.gOf(q),old!=null?(nw-old)/864e5:0,bf,c,nw);
@@ -1682,33 +1683,35 @@ function openNotifSettings(){
 init();
 setTimeout(()=>{try{refreshLearner();Notif.init();notifOnboard()}catch(e){}},3500);document.addEventListener('visibilitychange',()=>{if(document.hidden)try{Notif.plan()}catch(e){}});
 </script>
-<script src="ux.js?v=85"></script>
-<script src="analytics.js?v=85"></script>
-<script src="home.js?v=85"></script>
-<script src="res.js?v=85"></script>
-<script src="loop.js?v=85"></script>
-<script src="progress.js?v=85"></script>
-<script src="music.js?v=85"></script>
-<script src="scenario_core.js?v=85"></script>
-<script src="scenario.js?v=85"></script>
-<script src="trial.js?v=85"></script>
-<script src="voicepick.js?v=85"></script>
-<script src="backup.js?v=85"></script>
-<script src="config.js?v=85"></script>
-<script src="placement_core.js?v=85"></script>
-<script src="placement.js?v=85"></script>
-<script src="ladder_core.js?v=85"></script>
-<script src="ladder.js?v=85"></script>
-<script src="story_core.js?v=85"></script>
-<script src="story.js?v=85"></script>
-<script src="track.js?v=85"></script>
-<script src="session_core.js?v=85"></script>
-<script src="session.js?v=85"></script>
-<script src="diary_core.js?v=85"></script>
-<script src="diary.js?v=85"></script>
-<script src="level_core.js?v=85"></script>
-<script src="level.js?v=85"></script>
-<script src="sara_core.js?v=85"></script>
-<script src="sara.js?v=85"></script>
+<script src="ux.js?v=86"></script>
+<script src="analytics.js?v=86"></script>
+<script src="home.js?v=86"></script>
+<script src="res.js?v=86"></script>
+<script src="loop.js?v=86"></script>
+<script src="progress.js?v=86"></script>
+<script src="music.js?v=86"></script>
+<script src="scenario_core.js?v=86"></script>
+<script src="scenario.js?v=86"></script>
+<script src="trial.js?v=86"></script>
+<script src="voicepick.js?v=86"></script>
+<script src="backup.js?v=86"></script>
+<script src="config.js?v=86"></script>
+<script src="placement_core.js?v=86"></script>
+<script src="placement.js?v=86"></script>
+<script src="ladder_core.js?v=86"></script>
+<script src="ladder.js?v=86"></script>
+<script src="story_core.js?v=86"></script>
+<script src="story.js?v=86"></script>
+<script src="track.js?v=86"></script>
+<script src="session_core.js?v=86"></script>
+<script src="session.js?v=86"></script>
+<script src="diary_core.js?v=86"></script>
+<script src="diary.js?v=86"></script>
+<script src="level_core.js?v=86"></script>
+<script src="inputmode_core.js?v=86"></script>
+<script src="inputmode.js?v=86"></script>
+<script src="level.js?v=86"></script>
+<script src="sara_core.js?v=86"></script>
+<script src="sara.js?v=86"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@ window.ywConfig={
   session:{reviewTarget:10,stepMinutes:10,steps:3},
   diary:{minSentences:3,maxMistakes:5,dailyMax:3,maxChars:2000,historyMax:400,pendingMax:30},
   level:{weeks:12,minPointsPerWeek:3,minWeeksForTrend:2,windowDays:7,minPlacementQs:15,cardPassGrade:3},
+  input:{default:'mix',prepSeconds:60,prepExtraSeconds:30,prepMaxSeconds:300,showReplyText:true},
   sara:{minutes:10,maxReplyWords:25,minUserShare:0.6,topMistakes:3,maxTurns:40,dailyMax:3,minUserTurns:4,historyMax:60},
   reports:{key:'yw.reports.v1',max:300}
 };

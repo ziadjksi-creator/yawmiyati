@@ -16,6 +16,6 @@ t('cards',()=>{const c=C.cards([{wrong:'a',correct:'b',explain_ar:''}]);assert.s
 t('summary top3',()=>{const ev={mistakes:[1,2,3,4,5].map(i=>({wrong:'w'+i,correct:'c'+i}))};const s=C.summarize(T,ev,cfg);assert.strictEqual(s.top.length,3);assert.strictEqual(s.total,5);assert(s.shareOk&&s.share===75&&s.userTurns===2)});
 t('counts/daily/done',()=>{assert(!C.counts(T,cfg));const U4=Array(4).fill({who:'user',text:'x y'});assert(C.counts(U4,cfg));
   const S=[{d:'2026-12-02',counted:true},{d:'2026-12-02',counted:false},{d:'2026-12-01',counted:true}];assert.strictEqual(C.used(S,'2026-12-02'),2);assert(C.canStart(S,'2026-12-02',cfg));assert(!C.canStart(S.concat({d:'2026-12-02'}),'2026-12-02',cfg));assert(C.doneToday(S,'2026-12-02'));assert(!C.doneToday([{d:'2026-12-02',counted:false}],'2026-12-02'))});
-t('time & record',()=>{assert(!C.timeUp(0,599999,cfg));assert(C.timeUp(0,600000,cfg));assert.strictEqual(C.record(Array(60).fill({}),{x:1},cfg).length,60)});
+t('time & record',()=>{assert(!C.timeUp(0,599999,cfg));assert(C.timeUp(0,600000,cfg));assert(!C.timeUp(0,700000,cfg,150000));assert(C.timeUp(0,750000,cfg,150000));assert.strictEqual(C.record(Array(60).fill({}),{x:1},cfg).length,60)});
 t('opening',()=>{assert(/Sara/.test(C.opening('2026-12-02')));assert(C.FB.every(x=>C.words(x).length<25))});
 console.log('SARA ALL PASS',ok);

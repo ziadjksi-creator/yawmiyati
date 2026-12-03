@@ -34,7 +34,7 @@ const counts=(T,cfg)=>T.filter(x=>x.who==='user').length>=cfg.minUserTurns;
 const used=(S,d)=>S.filter(x=>x&&x.d===d).length;
 const canStart=(S,d,cfg)=>used(S,d)<cfg.dailyMax;
 const doneToday=(S,d)=>S.some(x=>x&&x.d===d&&x.counted);
-const timeUp=(t0,now,cfg)=>now-t0>=cfg.minutes*60000;
+const timeUp=(t0,now,cfg,paused)=>now-t0-(paused||0)>=cfg.minutes*60000;
 function record(S,rec,cfg){return S.concat(rec).slice(-cfg.historyMax)}
 const api={clamp,share,userWords,aiWords,needShort,FB,OPEN,opening,sanitize,cards,summarize,counts,used,canStart,doneToday,timeUp,record,words};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ywSaraCore=api;
