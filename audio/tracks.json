@@ -1,0 +1,74 @@
+{
+ "tracks": [
+  {
+   "file": "audio/piano1.mp3",
+   "title": "هدوء الصباح (Do ماجور)",
+   "artist": "يومياتي — توليف أصلي (برنامج tools/make_music.py)",
+   "kind": "synthesized",
+   "source": "tools/make_music.py (في الريبو)",
+   "license": "CC0-1.0",
+   "attribution": "",
+   "duration": 240.0
+  },
+  {
+   "file": "audio/piano2.mp3",
+   "title": "مطر خفيف (La مينور)",
+   "artist": "يومياتي — توليف أصلي (برنامج tools/make_music.py)",
+   "kind": "synthesized",
+   "source": "tools/make_music.py (في الريبو)",
+   "license": "CC0-1.0",
+   "attribution": "",
+   "duration": 270.0
+  },
+  {
+   "file": "audio/piano3.mp3",
+   "title": "شاي بعد الشغل (Re ماجور)",
+   "artist": "يومياتي — توليف أصلي (برنامج tools/make_music.py)",
+   "kind": "synthesized",
+   "source": "tools/make_music.py (في الريبو)",
+   "license": "CC0-1.0",
+   "attribution": "",
+   "duration": 213.8
+  },
+  {
+   "file": "audio/piano4.mp3",
+   "title": "ضوء الغروب (Fa ماجور)",
+   "artist": "يومياتي — توليف أصلي (برنامج tools/make_music.py)",
+   "kind": "synthesized",
+   "source": "tools/make_music.py (في الريبو)",
+   "license": "CC0-1.0",
+   "attribution": "",
+   "duration": 302.2
+  },
+  {
+   "file": "audio/piano5.mp3",
+   "title": "ليل ساكت (Mi مينور)",
+   "artist": "يومياتي — توليف أصلي (برنامج tools/make_music.py)",
+   "kind": "synthesized",
+   "source": "tools/make_music.py (في الريبو)",
+   "license": "CC0-1.0",
+   "attribution": "",
+   "duration": 331.0
+  },
+  {
+   "file": "audio/piano6.mp3",
+   "title": "مشوار هادي (Sol ماجور)",
+   "artist": "يومياتي — توليف أصلي (برنامج tools/make_music.py)",
+   "kind": "synthesized",
+   "source": "tools/make_music.py (في الريبو)",
+   "license": "CC0-1.0",
+   "attribution": "",
+   "duration": 201.3
+  },
+  {
+   "file": "audio/piano7.mp3",
+   "title": "تركيز عميق (Sol مينور)",
+   "artist": "يومياتي — توليف أصلي (برنامج tools/make_music.py)",
+   "kind": "synthesized",
+   "source": "tools/make_music.py (في الريبو)",
+   "license": "CC0-1.0",
+   "attribution": "",
+   "duration": 281.5
+  }
+ ]
+}

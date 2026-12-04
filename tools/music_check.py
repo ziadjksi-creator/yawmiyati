@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""فحص آلي لملفات الموسيقى (audio/calm*.mp3): الجهارة، القطع (clipping)، وفجوة/نقرة الـ loop.
+"""فحص آلي لملفات الموسيقى (audio/tracks.json): الترخيص، الكريدتس، الكاش، الجهارة، القطع (clipping)، وفجوة/نقرة الـ loop.
 ده فحص أرقام فقط — مش بديل إنك تسمعها بودنك على موبايل. Run: python3 tools/music_check.py"""
-import subprocess, sys, re
+import subprocess, sys, re, json
 import numpy as np
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,15 +27,34 @@ def check(f):
     # نقرة: أكبر فرق بين عينتين متتاليتين حوالين الدرزة مقارنة بالمعتاد
     w = np.concatenate([x[-200:], x[:200]]); jump = float(np.max(np.abs(np.diff(w)))); typ = float(np.percentile(np.abs(np.diff(x)), 99.5))
     res['seam_click_ratio'] = (round(jump / max(typ, 1e-9), 2), jump <= typ * 1.5)
-    res['duration_s'] = (round(len(x) / SR, 1), 20 <= len(x) / SR <= 120)
+    res['duration_s'] = (round(len(x) / SR, 1), 180 <= len(x) / SR <= 360)
+    res['size_mb'] = (round(f.stat().st_size / 1e6, 2), f.stat().st_size <= 2.5e6)
     return res
+ALLOWED = {'CC0-1.0', 'CC-BY-4.0', 'CC-BY-3.0', 'PD-recording'}
+def legal(t, credits, sw):
+    r = {}
+    r['license_allowed'] = (t.get('license'), t.get('license') in ALLOWED)
+    r['in_CREDITS'] = (t['file'], t['file'] in credits and t['title'] in credits and t['license'] in credits and (t['source'] in credits))
+    r['in_sw_cache'] = (t['file'], t['file'] in sw)
+    r['source_present'] = (t['source'], bool(t.get('source')) and (t.get('kind') == 'synthesized' or t['source'].startswith('https://')))
+    r['attribution_if_by'] = (bool(t.get('attribution')), not t.get('license', '').startswith('CC-BY') or bool(t.get('attribution')))
+    r['artist_present'] = (t.get('artist'), bool(t.get('artist')))
+    return r
 def main():
     bad = 0
-    for i in range(1, 5):
-        f = ROOT / 'audio' / ('calm%d.mp3' % i)
+    T = json.loads((ROOT / 'audio' / 'tracks.json').read_text(encoding='utf8'))['tracks']
+    credits = (ROOT / 'CREDITS.md').read_text(encoding='utf8'); sw = (ROOT / 'sw.js').read_text(encoding='utf8')
+    if not (6 <= len(T) <= 8): print('FAIL track count', len(T)); bad += 1
+    if 'audio/tracks.json' not in sw: print('FAIL tracks.json not in sw cache'); bad += 1
+    files = {p.name for p in (ROOT / 'audio').glob('*.mp3')}; listed = {Path(t['file']).name for t in T}
+    for extra in sorted(files - listed): print('FAIL audio file without license entry:', extra); bad += 1
+    for t in T:
+        f = ROOT / t['file']
         if not f.exists(): print('FAIL missing', f); bad += 1; continue
-        for k, (v, ok) in check(f).items():
-            print(('PASS ' if ok else 'FAIL ') + 'calm%d %s = %s' % (i, k, v)); bad += (not ok)
-    print('MUSIC CHECK', 'FAIL (%d)' % bad if bad else 'ALL PASS', '— أرقام فقط، مش بديل الاستماع على موبايل')
+        res = legal(t, credits, sw)
+        if t.get('kind') == 'synthesized' or True: res.update(check(f))
+        for k, (v, ok) in res.items():
+            print(('PASS ' if ok else 'FAIL ') + '%s %s = %s' % (f.stem, k, v)); bad += (not ok)
+    print('MUSIC CHECK', 'FAIL (%d)' % bad if bad else 'ALL PASS', '— أرقام وترخيصات بس، مش بديل الاستماع على موبايل')
     return bad
 if __name__ == '__main__': sys.exit(1 if main() else 0)

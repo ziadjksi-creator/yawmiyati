@@ -75,7 +75,8 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}, classic=False) as p:
     p.go(); pg = p.pg; pg.wait_for_timeout(500); pg.mouse.click(380, 700); pg.wait_for_timeout(800)
     m3 = pg.evaluate("ywMusic.state()")
     ok(m3['on'] is False and m3['started'] is False, 'music: mute persists after reload and nothing plays', m3)
-    ok(all((ROOT / 'audio' / ('calm%d.mp3' % i)).exists() for i in range(1, 5)) and 'CC0' in (ROOT / 'CREDITS.md').read_text(), 'music: 4 tracks + CREDITS.md (CC0)')
+    _T = __import__('json').loads((ROOT / 'audio' / 'tracks.json').read_text(encoding='utf8'))['tracks']
+    ok(6 <= len(_T) <= 8 and all((ROOT / t['file']).exists() and t['file'] in (ROOT / 'CREDITS.md').read_text() and t['license'] in ('CC0-1.0','CC-BY-4.0','CC-BY-3.0','PD-recording') for t in _T), 'music: 6-8 tracks, each in CREDITS.md with an allowed license')
     pg.evaluate("localStorage.removeItem('yw.music.v1')")
     # --- content structure (v73) ---
     bad = pg.evaluate("""()=>{const r=[];LESSONS.forEach(l=>l.q.forEach((q,i)=>{const e=ywLintMCQ(q);if(e)r.push(l.id+'#'+(i+1)+' '+e);
@@ -578,6 +579,16 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}, classic=False) as p:
     ok(pg.evaluate("srs.length")-nA==3, 'sara: FSRS gets just the 3 corrections, same rules in every mode', pg.evaluate("srs.length")-nA)
     pg.evaluate("(()=>{ywInput.set('mix','all','');return 1})()")
     ok(pg.evaluate("(()=>{ywInput.setShowText(false);const r=ywInput.showText();ywInput.setShowText(true);return r===false&&ywInput.showText()===true})()"), 'sara: show-reply-text option saved')
+    # --- music settings + about (v87) ---
+    pg.evaluate("(()=>{localStorage.removeItem('yw.music.v1');return 1})()")
+    ok(pg.evaluate("ywMusic.ready().then(t=>t.length)")>=6, 'music: playlist loaded from tracks.json')
+    p.show('free', 600); t = pg.inner_text('#main')
+    ok('موسيقى الخلفية' in t and pg.evaluate("!!document.querySelector('#main [data-act=next]')") and 'عن التطبيق' in t, 'music: settings card with Next + about section in More')
+    pg.evaluate("document.querySelector('#main [data-act=order]').click()")
+    ok(pg.evaluate("JSON.parse(localStorage.getItem('yw.music.v1')).order")=='seq' and 'بالترتيب' in pg.inner_text('#main'), 'music: order toggle saved (random/sequential)')
+    pg.evaluate("document.querySelector('#main details summary').click()"); pg.wait_for_timeout(300)
+    ok(pg.evaluate("document.querySelectorAll('#main details .mist').length")>=6 and 'CC0' in pg.inner_text('#main'), 'music: about lists every track with its license')
+    pg.evaluate("(()=>{localStorage.removeItem('yw.music.v1');return 1})()")
     errs = [e[1] for e in p.errs if 'boom-test' not in str(e) and 'rej-test' not in str(e)]
     ok(not errs, 'no JS errors', errs[:3])
 print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')
