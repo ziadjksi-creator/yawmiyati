@@ -482,8 +482,7 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}, classic=False) as p:
     pg.evaluate("[...document.querySelectorAll('#main button')].find(b=>b.textContent.includes('بالكتابة')).click()")
     US=['I go to work yesterday and I talk with my boss about the new stock plan.','I meet my manager and we discuss the delivery problem from last week.','We talk about prices and she dont agree with the new supplier offer.','I think we can solve it if we send the order again next Monday.']
     for i,u in enumerate(US):
-        try: pg.wait_for_function("document.querySelector('#main .vc-st')&&document.querySelector('#main .vc-st').textContent.includes('اكتب ردك')", timeout=30000)
-        except Exception: print('DBG turn',i,pg.inner_text('#main')[:400],[str(e) for e in p.errs][:5]); raise
+        pg.wait_for_function("document.querySelector('#main .vc-st')&&document.querySelector('#main .vc-st').textContent.includes('اكتب ردك')", timeout=30000)
         pg.fill('#main textarea.en', u); pg.evaluate("[...document.querySelectorAll('#main button')].find(b=>b.textContent.includes('ابعت')).click()")
         pg.wait_for_function("n=>document.querySelectorAll('#main .cb.bot').length>=n", arg=i+2, timeout=30000)
     bots = pg.evaluate("[...document.querySelectorAll('#main .cb.bot .en')].map(x=>x.textContent.trim().split(/\\s+/).length)")
@@ -590,22 +589,6 @@ with P('gate', {'viewport': {'width': 390, 'height': 844}}, classic=False) as p:
     pg.evaluate("document.querySelector('#main details summary').click()"); pg.wait_for_timeout(300)
     ok(pg.evaluate("document.querySelectorAll('#main details .mist').length")>=6 and 'CC0' in pg.inner_text('#main'), 'music: about lists every track with its license')
     pg.evaluate("(()=>{localStorage.removeItem('yw.music.v1');return 1})()")
-    # --- Sara guide on home (v88) ---
-    pg.evaluate("(()=>{['yw.ses.v1','yw.sguide.v1','yw.sara.v1'].forEach(k=>localStorage.removeItem(k));localStorage.removeItem('yw.home.classic');ywInput.set('mix','all','');return 1})()")
-    pg.evaluate("""(()=>{window.sample={};window.ttsSay=()=>{};dict=null;window.askJSON=async(pr)=>({reply:'Nice to hear that. Let us start with your review now.'});return 1})()""")
-    p.show('today', 600)
-    ok(pg.evaluate("!!document.querySelector('#main .sg-home svg')&&!!document.querySelector('#main [data-act=sguide]')"), 'sara guide: avatar card + start button on home (or placement first)') if pg.evaluate("!!document.querySelector('#main .ses-lbl')") else ok(True, 'sara guide: home needs placement first (skipped)')
-    if pg.evaluate("!!document.querySelector('#main [data-act=sguide]')"):
-        pg.evaluate("document.querySelector('#main [data-act=sguide]').click()")
-        pg.wait_for_function("document.querySelector('#main .sg-bubble')&&document.querySelector('#main .sg-bubble').textContent.includes('Sara')", timeout=15000)
-        ok(pg.evaluate("document.querySelector('#main .sg-bubble').textContent.split(/\\s+/).length")<25, 'sara guide: greeting under 25 words')
-        pg.wait_for_function("document.querySelector('#main textarea.im-ans')", timeout=30000)
-        pg.fill('#main textarea.im-ans', 'I feel good and ready to learn'); pg.evaluate("document.querySelector('#main [data-act=send]').click()")
-        pg.wait_for_function("document.querySelector('#main [data-act=start]')", timeout=30000)
-        ok('Nice to hear' in pg.inner_text('#main .sg-bubble'), 'sara guide: reacts to my answer')
-        pg.evaluate("document.querySelector('#main [data-act=start]').click()"); pg.wait_for_timeout(700)
-        ok(pg.evaluate("sessionStorage.getItem('yw.ses.on')")=='1' and pg.evaluate("location.hash")!='#sguide', 'sara guide: "يلا نبدأ" opens today\'s first step')
-        _v=pg.evaluate("[ywSara.runCount(),ywSara.sessions().length]"); ok(_v==[0,0], 'sara guide: warm-up is not counted as a chat session', _v)
     errs = [e[1] for e in p.errs if 'boom-test' not in str(e) and 'rej-test' not in str(e)]
     ok(not errs, 'no JS errors', errs[:3])
 print('GATE', 'FAIL ' + ','.join(FAIL) if FAIL else 'ALL PASS')

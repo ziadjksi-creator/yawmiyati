@@ -22,7 +22,7 @@ function state(){let s=G(SK,null);
 function live(s){return{reviewsToday:revToday(),chatDone:chatToday(),practiceDone:s.place?false:(s.pkey?!!safe(()=>ywTrack.isDone(s.pkey,s.pu)):true)}}
 function evalNow(){const s=state(),ev=core().evaluate(Object.assign({},s,{dueAtStart:s.dueSet?s.dueAtStart:C().reviewTarget}),live(s),C());
   if(ev.latch.some((x,i)=>x!==s.latch[i])){s.latch=ev.latch;P(SK,s)}return{s,ev}}
-window.ywSession={open:i=>openStep(i),evaluate:evalNow,state,reset:()=>{try{localStorage.removeItem(SK)}catch(e){}}};
+window.ywSession={evaluate:evalNow,state,reset:()=>{try{localStorage.removeItem(SK)}catch(e){}}};
 const practiceName=s=>s.pkey?(safe(()=>ywTrack.meta(s.pkey).t)||'درس النهارده'):'درس النهارده';
 function openStep(i){const {s}=evalNow();try{sessionStorage.setItem('yw.ses.on','1')}catch(e){}
   if(i===0)return show('mistakes');
